@@ -1002,9 +1002,14 @@
           <button type="button" class="ph-modal-close" onclick="tutupDetail()" aria-label="Tutup detail">&times;</button>
         </div>
         <div id="ph-detail-body" class="ph-modal-body"></div>
-      </div>
+        <div id="ph-detail-catatan-revisi" class="hidden mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+          <div class="font-bold uppercase tracking-wider text-[10px] text-amber-800 mb-1">Catatan Revisi</div>
+          <p id="ph-detail-catatan-revisi-teks" class="whitespace-pre-line leading-relaxed">-</p>
+        </div>
+      <div id="ph-detail-konten"></div>
     </div>
-    <% } %>
+  </div>
+  <% } %>
 
     <script>
       var TEMPLATE_SPESIFIKASI_PH = [
@@ -1698,6 +1703,20 @@
         if (document.getElementById('ph-detail-modal') && document.getElementById('ph-detail-modal').classList.contains('terbuka')) tutupDetail();
         else if (document.getElementById('ph-form-modal') && document.getElementById('ph-form-modal').classList.contains('terbuka')) tutupForm();
       });
+      function tampilkanCatatanRevisiModal(item) {
+      const box = document.getElementById('ph-detail-catatan-revisi');
+      const teks = document.getElementById('ph-detail-catatan-revisi-teks');
+      if (!box || !teks) return;
+
+      const catatan = item && item.catatanRevisi ? String(item.catatanRevisi).trim() : '';
+      if (item && item.status === 'Direvisi' && catatan) {
+        teks.textContent = catatan;
+        box.classList.remove('hidden');
+      } else {
+        teks.textContent = '-';
+        box.classList.add('hidden');
+      }
+    }
     </script>
   </body>
 </html>
