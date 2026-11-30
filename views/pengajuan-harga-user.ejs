@@ -1287,13 +1287,16 @@
                 '<div class="ph-detail-card-head"><h3>Foto Produk</h3><span>' + fotoList.length + ' file</span></div>' +
                 gambarHtml +
               '</div>' +
-              '<div class="ph-detail-card">' +
+                            '<div class="ph-detail-card">' +
                 '<div class="ph-detail-card-head"><h3>Informasi Pengajuan</h3></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Kode Pengajuan</span><span class="ph-info-value">' + escapeHtml(item.kode || '-') + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Project</span><span class="ph-info-value">' + escapeHtml(teksAman(item.projectNama || (PH_PROJECT && PH_PROJECT.namaProject))) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Tanggal Diajukan</span><span class="ph-info-value">' + formatTanggal(item.createdAt) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Diinput Oleh</span><span class="ph-info-value">' + escapeHtml(teksAman(item.diinputOleh)) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Status</span><span class="ph-info-value">' + escapeHtml(labelStatusPH(item.status)) + '</span></div>' +
+                (item.status === 'Direvisi' && String(item.catatanRevisi || '').trim()
+                  ? '<div class="ph-side-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><span class="ph-info-label">Catatan Revisi</span><span class="ph-info-value" style="white-space:pre-line;color:#92400e;">' + escapeHtml(String(item.catatanRevisi).trim()) + '</span></div>'
+                  : '') +
               '</div>' +
             '</aside>' +
             '<div class="ph-detail-main">' +
