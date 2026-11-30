@@ -40,9 +40,14 @@ const pengajuanHargaSchema = new mongoose.Schema(
     pic: { type: String, default: '' },
     jangkaWaktu: { type: String, default: '' },
 
-    gambar: [String],
-    status: { type: String, default: 'Diajukan' },
-    // Urutan tampil di tabel. Duplikat disisipkan tepat di bawah data sumber.
+   gambar: [String],
+    status: {
+      type: String,
+      enum: ['Diajukan', 'Disetujui', 'Diapprove', 'Direvisi'],
+      default: 'Diajukan',
+    },
+    catatanRevisi: { type: String, default: '' },
+    tanggalDiproses: { type: Date, default: null },
     urutan: { type: Number, default: 0, index: true },
     diinputOleh: { type: String, default: '' },
     diupdateOleh: { type: String, default: '' },

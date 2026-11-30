@@ -113,6 +113,15 @@
       .ph-btn-ghost:hover { background: #7a1b1b; color: #ffffff; }
       .ph-btn-neutral { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
       .ph-btn-neutral:hover { background: #f1f5f9; }
+      .ph-btn-disetujui { background: #3ab14c; color: #fff; box-shadow: 0 6px 16px rgba(58,177,76,.22); }
+      .ph-btn-disetujui:hover { background: #2a7e37; }
+      .ph-btn-direvisi { background: #7a1b1b; color: #fff; box-shadow: 0 6px 16px rgba(122,27,27,.22); }
+      .ph-btn-direvisi:hover { background: #5e1414; }
+      .ph-detail-actions {
+        display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;
+        padding: 14px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15,23,42,.05);
+      }
       .ph-badge {
         display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
         background: #fef3c7; color: #92400e; font-size: 10.5px; font-weight: 700;
@@ -989,6 +998,8 @@
       var PH_EDIT = <%- JSON.stringify(Boolean(typeof edit !== 'undefined' && edit)) %>;
       var PH_HAPUS = <%- JSON.stringify(Boolean(typeof hapus !== 'undefined' && hapus)) %>;
       var PH_GAGAL = <%- JSON.stringify(Boolean(typeof gagal !== 'undefined' && gagal)) %>;
+      var PH_STATUS_UBAH = <%- JSON.stringify(Boolean(typeof statusUbah !== 'undefined' && statusUbah)) %>;
+      var PH_DETAIL_ID = null;
 
       var OPSI_PH = {
         branding: ['sablon', 'bordir', 'grafir 1 sisi', 'grafir 2 sisi', 'print'],
@@ -1040,6 +1051,13 @@
 
       function teksAman(value) {
         return String(value == null || value === '' ? '-' : value);
+      }
+
+      function labelStatusPH(nilai) {
+        var teks = String(nilai == null ? '' : nilai).trim().toLowerCase();
+        if (['disetujui', 'diapprove', 'approved', 'selesai'].indexOf(teks) !== -1) return 'Disetujui';
+        if (['direvisi', 'revisi'].indexOf(teks) !== -1) return 'Direvisi';
+        return String(nilai == null || nilai === '' ? 'Diajukan' : nilai);
       }
 
       function fotoUrl(nama) {
@@ -1181,8 +1199,9 @@
         if (!item) return;
         tutupForm();
 
+        PH_DETAIL_ID = String(item._id);
         document.getElementById('ph-detail-judul').textContent = item.namaBarang || '-';
-        document.getElementById('ph-detail-status').textContent = teksAman(item.status || 'Diajukan');
+        document.getElementById('ph-detail-status').textContent = labelStatusPH(item.status);
         document.getElementById('ph-detail-kode').textContent =
           (item.kode || '-') + ' • ' + (item.projectNama || (PH_PROJECT && PH_PROJECT.namaProject) || '-') + ' • ' +
           (item.timProduksi || '-') + ' • ' + formatTanggal(item.createdAt);
@@ -1223,7 +1242,7 @@
                 '<div class="ph-side-row"><span class="ph-info-label">Project</span><span class="ph-info-value">' + escapeHtml(teksAman(item.projectNama || (PH_PROJECT && PH_PROJECT.namaProject))) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Tanggal Diajukan</span><span class="ph-info-value">' + formatTanggal(item.createdAt) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Diinput Oleh</span><span class="ph-info-value">' + escapeHtml(teksAman(item.diinputOleh)) + '</span></div>' +
-                '<div class="ph-side-row"><span class="ph-info-label">Status</span><span class="ph-info-value">' + escapeHtml(teksAman(item.status || 'Diajukan')) + '</span></div>' +
+                '<div class="ph-side-row"><span class="ph-info-label">Status</span><span class="ph-info-value">' + escapeHtml(labelStatusPH(item.status)) + '</span></div>' +
               '</div>' +
             '</aside>' +
             '<div class="ph-detail-main">' +
@@ -1261,11 +1280,44 @@
                 '</div>' +
               '</div>' +
             '</div>' +
+          '</div>' +
+          '<div class="ph-detail-actions no-print">' +
+            '<button type="button" class="ph-btn ph-btn-direvisi" onclick="ubahStatusPH(\'Direvisi\')">Di Revisi</button>' +
+            '<button type="button" class="ph-btn ph-btn-disetujui" onclick="ubahStatusPH(\'Disetujui\')">Disetujui</button>' +
           '</div>';
 
         document.getElementById('ph-detail-modal').classList.add('terbuka');
         document.body.style.overflow = 'hidden';
         initIcons();
+      }
+
+      function ubahStatusPH(statusBaru) {
+        if (!PH_DETAIL_ID) return;
+        var catatanRevisi = '';
+        if (statusBaru === 'Direvisi') {
+          catatanRevisi = String(window.prompt('Catatan revisi untuk pengajuan ini:', '') || '').trim();
+          if (!catatanRevisi) return;
+        }
+
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = '/pengajuan-harga/status';
+        [
+          ['id', PH_DETAIL_ID],
+          ['projectId', String((PH_PROJECT && PH_PROJECT.id) || (PH_DATA.find(function (x) {
+            return String(x._id) === String(PH_DETAIL_ID);
+          }) || {}).projectId || '')],
+          ['status', statusBaru],
+          ['catatanRevisi', catatanRevisi]
+        ].forEach(function (pasangan) {
+          var input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = pasangan[0];
+          input.value = pasangan[1];
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
       }
 
       function gantiFotoDetail(gambar) {
@@ -1625,6 +1677,7 @@
         if (PH_DUPLIKAT) tampilToast('Pengajuan berhasil diduplikat di bawah data asal.');
         if (PH_EDIT) tampilToast('Pengajuan harga berhasil diubah.');
         if (PH_HAPUS) tampilToast('Pengajuan harga berhasil dihapus.');
+        if (PH_STATUS_UBAH) tampilToast('Status pengajuan harga berhasil diperbarui.');
         if (PH_GAGAL) tampilToast('Gagal menyimpan data. Periksa kembali input Anda.', 'gagal');
       });
 

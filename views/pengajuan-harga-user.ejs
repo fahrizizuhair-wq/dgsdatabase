@@ -1100,6 +1100,13 @@
         return String(value == null || value === '' ? '-' : value);
       }
 
+      function labelStatusPH(nilai) {
+        var teks = String(nilai == null ? '' : nilai).trim().toLowerCase();
+        if (['disetujui', 'diapprove', 'approved', 'selesai'].indexOf(teks) !== -1) return 'Disetujui';
+        if (['direvisi', 'revisi'].indexOf(teks) !== -1) return 'Direvisi';
+        return String(nilai == null || nilai === '' ? 'Diajukan' : nilai);
+      }
+
       function fotoUrl(nama) {
         if (!nama) return '';
         if (/^https?:\/\//i.test(nama)) return nama;
@@ -1240,7 +1247,7 @@
         tutupForm();
 
         document.getElementById('ph-detail-judul').textContent = item.namaBarang || '-';
-        document.getElementById('ph-detail-status').textContent = teksAman(item.status || 'Diajukan');
+        document.getElementById('ph-detail-status').textContent = labelStatusPH(item.status);
         document.getElementById('ph-detail-kode').textContent =
           (item.kode || '-') + ' • ' + (item.projectNama || (PH_PROJECT && PH_PROJECT.namaProject) || '-') + ' • ' +
           (item.timProduksi || '-') + ' • ' + formatTanggal(item.createdAt);
@@ -1281,7 +1288,7 @@
                 '<div class="ph-side-row"><span class="ph-info-label">Project</span><span class="ph-info-value">' + escapeHtml(teksAman(item.projectNama || (PH_PROJECT && PH_PROJECT.namaProject))) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Tanggal Diajukan</span><span class="ph-info-value">' + formatTanggal(item.createdAt) + '</span></div>' +
                 '<div class="ph-side-row"><span class="ph-info-label">Diinput Oleh</span><span class="ph-info-value">' + escapeHtml(teksAman(item.diinputOleh)) + '</span></div>' +
-                '<div class="ph-side-row"><span class="ph-info-label">Status</span><span class="ph-info-value">' + escapeHtml(teksAman(item.status || 'Diajukan')) + '</span></div>' +
+                '<div class="ph-side-row"><span class="ph-info-label">Status</span><span class="ph-info-value">' + escapeHtml(labelStatusPH(item.status)) + '</span></div>' +
               '</div>' +
             '</aside>' +
             '<div class="ph-detail-main">' +

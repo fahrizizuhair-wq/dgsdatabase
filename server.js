@@ -1739,6 +1739,8 @@ const OPSI_BIAYA_PENGAJUAN_HARGA = {
   packing: ['kardus', 'karung'],
 };
 
+const STATUS_PENGAJUAN_HARGA = ['Diajukan', 'Disetujui', 'Direvisi'];
+
 function arrayBodyPengajuanHarga(value) {
   if (Array.isArray(value)) return value;
   if (value === undefined || value === null) return [];
@@ -1913,6 +1915,7 @@ async function renderPengajuanHarga(req, res, role, idProject) {
       duplikat: req.query.duplikat === '1',
       edit: req.query.edit === '1',
       hapus: req.query.hapus === '1',
+      statusUbah: req.query.status === '1',
       gagal: req.query.gagal === '1',
     });
   } catch (err) {
@@ -1991,6 +1994,9 @@ app.post('/pengajuan-harga/simpan', isUserAuthenticated, jalankanUploadFotoPenga
       ...dataPengajuan,
       kode: await kodePengajuanHargaBaru(),
       gambar: foto,
+      status: 'Diajukan',
+      catatanRevisi: '',
+      tanggalDiproses: null,
       urutan: terakhir.length ? (Number(terakhir[0].urutan) || 0) + 1 : 0,
       diinputOleh: getNamaPenginput(req),
     });
@@ -2041,6 +2047,8 @@ app.post('/pengajuan-harga/duplikat', isUserAuthenticated, async (req, res) => {
       projectNama: sumber.projectNama || '',
       gambar: Array.isArray(sumber.gambar) ? sumber.gambar.slice() : [],
       status: sumber.status || 'Diajukan',
+      catatanRevisi: sumber.status === 'Direvisi' ? (sumber.catatanRevisi || '') : '',
+      tanggalDiproses: sumber.tanggalDiproses || null,
       urutan: -1,
       diinputOleh: getNamaPenginput(req),
     });
@@ -2090,12 +2098,18 @@ app.post(
         gambar = gambar.concat(fotoBaru).slice(0, 5);
       }
 
+      const sedangRevisi = existing.status === 'Direvisi';
+      const statusBerikutnya = sedangRevisi ? 'Diajukan' : existing.status || 'Diajukan';
+      const catatanBerikutnya = sedangRevisi ? '' : existing.catatanRevisi || '';
+
       await PengajuanHarga.updateOne(
         { _id: id, projectId: idProject },
         {
           $set: {
             ...dataPengajuan,
             gambar,
+            status: statusBerikutnya,
+            catatanRevisi: catatanBerikutnya,
             diupdateOleh: getNamaPenginput(req),
           },
         },
@@ -2108,6 +2122,51 @@ app.post(
     }
   },
 );
+
+app.post('/pengajuan-harga/status', isAdminAuthenticated, async (req, res) => {
+  const baseUrl = dasarUrlPengajuanHarga(req);
+  const body = req.body || {};
+  const id = String(body.id || '');
+  const idProject = String(body.projectId || '');
+  const statusBaru = String(body.status || '').trim();
+  const catatanRevisi = String(body.catatanRevisi || '').trim();
+
+  const idValid =
+    mongoose.Types.ObjectId.isValid(id) && mongoose.Types.ObjectId.isValid(idProject);
+  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject) : baseUrl;
+
+  try {
+    if (!idValid) return res.redirect(`${baseUrl}?gagal=1`);
+
+    if (!STATUS_PENGAJUAN_HARGA.includes(statusBaru)) {
+      return res.redirect(`${urlProject}?gagal=1`);
+    }
+
+    if (statusBaru === 'Direvisi' && !catatanRevisi) {
+      return res.redirect(`${urlProject}?gagal=1`);
+    }
+
+    const existing = await PengajuanHarga.findOne({ _id: id, projectId: idProject }).lean();
+    if (!existing) return res.redirect(`${urlProject}?gagal=1`);
+
+    await PengajuanHarga.updateOne(
+      { _id: id, projectId: idProject },
+      {
+        $set: {
+          status: statusBaru,
+          catatanRevisi: statusBaru === 'Direvisi' ? catatanRevisi : '',
+          tanggalDiproses: new Date(),
+          diupdateOleh: getNamaPenginput(req),
+        },
+      },
+    );
+
+    return res.redirect(`${urlProject}?status=1`);
+  } catch (err) {
+    console.error('Gagal mengubah status pengajuan harga:', err);
+    return res.redirect(`${urlProject}?gagal=1`);
+  }
+});
 
 app.post('/pengajuan-harga/hapus', isUserAuthenticated, async (req, res) => {
   const baseUrl = dasarUrlPengajuanHarga(req);
