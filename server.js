@@ -1832,22 +1832,36 @@ function susunDataPengajuanHarga(body, project) {
   };
 }
 
-function dasarUrlPengajuanHarga(req) {
+function dasarUrlPengajuanHarga(req, role) {
+  // Role halaman yang diminta adalah sumber kebenaran. Sesi boleh saja masih
+  // menyimpan isAdmin (misalnya setelah pindah akun), tetapi halaman user
+  // harus tetap memakai rute user.
+  if (role === 'admin') return '/pengajuan-harga';
+  if (role === 'user') return '/pengajuan-harga-user';
   return req.session && req.session.isAdmin ? '/pengajuan-harga' : '/pengajuan-harga-user';
 }
 
-function urlProjectPengajuanHarga(req, idProject) {
-  return `${dasarUrlPengajuanHarga(req)}/project/${idProject}`;
+function peranPengajuanHarga(req) {
+  // Untuk POST, halaman asal request menentukan rute tujuannya.
+  const referer = String((req.headers && (req.headers.referer || req.headers.referrer)) || '');
+  if (/\/pengajuan-harga-user(?:\/|\?|$)/.test(referer)) return 'user';
+  if (/\/pengajuan-harga(?:\/|\?|$)/.test(referer)) return 'admin';
+  return req.session && req.session.isAdmin ? 'admin' : 'user';
+}
+
+function urlProjectPengajuanHarga(req, idProject, role) {
+  return `${dasarUrlPengajuanHarga(req, role)}/project/${idProject}`;
 }
 
 function jalankanUploadFotoPengajuan(req, res, next) {
   uploadFotoPengajuan(req, res, function (err) {
     if (err) {
-      const baseUrl = dasarUrlPengajuanHarga(req);
+      const peran = peranPengajuanHarga(req);
+      const baseUrl = dasarUrlPengajuanHarga(req, peran);
       const idProject = req.body && req.body.projectId;
       const tujuanGagal =
         idProject && mongoose.Types.ObjectId.isValid(String(idProject))
-          ? `${urlProjectPengajuanHarga(req, idProject)}?gagal=1`
+          ? `${urlProjectPengajuanHarga(req, idProject, peran)}?gagal=1`
           : `${baseUrl}?gagal=1`;
 
       console.error('Error upload foto pengajuan harga:', err.code || err.name, err.message);
@@ -1859,7 +1873,7 @@ function jalankanUploadFotoPengajuan(req, res, next) {
 
 async function renderPengajuanHarga(req, res, role, idProject) {
   try {
-    const baseUrl = dasarUrlPengajuanHarga(req);
+    const baseUrl = dasarUrlPengajuanHarga(req, role);
     const projects = await ProjectPengajuanHarga.find().sort({ createdAt: -1, _id: -1 }).lean();
     projects.forEach((project) => {
       project.sampelPerUnit = hitungSampelPerUnitPengajuanHarga(
@@ -1933,7 +1947,8 @@ app.get('/pengajuan-harga-user/project/:id', isUserAuthenticated, (req, res) =>
   renderPengajuanHarga(req, res, 'user', req.params.id));
 
 app.post('/pengajuan-harga/project/add', isUserAuthenticated, async (req, res) => {
-  const baseUrl = dasarUrlPengajuanHarga(req);
+  const peran = peranPengajuanHarga(req);
+  const baseUrl = dasarUrlPengajuanHarga(req, peran);
   try {
     const body = req.body || {};
     const namaProject = String(body.namaProject || '').trim();
@@ -1960,7 +1975,8 @@ app.post('/pengajuan-harga/project/add', isUserAuthenticated, async (req, res) =
 });
 
 app.post('/pengajuan-harga/simpan', isUserAuthenticated, jalankanUploadFotoPengajuan, async (req, res) => {
-  const baseUrl = dasarUrlPengajuanHarga(req);
+  const peran = peranPengajuanHarga(req);
+  const baseUrl = dasarUrlPengajuanHarga(req, peran);
   let urlKembali = `${baseUrl}?gagal=1`;
 
   try {
@@ -1976,7 +1992,7 @@ app.post('/pengajuan-harga/simpan', isUserAuthenticated, jalankanUploadFotoPenga
     const project = await ProjectPengajuanHarga.findById(idProject).lean();
     if (!project) return res.redirect(`${baseUrl}?gagal=1`);
 
-    urlKembali = `${urlProjectPengajuanHarga(req, idProject)}?gagal=1`;
+    urlKembali = `${urlProjectPengajuanHarga(req, idProject, peran)}?gagal=1`;
 
     const dataPengajuan = susunDataPengajuanHarga(body, project);
     const foto = (req.files || [])
@@ -2003,7 +2019,7 @@ app.post('/pengajuan-harga/simpan', isUserAuthenticated, jalankanUploadFotoPenga
 
     await dokumen.save();
 
-    return res.redirect(`${urlProjectPengajuanHarga(req, idProject)}?simpan=1`);
+    return res.redirect(`${urlProjectPengajuanHarga(req, idProject, peran)}?simpan=1`);
   } catch (err) {
     console.error('Gagal menyimpan pengajuan harga:', err);
     return res.redirect(urlKembali);
@@ -2019,13 +2035,14 @@ async function susunUlangUrutanPengajuanHarga(projectId, idsBerurutan) {
 }
 
 app.post('/pengajuan-harga/duplikat', isUserAuthenticated, async (req, res) => {
-  const baseUrl = dasarUrlPengajuanHarga(req);
+  const peran = peranPengajuanHarga(req);
+  const baseUrl = dasarUrlPengajuanHarga(req, peran);
   const body = req.body || {};
   const id = String(body.id || '');
   const idProject = String(body.projectId || '');
   const idValid =
     mongoose.Types.ObjectId.isValid(id) && mongoose.Types.ObjectId.isValid(idProject);
-  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject) : baseUrl;
+  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject, peran) : baseUrl;
 
   try {
     if (!idValid) return res.redirect(`${baseUrl}?gagal=1`);
@@ -2072,13 +2089,14 @@ app.post(
   isUserAuthenticated,
   jalankanUploadFotoPengajuan,
   async (req, res) => {
-    const baseUrl = dasarUrlPengajuanHarga(req);
+    const peran = peranPengajuanHarga(req);
+    const baseUrl = dasarUrlPengajuanHarga(req, peran);
     const body = req.body || {};
     const id = String(body.id || '');
     const idProject = String(body.projectId || '');
     const idValid =
       mongoose.Types.ObjectId.isValid(id) && mongoose.Types.ObjectId.isValid(idProject);
-    const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject) : baseUrl;
+    const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject, peran) : baseUrl;
 
     try {
       if (!idValid) return res.redirect(`${baseUrl}?gagal=1`);
@@ -2124,7 +2142,8 @@ app.post(
 );
 
 app.post('/pengajuan-harga/status', isAdminAuthenticated, async (req, res) => {
-  const baseUrl = dasarUrlPengajuanHarga(req);
+  const peran = peranPengajuanHarga(req);
+  const baseUrl = dasarUrlPengajuanHarga(req, peran);
   const body = req.body || {};
   const id = String(body.id || '');
   const idProject = String(body.projectId || '');
@@ -2133,7 +2152,7 @@ app.post('/pengajuan-harga/status', isAdminAuthenticated, async (req, res) => {
 
   const idValid =
     mongoose.Types.ObjectId.isValid(id) && mongoose.Types.ObjectId.isValid(idProject);
-  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject) : baseUrl;
+  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject, peran) : baseUrl;
 
   try {
     if (!idValid) return res.redirect(`${baseUrl}?gagal=1`);
@@ -2169,13 +2188,14 @@ app.post('/pengajuan-harga/status', isAdminAuthenticated, async (req, res) => {
 });
 
 app.post('/pengajuan-harga/hapus', isUserAuthenticated, async (req, res) => {
-  const baseUrl = dasarUrlPengajuanHarga(req);
+  const peran = peranPengajuanHarga(req);
+  const baseUrl = dasarUrlPengajuanHarga(req, peran);
   const body = req.body || {};
   const id = String(body.id || '');
   const idProject = String(body.projectId || '');
   const idValid =
     mongoose.Types.ObjectId.isValid(id) && mongoose.Types.ObjectId.isValid(idProject);
-  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject) : baseUrl;
+  const urlProject = idValid ? urlProjectPengajuanHarga(req, idProject, peran) : baseUrl;
 
   try {
     if (!idValid) return res.redirect(`${baseUrl}?gagal=1`);
