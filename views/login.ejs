@@ -1575,6 +1575,17 @@
 
           <form class="modal-form" onsubmit="prosesRegisterAdmin(event)">
             <div class="modal-field">
+              <label for="adminRegNamaLengkap">Nama Lengkap Admin</label>
+              <div class="modal-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text" id="adminRegNamaLengkap" placeholder="Masukkan nama lengkap admin" autocomplete="name" required>
+              </div>
+            </div>
+
+            <div class="modal-field">
               <label for="adminRegUsername">Username Admin</label>
               <div class="modal-input-wrap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2038,6 +2049,7 @@
         // PROSES REGISTER ADMIN
         async function prosesRegisterAdmin(event) {
           event.preventDefault();
+          const namaLengkap = document.getElementById('adminRegNamaLengkap').value.trim();
           const username = document.getElementById('adminRegUsername').value.trim();
           const password = document.getElementById('adminRegPassword').value;
           const confirmPassword = document.getElementById('adminRegConfirmPassword').value;
@@ -2074,6 +2086,7 @@
                 'Content-Type': 'application/json'
               },
               body: JSON.stringify({
+                namaLengkap,
                 username,
                 password,
                 confirmPassword,

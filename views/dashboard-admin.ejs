@@ -1,3 +1,8 @@
+<%
+  var namaAdminTampil = (typeof adminNamaLengkap !== 'undefined' && adminNamaLengkap)
+    ? adminNamaLengkap
+    : ((typeof adminUser !== 'undefined' && adminUser) ? adminUser : 'Administrator');
+%>
 <!DOCTYPE html>
 <html lang="id">
   <head>
@@ -1351,12 +1356,11 @@
 
           <div class="user-profile-chip">
             <div class="profile-avatar"
-              ><%= (typeof adminUser !== 'undefined' && adminUser) ? adminUser.substring(0,2).toUpperCase() : 'AD'
-              %></div
+              ><%= namaAdminTampil.substring(0,2).toUpperCase() %></div
             >
             <div class="profile-meta">
               <span class="name"
-                ><%= (typeof adminUser !== 'undefined' && adminUser) ? adminUser : 'Administrator' %></span
+                ><%= namaAdminTampil %></span
               >
               <span class="role">Admin Master</span>
             </div>
@@ -1825,7 +1829,7 @@
 
         const greetingEl = document.getElementById('greetingHeading');
         if (greetingEl) {
-          greetingEl.innerHTML = `${greetingText}, <%= (typeof adminUser !== 'undefined' && adminUser) ? adminUser : 'Administrator' %> <span class="role-badge-pill">Akses: Administrator Penuh</span>`;
+          greetingEl.innerHTML = `${greetingText}, <%= namaAdminTampil %> <span class="role-badge-pill">Akses: Administrator Penuh</span>`;
         }
       }
 

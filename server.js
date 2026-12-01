@@ -317,8 +317,15 @@ mongoose
       const adminCount = await Admin.countDocuments();
       if (adminCount === 0) {
         const hashedPassword = await bcrypt.hash('admin123', 10);
-        await Admin.create({ username: 'Admin', password: hashedPassword });
+        await Admin.create({ username: 'Admin', password: hashedPassword, namaLengkap: 'Administrator' });
         console.log('Akun default Admin dibuat');
+      } else {
+        // Akun admin lama belum punya nama lengkap; isi nama default agar sapaan tetap rapi.
+        const adminDefault = await Admin.findOne({ username: 'Admin' });
+        if (adminDefault && !adminDefault.namaLengkap) {
+          adminDefault.namaLengkap = 'Administrator';
+          await adminDefault.save();
+        }
       }
       const userCount = await User.countDocuments();
       if (userCount === 0) {
@@ -857,7 +864,11 @@ app.post('/login-admin', async (req, res) => {
       const adminCount = await Admin.countDocuments();
       if (adminCount === 0 && trimmedUsername.toLowerCase() === 'admin') {
         const hashedPassword = await bcrypt.hash('admin123', 10);
-        admin = await Admin.create({ username: trimmedUsername, password: hashedPassword });
+        admin = await Admin.create({
+          username: trimmedUsername,
+          password: hashedPassword,
+          namaLengkap: 'Administrator',
+        });
       }
     }
 
@@ -888,6 +899,7 @@ app.post('/login-admin', async (req, res) => {
       req.session.isAdmin = true;
       req.session.isUser = false;
       req.session.adminUser = admin.username;
+      req.session.adminNamaLengkap = admin.namaLengkap || admin.username;
       return req.session.save((err) => {
         if (err) console.error('Gagal menyimpan sesi admin:', err);
         return res.json({ success: true, redirect: '/dashboard-admin' });
@@ -1019,7 +1031,7 @@ async function cariAkunByRole(username, role) {
 // 3. REGISTER ADMIN (AJAX / JSON) DENGAN KODE VERIFIKASI
 app.post('/register-admin', async (req, res) => {
   try {
-    const { username, password, confirmPassword, kodeRahasia } = req.body;
+    const { namaLengkap, username, password, confirmPassword, kodeRahasia } = req.body;
     if (!username || !username.trim() || !password) {
       return res.status(400).json({ success: false, message: 'Username dan password admin wajib diisi!' });
     }
@@ -1044,13 +1056,19 @@ app.post('/register-admin', async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const admin = await Admin.create({ username: trimmedUsername, password: hashedPassword });
+    const namaAdmin = String(namaLengkap || '').trim() || trimmedUsername;
+    const admin = await Admin.create({
+      username: trimmedUsername,
+      namaLengkap: namaAdmin,
+      password: hashedPassword,
+    });
     const recoveryCode = await simpanKodePemulihan(admin);
 
     return res.json({
       success: true,
       message: 'Akun Admin berhasil dibuat! Silakan masuk dengan kredensial baru Anda.',
       username: admin.username,
+      namaLengkap: admin.namaLengkap,
       role: 'admin',
       recoveryCode,
     });
@@ -1236,6 +1254,7 @@ app.post('/login', async (req, res) => {
         req.session.isAdmin = true;
         req.session.isUser = false;
         req.session.adminUser = admin.username;
+        req.session.adminNamaLengkap = admin.namaLengkap || admin.username;
         return req.session.save(() => res.redirect('/dashboard-admin'));
       }
     }
@@ -1306,6 +1325,15 @@ app.get('/dashboard-admin', isAuthenticated, async (req, res) => {
     const totalVolumeSemester = statistikPerBulan.reduce((a, b) => a + b, 0);
     const rataRataBulan = Math.round(totalVolumeSemester / 6);
 
+    // Sesi lama mungkin belum menyimpan nama lengkap; ambil dari database bila perlu.
+    let adminNamaLengkap = req.session.adminNamaLengkap;
+    if (!adminNamaLengkap && req.session.adminUser) {
+      const adminAktif = await Admin.findOne({ username: req.session.adminUser }).lean();
+      adminNamaLengkap = adminAktif && adminAktif.namaLengkap
+        ? adminAktif.namaLengkap
+        : req.session.adminUser;
+    }
+
     res.render('dashboard-admin', {
       totalVendor,
       totalHargaDasar,
@@ -1315,6 +1343,8 @@ app.get('/dashboard-admin', isAuthenticated, async (req, res) => {
       rataRataBulan,
       currentUser: req.session.user,
       user: req.session.user, // <-- Tambahkan baris ini agar profil/sapaan admin di sidebar ikut tampil normal
+      adminUser: req.session.adminUser || '',
+      adminNamaLengkap: adminNamaLengkap || 'Administrator',
     });
   } catch (err) {
     console.error(err);
