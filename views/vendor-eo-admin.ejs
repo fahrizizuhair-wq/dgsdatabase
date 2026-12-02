@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <%- include('partials/head') %>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -7,196 +8,1447 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Vendor Event - Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{width:100%;min-height:100%;overflow-x:hidden}
-    body{font-family:'Plus Jakarta Sans',sans-serif;color:#333;display:flex;min-height:100vh;background:#f4f6f9;position:relative}
-    body::before{content:"";position:fixed;inset:0;background:linear-gradient(to bottom,rgba(122,27,27,.85) 0%,rgba(122,27,27,.1) 40%,rgba(244,246,249,1) 100%),url('/images/background.jpg') no-repeat center top fixed;background-size:cover;z-index:-1}
-    .main-wrapper{margin-left:280px;width:calc(100% - 280px);padding:30px 40px;min-height:100vh}
-    .page-banner{background:linear-gradient(135deg,#7a1b1b,#a52a2a);color:#fff;border-radius:16px;padding:28px 30px;margin-bottom:24px;box-shadow:0 10px 30px rgba(122,27,27,.2)}
-    .page-banner h1{font-size:28px;font-weight:700;margin-bottom:6px}.page-banner p{opacity:.92;font-size:14px}
-    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
-    .stat-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.05);border:1px solid #eceff3}
-    .stat-label{font-size:12px;color:#7b8794;font-weight:700;letter-spacing:.4px;text-transform:uppercase}.stat-value{font-size:30px;font-weight:700;color:#7a1b1b;margin-top:8px}
-    .content-card{background:rgba(255,255,255,.96);border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.06);backdrop-filter:blur(4px)}
-    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
-    .toolbar-left,.toolbar-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .search-input,.filter-select{padding:11px 14px;border:1px solid #dde2e8;border-radius:10px;font:inherit;background:#fff}
-    .search-input{min-width:280px}.filter-select{min-width:170px}
-    .btn{border:none;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-    .btn-primary{background:#7a1b1b;color:#fff}.btn-primary:hover{background:#651515}
-    .btn-secondary{background:#fff;color:#333;border:1px solid #dde2e8}.btn-secondary:hover{background:#f7f8fa}
-    .btn-danger{background:#feecec;color:#c62828}.btn-danger:hover{background:#fbdada}
-    .btn-sm{padding:7px 10px;border-radius:8px;font-size:12px}
-    .table-wrap{overflow-x:auto;border:1px solid #edf0f3;border-radius:12px}
-    table{width:100%;border-collapse:collapse;min-width:1050px;background:#fff}
-    th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #edf0f3;font-size:14px;vertical-align:top}
-    th{background:#faf7f7;color:#5b1a1a;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-    tr:hover td{background:#fffafa}
-    .badge{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
-    .badge-aktif{background:#e8f7ee;color:#1f7a43}.badge-nonaktif{background:#fdeaea;color:#b3261e}
-    .empty-state{padding:42px 20px;text-align:center;color:#7b8794}.empty-state i{font-size:34px;margin-bottom:10px;color:#c7ced6;display:block}
-    .actions{display:flex;gap:8px;white-space:nowrap}
-    .modal{display:none;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:1200;padding:20px;overflow:auto}
-    .modal.show{display:flex;align-items:flex-start;justify-content:center}
-    .modal-content{background:#fff;width:min(860px,100%);border-radius:16px;padding:24px;margin:30px auto;box-shadow:0 20px 50px rgba(0,0,0,.2)}
-    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-header h2{font-size:22px;color:#2b2f33}
-    .close-btn{background:none;border:none;font-size:28px;cursor:pointer;color:#777;line-height:1}
-    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    .form-group{display:flex;flex-direction:column;gap:6px}.form-group.full{grid-column:1/-1}
-    .form-group label{font-size:13px;font-weight:600;color:#444}
-    .form-group input,.form-group select,.form-group textarea{padding:11px 12px;border:1px solid #dde2e8;border-radius:10px;font:inherit}
-    .form-group textarea{min-height:90px;resize:vertical}
-    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-    @media(max-width:1024px){.main-wrapper{margin-left:0;width:100%;padding:20px}.stats-grid{grid-template-columns:1fr}}
-    @media(max-width:720px){.form-grid{grid-template-columns:1fr}.search-input,.filter-select{min-width:0;width:100%}.toolbar-left,.toolbar-right{width:100%}.toolbar-right .btn{width:100%;justify-content:center}}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #333;
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      background-color: #f4f6f9;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(to bottom, rgba(122, 27, 27, 0.85) 0%, rgba(122, 27, 27, 0.1) 40%, rgba(244, 246, 249, 0.88) 100%),
+        url('/images/background.jpg') no-repeat center top fixed;
+      background-size: cover;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Sidebar Styling */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100vh;
+      background: linear-gradient(180deg, #4d0e0e 0%, #7a1b1b 50%, #3e0b0b 100%);
+      color: white;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1000;
+      transform: translateX(-100%);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.25);
+      overflow-y: auto;
+    }
+
+    .sidebar.active {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-text h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 600;
+    }
+
+    .close-sidebar-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .close-sidebar-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-user-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c9933b 0%, #7a1b1b 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar-user-info h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .sidebar-user-info span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #86efac;
+      font-weight: 500;
+    }
+
+    .sidebar-user-info span::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: rgba(255, 255, 255, 0.5);
+      margin: 10px 0 10px 8px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar,
+    .menu-sidebar {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto !important;
+      /* Memungkinkan sidebar digeser ke bawah jika layar HP pendek */
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 40px;
+      /* Ruang ekstra di bagian bawah agar tombol logout tidak mentok */
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      color: rgba(255, 255, 255, 0.82);
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 13.5px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item a svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.8;
+      transition: transform 0.2s;
+    }
+
+    .nav-item a:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .nav-item a:hover svg {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .nav-item.active a {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.12) 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      border-left: 3px solid #f87171;
+    }
+
+    .nav-item.active a svg {
+      opacity: 1;
+    }
+
+    /* DROPDOWN SIDEBAR */
+    .nav-item.dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .dropdown-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropdown-toggle .arrow {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .dropdown-menu {
+      list-style: none;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      background-color: rgba(50, 10, 10, 0.45);
+      border-radius: 10px;
+      margin-top: 4px;
+      padding-left: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .dropdown-menu li a {
+      padding: 9px 14px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dropdown-menu li a:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.dropdown.active .dropdown-menu {
+      max-height: 200px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .nav-item.dropdown.active .arrow {
+      transform: rotate(180deg);
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 25px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-bottom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-bottom:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      width: 100%;
+    }
+
+    .header-section,
+    .header-container {
+      margin-bottom: 25px;
+    }
+
+    .header-section h1,
+    .header-container h1 {
+      font-size: 32px !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+      margin-bottom: 8px !important;
+      letter-spacing: 0.5px !important;
+    }
+
+    .header-section .subtitle,
+    .header-container .subtitle,
+    .header-section p {
+      font-size: 14.5px !important;
+      font-weight: 400 !important;
+      color: rgba(255, 255, 255, 0.85) !important;
+      line-height: 1.5 !important;
+      margin: 0 !important;
+    }
+
+    .stats-grid-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 100%;
+      /* Mengikuti lebar kontainer utama tabel */
+      margin: 20px auto 30px auto;
+      /* Memberikan jarak atas (tidak mentok) dan jarak bawah */
+    }
+
+    /* Desain Kartu Statistik */
+    .stats-grid-container .stat-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 5px solid transparent;
+    }
+
+    /* Warna Garis Aksen Atas Card */
+    .stats-grid-container .card-green {
+      border-top-color: #10b981;
+    }
+
+    .stats-grid-container .card-red {
+      border-top-color: #e11d48;
+    }
+
+    .stats-grid-container .card-blue {
+      border-top-color: #3b82f6;
+    }
+
+    /* Header, Body, dan Footer Card */
+    .stats-grid-container .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .stats-grid-container .card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stats-grid-container .icon-wrapper {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stats-grid-container .icon-green {
+      background-color: #e6f4ea;
+      color: #10b981;
+    }
+
+    .stats-grid-container .icon-red {
+      background-color: #fce8e6;
+      color: #e11d48;
+    }
+
+    .stats-grid-container .icon-blue {
+      background-color: #e8f0fe;
+      color: #3b82f6;
+    }
+
+    .stats-grid-container .card-body {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 15px 0;
+    }
+
+    .stats-grid-container .card-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1;
+    }
+
+    .stats-grid-container .card-unit {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .table-container {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #eef0f4;
+      backdrop-filter: blur(5px);
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Bungkus tabel dengan class ini agar bisa digeser horizontal di HP tanpa merusak layout */
+    .table-responsive-container {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table,
+    #vendorTable {
+      width: 100%;
+      min-width: 750px;
+      /* Lebar minimum agar kolom tidak saling berhimpitan */
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .table-responsive-container table {
+      width: 100%;
+      min-width: 600px;
+      /* Memaksa tabel memiliki lebar minimum agar bisa digeser horizontal */
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .table-header .box-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #7a1b1b !important;
+      /* Warna merah tua */
+      margin-right: auto !important;
+      /* Mendorong semua tombol/search ke sisi kanan */
+      margin-bottom: 0;
+    }
+
+    .table-header h2,
+    .table-header h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #7a1b1b !important;
+      /* Memastikan warna teks jadi merah */
+      margin-right: auto !important;
+      /* KUNCI: Mendorong seluruh tombol/search ke sisi kanan */
+      margin-bottom: 0;
+    }
+
+    /* Membungkus atau meratakan elemen pencarian & tombol ke kanan */
+    .table-header .search-input,
+    .table-header input[type="text"],
+    .table-header .btn-add,
+    .table-header button,
+    .table-header a {
+      /* Elemen-elemen ini akan otomatis terdorong ke kanan karena margin-right: auto pada judul */
+    }
+
+    .stats-grid-container .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+      font-size: 0.82rem;
+      color: #6c7e98;
+    }
+
+    .text-green {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .text-orange {
+      color: #df7e0f;
+      font-weight: 600;
+    }
+
+    .footerlink {
+      color: #881337;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .footerlink:hover {
+      text-decoration: underline;
+    }
+
+    .search-input {
+      padding: 10px 14px;
+      border: 1px solid #dde1e5;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      width: 220px;
+      background: white;
+    }
+
+    .btn-add {
+      background-color: #7a1b1b;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #edf0f2;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #f8f9fa;
+      color: #555;
+    }
+
+    .vendor-row {
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .vendor-row:hover {
+      background-color: #f8eded;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-active {
+      background-color: #e6f4ea;
+      color: #137333;
+    }
+
+    .badge-review {
+      background-color: #fef7e0;
+      color: #b06000;
+    }
+
+    .badge-inactive {
+      background-color: #fce8e6;
+      color: #c5221f;
+    }
+
+    .btn-edit {
+      background-color: #000000;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .btn-edit:hover {
+      background-color: #333;
+    }
+
+    .btn-delete {
+      background-color: #912d2d;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background-color: #7a2222;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 450px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    textarea.input-lg {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+
+    textarea.input-lg:focus {
+      border-color: #7a1b1b;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-cancel {
+      background: #e0e0e0;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toggle-btn {
+      font-size: 20px;
+      background: #ffffff;
+      color: rgb(0, 0, 0);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================
+   RESPONSIF MOBILE (Layar di bawah 768px)
+   ========================================== */
+    @media (max-width: 768px) {
+
+      footer,
+      .footer-custom {
+        padding: 30px 16px 50px 16px !important;
+        /* Tambahkan padding bawah lebih besar agar aman dari bar navigasi HP */
+        height: auto !important;
+      }
+
+      /* 1. Sesuaikan Padding Kontainer Utama */
+      .header-container,
+      .stats-grid,
+      .main-box,
+      .middle-grid {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+
+      /* 2. Kartu Statistik Menjadi 1 Kolom ke Bawah */
+      .stats-grid,
+      .middle-grid {
+        grid-template-columns: 1fr !important;
+        /* Bertumpuk vertikal */
+        gap: 12px !important;
+      }
+
+      /* 3. Banner Salam / Top Header */
+      .box-header,
+      .actions-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+
+      .search-input {
+        width: 100% !important;
+        /* Input pencarian memenuhi layar */
+      }
+
+      /* 4. Tabel Agar Bisa Di-scroll Horizontal di HP */
+      .main-box {
+        overflow-x: auto !important;
+        /* Mencegah tabel merusak lebar layar */
+      }
+
+      table {
+        min-width: 600px;
+        /* Menjaga ukuran isi tabel tetap terbaca */
+      }
+
+      /* 5. Ukuran Judul & Teks yang Lebih Pas di HP */
+      h1 {
+        font-size: 22px !important;
+      }
+
+      .stat-value {
+        font-size: 22px !important;
+      }
+    }
+
+    /* Styling kontainer agar tabel bisa di-scroll ke samping di HP */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Memaksa tabel memiliki lebar minimum agar kolom tidak saling berhimpitan */
+    #vendorTable {
+      width: 100%;
+      min-width: 750px;
+      border-collapse: collapse;
+    }
+
+    #vendorTable th,
+    #vendorTable td {
+      padding: 12px 15px;
+      text-align: left;
+      white-space: nowrap;
+      /* Mencegah teks terpotong ke bawah */
+    }
+
+    * --- CSS TAMBAHAN UNTUK FILTER SLIDE-OUT --- */ .vendor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-filter-icon {
+      background: #ffffff;
+      border: 1px solid #dde1e5;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+      transition: background 0.2s;
+    }
+
+    .btn-filter-icon:hover {
+      background: #f1f3f5;
+    }
+
+    .filter-container {
+      position: relative !important;
+      display: inline-block !important;
+    }
+
+    .filter-panel-right {
+      display: none;
+      position: absolute !important;
+      right: 0 !important;
+      top: calc(100% + 8px) !important;
+      background: #ffffff !important;
+      border: 1px solid #e5e7eb !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+      padding: 20px !important;
+      width: 300px !important;
+      z-index: 9999 !important;
+    }
+
+    .filter-panel-right.active {
+      max-height: 350px;
+      opacity: 1;
+      padding: 20px;
+      border: 1px solid #dde1e5;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-apply {
+      background: #7a1b1b;
+      color: white;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-reset {
+      background: #6c757d;
+      color: white;
+      padding: 9px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-block;
+      text-align: center;
+    }
+
+    /* Styling Tombol Pagination */
+    .pagination-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding-bottom: 10px;
+    }
+
+    .page-btn {
+      padding: 8px 14px;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .page-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .page-btn.active {
+      background-color: #7a1b1b;
+      color: #ffffff;
+      border-color: #7a1b1b;
+    }
+
   </style>
+
+  <style id="mobile-card-view">
+    /* ============================================================
+       TAMPILAN KARTU MOBILE — HANYA UNTUK LAYAR <= 768px
+       Desktop/laptop tidak berubah.
+       ============================================================ */
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 16px !important;
+      }
+      .main-box {
+        padding: 16px !important;
+        overflow: visible !important;
+      }
+      .table-responsive-container,
+      .table-responsive-wrapper,
+      .table-responsive {
+        overflow: visible !important;
+      }
+      
+      /* dasar kartu */
+      #vendorTable {
+        min-width: 0 !important;
+        width: 100% !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+      #vendorTable thead {
+        display: none !important;
+      }
+      #vendorTable,
+      #vendorTable tbody {
+        display: block !important;
+        width: 100% !important;
+      }
+      #vendorTable tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 3px 12px;
+        align-items: center;
+        margin: 0 0 10px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      }
+      #vendorTable tbody td {
+        display: block;
+        padding: 0;
+        border: 0 !important;
+        background: transparent;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #475569;
+        text-align: left !important;
+        vertical-align: middle;
+        white-space: normal;
+      }
+      #vendorTable tbody td[colspan] {
+        display: block !important;
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / span 4 !important;
+        padding: 18px 8px !important;
+        text-align: center !important;
+      }
+      #vendorTable tbody td .badge {
+        font-size: 10.5px;
+        padding: 4px 9px;
+      }
+      /* tombol aksi kompak */
+      #vendorTable tbody td .btn-detail,
+      #vendorTable tbody td .btn-edit,
+      #vendorTable tbody td .btn-delete,
+      #vendorTable tbody td .btn-action,
+      #vendorTable tbody td .btn-sub-action {
+        margin: 0 !important;
+        padding: 6px 10px !important;
+        font-size: 11.5px !important;
+        line-height: 1.2;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      #vendorTable tbody td form {
+        margin: 0 !important;
+        display: inline-flex !important;
+      }
+      
+  
+      
+      #vendorTable tbody tr {
+        grid-template-areas:
+          "code status"
+          "title actions";
+      }
+      #vendorTable tbody td:nth-child(1) {
+        grid-area: code;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        color: #94a3b8;
+      }
+      #vendorTable tbody td:nth-child(2) {
+        grid-area: title;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      #vendorTable tbody td:nth-child(7) {
+        grid-area: status;
+        justify-self: end;
+        align-self: start;
+      }
+      #vendorTable tbody td:nth-child(8) {
+        grid-area: actions;
+        justify-self: end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      #vendorTable tbody td:nth-child(3),
+      #vendorTable tbody td:nth-child(4),
+      #vendorTable tbody td:nth-child(5),
+      #vendorTable tbody td:nth-child(6) {
+        display: none;
+      }
+  
+    }
+  </style>
+  <link rel="stylesheet" href="/css/system-banner.css" />
+
+  <link rel="stylesheet" href="/css/global-background.css" />
+  <script src="/js/animate-numbers.js" defer></script>
 </head>
+
 <body>
+
   <%- include('partials/sidebar-admin', { activePage: 'vendor-eo' }) %>
-  <div class="main-wrapper">
-    <div class="page-banner">
-      <h1>Data Vendor Event</h1>
-      <p>Kelola data vendor event / EO. Gunakan pencarian dan filter kategori serta daerah untuk menemukan vendor dengan cepat.</p>
+
+  <main class="main-content">
+    <header class="system-banner no-print">
+      <div class="banner-title-wrap">
+        <button type="button" class="banner-toggle-btn" onclick="toggleSidebar()" title="Buka Sidebar" aria-label="Buka Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="banner-text">
+          <span>System Pengadaan &bull; Admin</span>
+          <h1>Data Vendor Event</h1>
+          <p>Kelola data vendor event / EO, kategori layanan, dan cakupan daerah.</p>
+        </div>
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="btn-banner-primary" onclick="openModal()">
+          <i class="fa-solid fa-plus"></i> <span>Tambah Vendor Event</span>
+        </button>
+      </div>
+    </header>
+
+        <!-- Statistik Cards -->
+    <div class="stats-grid-container">
+      <div class="stat-card card-green">
+        <div class="card-header">
+          <span class="card-title">TOTAL VENDOR EVENT</span>
+          <div class="icon-wrapper icon-green">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-value"><%= typeof totalVendor !== 'undefined' ? totalVendor : (vendors ? vendors.length : 0) %></span>
+          <span class="card-unit">Vendor</span>
+        </div>
+        <div class="card-footer">
+          <span class="text-green">Data Terdaftar</span>
+          <span class="footer-text">Vendor Event / EO</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-blue">
+        <div class="card-header">
+          <span class="card-title">TOTAL KATEGORI</span>
+          <div class="icon-wrapper icon-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-value"><%= typeof totalKategori !== 'undefined' ? totalKategori : 0 %></span>
+          <span class="card-unit">Kategori</span>
+        </div>
+        <div class="card-footer">
+          <span class="footer-text">Jenis Layanan</span>
+          <span class="footer-text">Event</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-red">
+        <div class="card-header">
+          <span class="card-title">TOTAL DAERAH</span>
+          <div class="icon-wrapper icon-red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-value"><%= typeof totalDaerah !== 'undefined' ? totalDaerah : 0 %></span>
+          <span class="card-unit">Daerah</span>
+        </div>
+        <div class="card-footer">
+          <span class="text-orange">Cakupan Area</span>
+          <span class="footer-text">Vendor Event</span>
+        </div>
+      </div>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-label">Total Vendor Event</div><div class="stat-value"><%= totalVendor %></div></div>
-      <div class="stat-card"><div class="stat-label">Total Kategori</div><div class="stat-value"><%= totalKategori %></div></div>
-      <div class="stat-card"><div class="stat-label">Total Daerah</div><div class="stat-value"><%= totalDaerah %></div></div>
-    </div>
-
-    <div class="content-card">
-      <form class="toolbar" method="GET" action="/vendor-eo-admin">
-        <div class="toolbar-left">
-          <input class="search-input" type="text" name="search" value="<%= search %>" placeholder="Cari nama, kategori, daerah, kota, kontak..." />
-          <select class="filter-select" name="kategori">
-            <option value="">Semua Kategori</option>
-            <% (kategoriList || []).forEach(function(k){ %>
-              <option value="<%= k %>" <%= kategori === k ? 'selected' : '' %>><%= k %></option>
-            <% }) %>
-          </select>
-          <select class="filter-select" name="daerah">
-            <option value="">Semua Daerah</option>
-            <% (daerahList || []).forEach(function(d){ %>
-              <option value="<%= d %>" <%= daerah === d ? 'selected' : '' %>><%= d %></option>
-            <% }) %>
-          </select>
-          <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
-          <a class="btn btn-secondary" href="/vendor-eo-admin"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+        <section class="table-container">
+      <div class="table-header">
+        <div class="box-title">Daftar Vendor Event</div>
+        <input type="text" id="searchInput" class="search-input" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="Cari nama, kategori, daerah, kota...">
+        <div class="filter-container">
+          <button type="button" id="filter-toggle-btn" class="btn-filter-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>Filter Data</span>
+          </button>
+          <div id="filter-panel" class="filter-panel-right">
+            <form id="filter-form" action="/vendor-eo-admin" method="GET">
+              <div class="filter-form-grid">
+                <div class="filter-group">
+                  <label for="kategori">Kategori:</label>
+                  <select name="kategori" id="kategori">
+                    <option value="">Semua Kategori</option>
+                    <% (kategoriList || []).forEach(function(k){ %>
+                      <option value="<%= k %>" <%= kategori === k ? 'selected' : '' %>><%= k %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="daerah">Daerah:</label>
+                  <select name="daerah" id="daerah">
+                    <option value="">Semua Daerah</option>
+                    <% (daerahList || []).forEach(function(d){ %>
+                      <option value="<%= d %>" <%= daerah === d ? 'selected' : '' %>><%= d %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="filter-actions">
+                  <button type="submit" class="btn-apply">Terapkan</button>
+                  <a href="/vendor-eo-admin" class="btn-reset">Reset</a>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
-        <div class="toolbar-right">
-          <button type="button" class="btn btn-primary" onclick="openAddModal()"><i class="fa-solid fa-plus"></i> Tambah Vendor Event</button>
-        </div>
-      </form>
+      </div>
 
-      <div class="table-wrap">
-        <table>
+      <div class="table-responsive-container">
+        <table id="vendorTable">
           <thead>
             <tr>
-              <th>No</th><th>ID</th><th>Nama Vendor</th><th>Kategori</th><th>Daerah</th><th>Kota</th><th>Kontak</th><th>Status</th><th>Aksi</th>
+              <th>ID</th>
+              <th>Nama Vendor</th>
+              <th>Kategori</th>
+              <th>Daerah</th>
+              <th>Kota</th>
+              <th>Kontak</th>
+              <th>Status</th>
+              <th style="text-align:center;">Aksi</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="vendorTableBody">
             <% if (!vendors || vendors.length === 0) { %>
-              <tr><td colspan="9"><div class="empty-state"><i class="fa-regular fa-calendar-xmark"></i><div>Belum ada data vendor event.</div><div style="font-size:13px;margin-top:4px;">Data masih kosong atau tidak ada yang cocok dengan filter.</div></div></td></tr>
-            <% } %>
-            <% (vendors || []).forEach(function(v, idx){ %>
-              <tr>
-                <td><%= idx + 1 %></td>
-                <td><%= v.idVendor || '-' %></td>
-                <td>
-                  <div style="font-weight:600;color:#222"><%= v.namaVendor || '-' %></div>
-                  <% if (v.deskripsi) { %><div style="font-size:12px;color:#6b7280;margin-top:4px;max-width:260px;white-space:normal"><%= v.deskripsi %></div><% } %>
-                </td>
-                <td><%= v.kategori || '-' %></td>
-                <td><%= v.daerah || '-' %></td>
-                <td><%= v.kota || '-' %></td>
-                <td style="white-space:normal;min-width:160px"><%= v.kontak || '-' %></td>
-                <td><span class="badge <%= v.status === 'Aktif' ? 'badge-aktif' : 'badge-nonaktif' %>"><%= v.status || 'Aktif' %></span></td>
-                <td>
-                  <div class="actions">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick='openEditModal(<%- JSON.stringify(v) %>)'><i class="fa-solid fa-pen"></i> Edit</button>
-                    <form method="POST" action="/vendor-eo-admin/delete/<%= v._id %>" class="delete-form" style="display:inline">
-                      <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Hapus</button>
+              <tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">Belum ada data vendor event.</td></tr>
+            <% } else { %>
+              <% vendors.forEach(function(v){ %>
+                <tr class="vendor-row" data-id="<%= v._id %>">
+                  <td><strong><%= v.idVendor || '-' %></strong></td>
+                  <td>
+                    <div><%= v.namaVendor || '-' %></div>
+                    <% if (v.deskripsi) { %><div style="font-size:12px;color:#6b7280;margin-top:3px;white-space:normal;max-width:240px;"><%= v.deskripsi %></div><% } %>
+                  </td>
+                  <td><%= v.kategori || '-' %></td>
+                  <td><%= v.daerah || '-' %></td>
+                  <td><%= v.kota || '-' %></td>
+                  <td style="white-space:normal;min-width:140px;"><%= v.kontak || '-' %></td>
+                  <td><span class="badge <%= v.status === 'Aktif' ? 'badge-active' : 'badge-inactive' %>"><%= v.status || 'Aktif' %></span></td>
+                  <td style="text-align:center;white-space:nowrap;">
+                    <button type="button" class="btn-edit" onclick='openEditModalFromBtn(event, <%- JSON.stringify(v) %>)'>Edit</button>
+                    <form action="/vendor-eo-admin/delete/<%= v._id %>" method="POST" style="display:inline;" class="delete-form">
+                      <button type="submit" class="btn-delete" onclick="event.stopPropagation();">Hapus</button>
                     </form>
-                  </div>
-                </td>
-              </tr>
-            <% }) %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
+    <!-- MODAL TAMBAH VENDOR EVENT -->
   <div class="modal" id="vendorModal">
     <div class="modal-content">
-      <div class="modal-header">
-        <h2 id="modalTitle">Tambah Vendor Event</h2>
-        <button type="button" class="close-btn" onclick="closeModal()">&times;</button>
-      </div>
-      <form id="vendorForm" method="POST" action="/vendor-eo-admin/add">
-        <div class="form-grid">
-          <div class="form-group"><label>ID Vendor</label><input name="idVendor" id="f_idVendor" value="<%= nextIdVendor %>" /></div>
-          <div class="form-group"><label>Status</label><select name="status" id="f_status"><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option></select></div>
-          <div class="form-group"><label>Nama Vendor *</label><input name="namaVendor" id="f_namaVendor" required /></div>
-          <div class="form-group"><label>Kategori</label><input name="kategori" id="f_kategori" placeholder="Contoh: EO, Venue, Sound System" /></div>
-          <div class="form-group"><label>Daerah</label><input name="daerah" id="f_daerah" placeholder="Contoh: JADETABEK, BOGOR" /></div>
-          <div class="form-group"><label>Kota</label><input name="kota" id="f_kota" /></div>
-          <div class="form-group"><label>Kontak</label><input name="kontak" id="f_kontak" /></div>
-          <div class="form-group"><label>Sosial Media</label><input name="sosialMedia" id="f_sosialMedia" /></div>
-          <div class="form-group full"><label>Alamat</label><textarea name="alamat" id="f_alamat"></textarea></div>
-          <div class="form-group full"><label>Deskripsi</label><textarea name="deskripsi" id="f_deskripsi"></textarea></div>
-          <div class="form-group"><label>Website</label><input name="website" id="f_website" /></div>
-          <div class="form-group"><label>Catalog / Compro</label><input name="katalog" id="f_katalog" /></div>
-        </div>
+      <h3 style="margin-bottom: 15px; color: #7a1b1b;">Tambah Vendor Event</h3>
+      <form action="/vendor-eo-admin/add" method="POST">
+        <div class="form-group"><label>ID Vendor</label><input type="text" name="idVendor" value="<%= typeof nextIdVendor !== 'undefined' ? nextIdVendor : '' %>" required></div>
+        <div class="form-group"><label>Nama Vendor</label><input type="text" name="namaVendor" placeholder="Masukan Nama Vendor" required></div>
+        <div class="form-group"><label>Kategori</label><input type="text" name="kategori" placeholder="Contoh: EO, Sound System, Venue"></div>
+        <div class="form-group"><label>Daerah</label><input type="text" name="daerah" placeholder="Contoh: JADETABEK, BOGOR"></div>
+        <div class="form-group"><label>Kota</label><input type="text" name="kota" placeholder="Masukan Kota"></div>
+        <div class="form-group"><label>Kontak</label><input type="text" name="kontak" placeholder="Masukan Kontak"></div>
+        <div class="form-group"><label>Sosial Media</label><input type="text" name="sosialMedia" placeholder="Instagram / link sosial media"></div>
+        <div class="form-group"><label>Website</label><input type="text" name="website" placeholder="https://..."></div>
+        <div class="form-group"><label>Catalog / Compro</label><input type="text" name="katalog" placeholder="Link katalog / company profile"></div>
+        <div class="form-group"><label>Alamat</label><textarea name="alamat" class="input-lg" placeholder="Alamat vendor..."></textarea></div>
+        <div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="input-lg" placeholder="Deskripsi layanan vendor..."></textarea></div>
+        <div class="form-group"><label>Status</label><select name="status"><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option></select></div>
         <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
-          <button type="submit" class="btn btn-primary" id="submitBtn">Simpan</button>
+          <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn-add">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    const modal = document.getElementById('vendorModal');
-    const form = document.getElementById('vendorForm');
-    const nextId = <%- JSON.stringify(nextIdVendor) %>;
-    function openAddModal(){
-      form.action = '/vendor-eo-admin/add';
-      document.getElementById('modalTitle').textContent = 'Tambah Vendor Event';
-      document.getElementById('submitBtn').textContent = 'Simpan';
-      form.reset();
-      document.getElementById('f_idVendor').value = nextId;
-      document.getElementById('f_status').value = 'Aktif';
-      modal.classList.add('show');
+  <!-- MODAL EDIT VENDOR EVENT -->
+  <div class="modal" id="editVendorModal">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 15px; color: #b42c2c;">Edit Data Vendor Event</h3>
+      <form id="editForm" method="POST">
+        <div class="form-group"><label>ID Vendor</label><input type="text" id="editIdVendor" name="idVendor" required></div>
+        <div class="form-group"><label>Nama Vendor</label><input type="text" id="editNamaVendor" name="namaVendor" required></div>
+        <div class="form-group"><label>Kategori</label><input type="text" id="editKategori" name="kategori"></div>
+        <div class="form-group"><label>Daerah</label><input type="text" id="editDaerah" name="daerah"></div>
+        <div class="form-group"><label>Kota</label><input type="text" id="editKota" name="kota"></div>
+        <div class="form-group"><label>Kontak</label><input type="text" id="editKontak" name="kontak"></div>
+        <div class="form-group"><label>Sosial Media</label><input type="text" id="editSosialMedia" name="sosialMedia"></div>
+        <div class="form-group"><label>Website</label><input type="text" id="editWebsite" name="website"></div>
+        <div class="form-group"><label>Catalog / Compro</label><input type="text" id="editKatalog" name="katalog"></div>
+        <div class="form-group"><label>Alamat</label><textarea id="editAlamat" name="alamat" class="input-lg"></textarea></div>
+        <div class="form-group"><label>Deskripsi</label><textarea id="editDeskripsi" name="deskripsi" class="input-lg"></textarea></div>
+        <div class="form-group"><label>Status</label><select id="editStatus" name="status"><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option></select></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeEditModal()">Batal</button>
+          <button type="submit" class="btn-add" style="background-color: #49d359;">Perbarui</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <script>
+    function openModal() { document.getElementById('vendorModal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('vendorModal').style.display = 'none'; }
+    function closeEditModal() { document.getElementById('editVendorModal').style.display = 'none'; }
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
     }
-    function openEditModal(v){
-      form.action = '/vendor-eo-admin/edit/' + v._id;
-      document.getElementById('modalTitle').textContent = 'Edit Vendor Event';
-      document.getElementById('submitBtn').textContent = 'Perbarui';
-      ['idVendor','namaVendor','kategori','deskripsi','daerah','kota','alamat','kontak','sosialMedia','website','katalog','status'].forEach(k=>{
-        const el = document.getElementById('f_'+k);
-        if(el) el.value = v[k] || (k==='status'?'Aktif':'');
-      });
-      modal.classList.add('show');
+    function toggleDropdown(element) { element.parentElement.classList.toggle('active'); }
+
+    function openEditModalFromBtn(event, v) {
+      event.stopPropagation();
+      document.getElementById('editForm').action = '/vendor-eo-admin/edit/' + v._id;
+      document.getElementById('editIdVendor').value = v.idVendor || '';
+      document.getElementById('editNamaVendor').value = v.namaVendor || '';
+      document.getElementById('editKategori').value = v.kategori || '';
+      document.getElementById('editDaerah').value = v.daerah || '';
+      document.getElementById('editKota').value = v.kota || '';
+      document.getElementById('editKontak').value = v.kontak || '';
+      document.getElementById('editSosialMedia').value = v.sosialMedia || '';
+      document.getElementById('editWebsite').value = v.website || '';
+      document.getElementById('editKatalog').value = v.katalog || '';
+      document.getElementById('editAlamat').value = v.alamat || '';
+      document.getElementById('editDeskripsi').value = v.deskripsi || '';
+      document.getElementById('editStatus').value = v.status || 'Aktif';
+      document.getElementById('editVendorModal').style.display = 'flex';
     }
-    function closeModal(){ modal.classList.remove('show'); }
-    modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
-    document.querySelectorAll('.delete-form').forEach(f=>{
-      f.addEventListener('submit', function(e){
-        e.preventDefault();
-        Swal.fire({title:'Hapus vendor event?', text:'Data yang dihapus tidak bisa dikembalikan.', icon:'warning', showCancelButton:true, confirmButtonColor:'#7a1b1b', cancelButtonColor:'#6b7280', confirmButtonText:'Ya, hapus', cancelButtonText:'Batal'})
-          .then(r=>{ if(r.isConfirmed) f.submit(); });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const filterToggleBtn = document.getElementById('filter-toggle-btn');
+      const filterPanel = document.getElementById('filter-panel');
+      if (filterToggleBtn && filterPanel) {
+        filterToggleBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          filterPanel.style.display = filterPanel.style.display === 'block' ? 'none' : 'block';
+        });
+        document.addEventListener('click', function(e) {
+          if (!filterPanel.contains(e.target) && e.target !== filterToggleBtn) filterPanel.style.display = 'none';
+        });
+        filterPanel.addEventListener('click', function(e) { e.stopPropagation(); });
+      }
+
+      document.querySelectorAll('.delete-form').forEach(f => {
+        f.addEventListener('submit', function(e) {
+          e.preventDefault();
+          Swal.fire({ title:'Hapus vendor event?', text:'Data yang dihapus tidak bisa dikembalikan.', icon:'warning', showCancelButton:true, confirmButtonColor:'#7a1b1b', cancelButtonColor:'#6b7280', confirmButtonText:'Ya, hapus', cancelButtonText:'Batal' })
+            .then(r => { if(r.isConfirmed) f.submit(); });
+        });
       });
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        let searchTimeout = null;
+        searchInput.addEventListener('input', function() {
+          clearTimeout(searchTimeout);
+          const query = this.value;
+          const kategori = document.getElementById('kategori') ? document.getElementById('kategori').value : '';
+          const daerah = document.getElementById('daerah') ? document.getElementById('daerah').value : '';
+          searchTimeout = setTimeout(() => {
+            let url = `/vendor-eo-admin?search=${encodeURIComponent(query)}`;
+            if (kategori) url += `&kategori=${encodeURIComponent(kategori)}`;
+            if (daerah) url += `&daerah=${encodeURIComponent(daerah)}`;
+            fetch(url).then(r => r.text()).then(html => {
+              const doc = new DOMParser().parseFromString(html, 'text/html');
+              const newTbody = doc.getElementById('vendorTableBody');
+              const currentTbody = document.getElementById('vendorTableBody');
+              if (newTbody && currentTbody) currentTbody.innerHTML = newTbody.innerHTML;
+              const activeInput = document.getElementById('searchInput');
+              if (activeInput) { activeInput.focus(); const val = activeInput.value; activeInput.value=''; activeInput.value=val; }
+            }).catch(err => console.error('Gagal memuat data pencarian:', err));
+          }, 300);
+        });
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('success')) {
+        const msg = {tambah:'Data vendor event berhasil ditambahkan.', edit:'Data vendor event berhasil diperbarui.', hapus:'Data vendor event berhasil dihapus.'}[urlParams.get('success')];
+        if (msg) Swal.fire({ icon:'success', title:'Berhasil!', text:msg, showConfirmButton:false, timer:1800 });
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     });
-    const params = new URLSearchParams(location.search);
-    if(params.get('success')){
-      const msg = {tambah:'Data vendor event berhasil ditambahkan.', edit:'Data vendor event berhasil diperbarui.', hapus:'Data vendor event berhasil dihapus.'}[params.get('success')];
-      if(msg) Swal.fire({icon:'success', title:'Berhasil', text:msg, timer:1800, showConfirmButton:false});
-    }
   </script>
 </body>
+
 </html>
