@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Vendor Event - User</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;min-height:100%;overflow-x:hidden}
+    body{font-family:'Plus Jakarta Sans',sans-serif;color:#333;display:flex;min-height:100vh;background:#f4f6f9;position:relative}
+    body::before{content:"";position:fixed;inset:0;background:linear-gradient(to bottom,rgba(122,27,27,.85) 0%,rgba(122,27,27,.1) 40%,rgba(244,246,249,1) 100%),url('/images/background.jpg') no-repeat center top fixed;background-size:cover;z-index:-1}
+    .main-wrapper{margin-left:280px;width:calc(100% - 280px);padding:30px 40px;min-height:100vh}
+    .page-banner{background:linear-gradient(135deg,#7a1b1b,#a52a2a);color:#fff;border-radius:16px;padding:28px 30px;margin-bottom:24px;box-shadow:0 10px 30px rgba(122,27,27,.2)}
+    .page-banner h1{font-size:28px;font-weight:700;margin-bottom:6px}.page-banner p{opacity:.92;font-size:14px}
+    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
+    .stat-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.05);border:1px solid #eceff3}
+    .stat-label{font-size:12px;color:#7b8794;font-weight:700;letter-spacing:.4px;text-transform:uppercase}.stat-value{font-size:30px;font-weight:700;color:#7a1b1b;margin-top:8px}
+    .content-card{background:rgba(255,255,255,.96);border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.06);backdrop-filter:blur(4px)}
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+    .toolbar-left,.toolbar-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .search-input,.filter-select{padding:11px 14px;border:1px solid #dde2e8;border-radius:10px;font:inherit;background:#fff}
+    .search-input{min-width:280px}.filter-select{min-width:170px}
+    .btn{border:none;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+    .btn-primary{background:#7a1b1b;color:#fff}.btn-primary:hover{background:#651515}
+    .btn-secondary{background:#fff;color:#333;border:1px solid #dde2e8}.btn-secondary:hover{background:#f7f8fa}
+    .table-wrap{overflow-x:auto;border:1px solid #edf0f3;border-radius:12px}
+    table{width:100%;border-collapse:collapse;min-width:980px;background:#fff}
+    th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #edf0f3;font-size:14px;vertical-align:top}
+    th{background:#faf7f7;color:#5b1a1a;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+    tr:hover td{background:#fffafa}
+    .badge{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .badge-aktif{background:#e8f7ee;color:#1f7a43}.badge-nonaktif{background:#fdeaea;color:#b3261e}
+    .empty-state{padding:42px 20px;text-align:center;color:#7b8794}.empty-state i{font-size:34px;margin-bottom:10px;color:#c7ced6;display:block}
+    .modal{display:none;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:1200;padding:20px;overflow:auto}
+    .modal.show{display:flex;align-items:flex-start;justify-content:center}
+    .modal-content{background:#fff;width:min(860px,100%);border-radius:16px;padding:24px;margin:30px auto;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-header h2{font-size:22px;color:#2b2f33}
+    .close-btn{background:none;border:none;font-size:28px;cursor:pointer;color:#777;line-height:1}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .form-group{display:flex;flex-direction:column;gap:6px}.form-group.full{grid-column:1/-1}
+    .form-group label{font-size:13px;font-weight:600;color:#444}
+    .form-group input,.form-group select,.form-group textarea{padding:11px 12px;border:1px solid #dde2e8;border-radius:10px;font:inherit}
+    .form-group textarea{min-height:90px;resize:vertical}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+    @media(max-width:1024px){.main-wrapper{margin-left:0;width:100%;padding:20px}.stats-grid{grid-template-columns:1fr}}
+    @media(max-width:720px){.form-grid{grid-template-columns:1fr}.search-input,.filter-select{min-width:0;width:100%}.toolbar-left,.toolbar-right{width:100%}.toolbar-right .btn{width:100%;justify-content:center}}
+  </style>
+</head>
+<body>
+  <%- include('partials/sidebar-user', { activePage: 'vendor-eo' }) %>
+  <div class="main-wrapper">
+    <div class="page-banner">
+      <h1>Data Vendor Event</h1>
+      <p>Lihat dan tambahkan data vendor event / EO. Gunakan pencarian dan filter kategori serta daerah untuk menemukan vendor.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Vendor Event</div><div class="stat-value"><%= totalVendor %></div></div>
+      <div class="stat-card"><div class="stat-label">Total Kategori</div><div class="stat-value"><%= totalKategori %></div></div>
+      <div class="stat-card"><div class="stat-label">Total Daerah</div><div class="stat-value"><%= totalDaerah %></div></div>
+    </div>
+
+    <div class="content-card">
+      <form class="toolbar" method="GET" action="/vendor-eo-user">
+        <div class="toolbar-left">
+          <input class="search-input" type="text" name="search" value="<%= search %>" placeholder="Cari nama, kategori, daerah, kota, kontak..." />
+          <select class="filter-select" name="kategori">
+            <option value="">Semua Kategori</option>
+            <% (kategoriList || []).forEach(function(k){ %>
+              <option value="<%= k %>" <%= kategori === k ? 'selected' : '' %>><%= k %></option>
+            <% }) %>
+          </select>
+          <select class="filter-select" name="daerah">
+            <option value="">Semua Daerah</option>
+            <% (daerahList || []).forEach(function(d){ %>
+              <option value="<%= d %>" <%= daerah === d ? 'selected' : '' %>><%= d %></option>
+            <% }) %>
+          </select>
+          <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
+          <a class="btn btn-secondary" href="/vendor-eo-user"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-primary" onclick="openAddModal()"><i class="fa-solid fa-plus"></i> Tambah Vendor Event</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th>ID</th><th>Nama Vendor</th><th>Kategori</th><th>Daerah</th><th>Kota</th><th>Kontak</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!vendors || vendors.length === 0) { %>
+              <tr><td colspan="8"><div class="empty-state"><i class="fa-regular fa-calendar-xmark"></i><div>Belum ada data vendor event.</div><div style="font-size:13px;margin-top:4px;">Data masih kosong atau tidak ada yang cocok dengan filter.</div></div></td></tr>
+            <% } %>
+            <% (vendors || []).forEach(function(v, idx){ %>
+              <tr>
+                <td><%= idx + 1 %></td>
+                <td><%= v.idVendor || '-' %></td>
+                <td>
+                  <div style="font-weight:600;color:#222"><%= v.namaVendor || '-' %></div>
+                  <% if (v.deskripsi) { %><div style="font-size:12px;color:#6b7280;margin-top:4px;max-width:280px;white-space:normal"><%= v.deskripsi %></div><% } %>
+                  <% if (v.website) { %><div style="font-size:12px;margin-top:4px"><a href="<%= v.website %>" target="_blank" rel="noopener" style="color:#7a1b1b">Website</a></div><% } %>
+                </td>
+                <td><%= v.kategori || '-' %></td>
+                <td><%= v.daerah || '-' %></td>
+                <td><%= v.kota || '-' %></td>
+                <td style="white-space:normal;min-width:160px"><%= v.kontak || '-' %></td>
+                <td><span class="badge <%= v.status === 'Aktif' ? 'badge-aktif' : 'badge-nonaktif' %>"><%= v.status || 'Aktif' %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="vendorModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Tambah Vendor Event</h2>
+        <button type="button" class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <form method="POST" action="/vendor-eo-user/add">
+        <div class="form-grid">
+          <div class="form-group"><label>ID Vendor</label><input name="idVendor" value="<%= nextIdVendor %>" /></div>
+          <div class="form-group"><label>Status</label><select name="status"><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option></select></div>
+          <div class="form-group"><label>Nama Vendor *</label><input name="namaVendor" required /></div>
+          <div class="form-group"><label>Kategori</label><input name="kategori" placeholder="Contoh: EO, Venue, Sound System" /></div>
+          <div class="form-group"><label>Daerah</label><input name="daerah" placeholder="Contoh: JADETABEK, BOGOR" /></div>
+          <div class="form-group"><label>Kota</label><input name="kota" /></div>
+          <div class="form-group"><label>Kontak</label><input name="kontak" /></div>
+          <div class="form-group"><label>Sosial Media</label><input name="sosialMedia" /></div>
+          <div class="form-group full"><label>Alamat</label><textarea name="alamat"></textarea></div>
+          <div class="form-group full"><label>Deskripsi</label><textarea name="deskripsi"></textarea></div>
+          <div class="form-group"><label>Website</label><input name="website" /></div>
+          <div class="form-group"><label>Catalog / Compro</label><input name="katalog" /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('vendorModal');
+    function openAddModal(){ modal.classList.add('show'); }
+    function closeModal(){ modal.classList.remove('show'); }
+    modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+    const params = new URLSearchParams(location.search);
+    if(params.get('success')){
+      const msg = {tambah:'Data vendor event berhasil ditambahkan.'}[params.get('success')];
+      if(msg) Swal.fire({icon:'success', title:'Berhasil', text:msg, timer:1800, showConfirmButton:false});
+    }
+  </script>
+</body>
+</html>

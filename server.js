@@ -170,6 +170,7 @@ async function syncLocalUploadsToMongo() {
 // ============================================================
 const Admin = require('./models/Admin');
 const Vendor = require('./models/Vendor');
+const VendorEO = require('./models/VendorEO');
 const HargaDasar = require('./models/HargaDasar');
 const ProjectHargaDasar = require('./models/ProjectHargaDasar');
 const PengajuanHarga = require('./models/PengajuanHarga');
@@ -1481,6 +1482,188 @@ app.post('/admin/vendor/delete/:id', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).send('Gagal menghapus vendor.');
+  }
+});
+
+// ============================================================
+//  RUTE: VENDOR EVENT / EO (ADMIN)
+// ============================================================
+app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
+  try {
+    const { search, kategori, daerah } = req.query;
+    const query = {};
+
+    if (search) {
+      query.$or = [
+        { namaVendor: { $regex: search, $options: 'i' } },
+        { kategori: { $regex: search, $options: 'i' } },
+        { daerah: { $regex: search, $options: 'i' } },
+        { kota: { $regex: search, $options: 'i' } },
+        { kontak: { $regex: search, $options: 'i' } },
+        { deskripsi: { $regex: search, $options: 'i' } },
+      ];
+    }
+    if (kategori) query.kategori = kategori;
+    if (daerah) query.daerah = daerah;
+
+    const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
+    const kategoriList = (await VendorEO.distinct('kategori')).filter(Boolean).sort();
+    const daerahList = (await VendorEO.distinct('daerah')).filter(Boolean).sort();
+    const totalVendor = await VendorEO.countDocuments();
+    const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
+
+    res.render('vendor-eo-admin', {
+      vendors,
+      search: search || '',
+      kategori: kategori || '',
+      daerah: daerah || '',
+      kategoriList,
+      daerahList,
+      totalVendor,
+      totalKategori: kategoriList.length,
+      totalDaerah: daerahList.length,
+      nextIdVendor,
+      adminUser: req.session.adminUser || 'Admin',
+      adminNamaLengkap: req.session.adminNamaLengkap || req.session.adminUser || 'Administrator',
+    });
+  } catch (err) {
+    console.error('Gagal memuat vendor EO admin:', err);
+    res.status(500).send('Gagal memuat data vendor event: ' + err.message);
+  }
+});
+
+app.post('/vendor-eo-admin/add', isAuthenticated, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const totalVendor = await VendorEO.countDocuments();
+    const idVendor = String(body.idVendor || '').trim() || 'VEO-' + String(totalVendor + 1).padStart(3, '0');
+    await VendorEO.create({
+      idVendor: idVendor.toUpperCase(),
+      namaVendor: String(body.namaVendor || '').trim(),
+      kategori: String(body.kategori || '').trim(),
+      deskripsi: String(body.deskripsi || '').trim(),
+      daerah: String(body.daerah || '').trim(),
+      kota: String(body.kota || '').trim(),
+      alamat: String(body.alamat || '').trim(),
+      kontak: String(body.kontak || '').trim(),
+      sosialMedia: String(body.sosialMedia || '').trim(),
+      website: String(body.website || '').trim(),
+      katalog: String(body.katalog || '').trim(),
+      status: String(body.status || 'Aktif').trim(),
+      diinputOleh: getNamaPenginput(req),
+    });
+    res.redirect('/vendor-eo-admin?success=tambah');
+  } catch (err) {
+    console.error('Gagal menambah vendor EO:', err);
+    res.status(500).send('Gagal menambah vendor event: ' + err.message);
+  }
+});
+
+app.post('/vendor-eo-admin/edit/:id', isAuthenticated, async (req, res) => {
+  try {
+    const body = req.body || {};
+    await VendorEO.findByIdAndUpdate(req.params.id, {
+      idVendor: String(body.idVendor || '').trim().toUpperCase(),
+      namaVendor: String(body.namaVendor || '').trim(),
+      kategori: String(body.kategori || '').trim(),
+      deskripsi: String(body.deskripsi || '').trim(),
+      daerah: String(body.daerah || '').trim(),
+      kota: String(body.kota || '').trim(),
+      alamat: String(body.alamat || '').trim(),
+      kontak: String(body.kontak || '').trim(),
+      sosialMedia: String(body.sosialMedia || '').trim(),
+      website: String(body.website || '').trim(),
+      katalog: String(body.katalog || '').trim(),
+      status: String(body.status || 'Aktif').trim(),
+    });
+    res.redirect('/vendor-eo-admin?success=edit');
+  } catch (err) {
+    console.error('Gagal mengubah vendor EO:', err);
+    res.status(500).send('Gagal mengubah vendor event: ' + err.message);
+  }
+});
+
+app.post('/vendor-eo-admin/delete/:id', isAuthenticated, async (req, res) => {
+  try {
+    await VendorEO.findByIdAndDelete(req.params.id);
+    res.redirect('/vendor-eo-admin?success=hapus');
+  } catch (err) {
+    console.error('Gagal menghapus vendor EO:', err);
+    res.status(500).send('Gagal menghapus vendor event: ' + err.message);
+  }
+});
+
+// ============================================================
+//  RUTE: VENDOR EVENT / EO (USER)
+// ============================================================
+app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
+  try {
+    const { search, kategori, daerah } = req.query;
+    const query = {};
+
+    if (search) {
+      query.$or = [
+        { namaVendor: { $regex: search, $options: 'i' } },
+        { kategori: { $regex: search, $options: 'i' } },
+        { daerah: { $regex: search, $options: 'i' } },
+        { kota: { $regex: search, $options: 'i' } },
+        { kontak: { $regex: search, $options: 'i' } },
+        { deskripsi: { $regex: search, $options: 'i' } },
+      ];
+    }
+    if (kategori) query.kategori = kategori;
+    if (daerah) query.daerah = daerah;
+
+    const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
+    const kategoriList = (await VendorEO.distinct('kategori')).filter(Boolean).sort();
+    const daerahList = (await VendorEO.distinct('daerah')).filter(Boolean).sort();
+    const totalVendor = await VendorEO.countDocuments();
+    const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
+
+    res.render('vendor-eo-user', {
+      vendors,
+      search: search || '',
+      kategori: kategori || '',
+      daerah: daerah || '',
+      kategoriList,
+      daerahList,
+      totalVendor,
+      totalKategori: kategoriList.length,
+      totalDaerah: daerahList.length,
+      nextIdVendor,
+      user: req.session.user || {},
+      role: req.session.role || 'user',
+    });
+  } catch (err) {
+    console.error('Gagal memuat vendor EO user:', err);
+    res.status(500).send('Gagal memuat data vendor event: ' + err.message);
+  }
+});
+
+app.post('/vendor-eo-user/add', isUserAuthenticated, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const totalVendor = await VendorEO.countDocuments();
+    const idVendor = String(body.idVendor || '').trim() || 'VEO-' + String(totalVendor + 1).padStart(3, '0');
+    await VendorEO.create({
+      idVendor: idVendor.toUpperCase(),
+      namaVendor: String(body.namaVendor || '').trim(),
+      kategori: String(body.kategori || '').trim(),
+      deskripsi: String(body.deskripsi || '').trim(),
+      daerah: String(body.daerah || '').trim(),
+      kota: String(body.kota || '').trim(),
+      alamat: String(body.alamat || '').trim(),
+      kontak: String(body.kontak || '').trim(),
+      sosialMedia: String(body.sosialMedia || '').trim(),
+      website: String(body.website || '').trim(),
+      katalog: String(body.katalog || '').trim(),
+      status: String(body.status || 'Aktif').trim(),
+      diinputOleh: getNamaPenginput(req),
+    });
+    res.redirect('/vendor-eo-user?success=tambah');
+  } catch (err) {
+    console.error('Gagal menambah vendor EO:', err);
+    res.status(500).send('Gagal menambah vendor event: ' + err.message);
   }
 });
 
