@@ -1205,17 +1205,17 @@
 
       <div class="stat-card card-red">
         <div class="card-header">
-          <span class="card-title">TOTAL DAERAH</span>
+          <span class="card-title">TOTAL KOTA</span>
           <div class="icon-wrapper icon-red">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           </div>
         </div>
         <div class="card-body">
-          <span class="card-value"><%= typeof totalDaerah !== 'undefined' ? totalDaerah : 0 %></span>
+          <span class="card-value"><%= typeof totalKota !== 'undefined' ? totalKota : 0 %></span>
           <span class="card-unit">Daerah</span>
         </div>
         <div class="card-footer">
-          <span class="text-orange">Cakupan Area</span>
+          <span class="text-orange">Cakupan Kota</span>
           <span class="footer-text">Vendor Event</span>
         </div>
       </div>
@@ -1224,7 +1224,7 @@
         <section class="table-container">
       <div class="table-header">
         <div class="box-title">Daftar Vendor Event</div>
-        <input type="text" id="searchInput" class="search-input" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="Cari nama, kategori, daerah, kota...">
+        <input type="text" id="searchInput" class="search-input" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="Cari nama, kategori, kota, kontak...">
         <div class="filter-container">
           <button type="button" id="filter-toggle-btn" class="btn-filter-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1245,11 +1245,11 @@
                   </select>
                 </div>
                 <div class="filter-group">
-                  <label for="daerah">Daerah:</label>
-                  <select name="daerah" id="daerah">
-                    <option value="">Semua Daerah</option>
-                    <% (daerahList || []).forEach(function(d){ %>
-                      <option value="<%= d %>" <%= daerah === d ? 'selected' : '' %>><%= d %></option>
+                  <label for="kota">Kota:</label>
+                  <select name="kota" id="kota">
+                    <option value="">Semua Kota</option>
+                    <% (kotaList || []).forEach(function(d){ %>
+                      <option value="<%= d %>" <%= kota === d ? 'selected' : '' %>><%= d %></option>
                     <% }) %>
                   </select>
                 </div>
@@ -1270,7 +1270,7 @@
               <th>ID</th>
               <th>Nama Vendor</th>
               <th>Kategori</th>
-              <th>Daerah</th>
+              <th>Deskripsi</th>
               <th>Kota</th>
               <th>Kontak</th>
               <th>Status</th>
@@ -1289,9 +1289,9 @@
                     <% if (v.deskripsi) { %><div style="font-size:12px;color:#6b7280;margin-top:3px;white-space:normal;max-width:240px;"><%= v.deskripsi %></div><% } %>
                   </td>
                   <td><%= v.kategori || '-' %></td>
-                  <td><%= v.daerah || '-' %></td>
                   <td><%= v.kota || '-' %></td>
                   <td style="white-space:normal;min-width:140px;"><%= v.kontak || '-' %></td>
+                  <td style="white-space:normal;min-width:140px;"><%= v.sosialMedia || '-' %></td>
                   <td><span class="badge <%= v.status === 'Aktif' ? 'badge-active' : 'badge-inactive' %>"><%= v.status || 'Aktif' %></span></td>
                   
                 </tr>
@@ -1308,18 +1308,28 @@
     <div class="modal-content">
       <h3 style="margin-bottom: 15px; color: #7a1b1b;">Tambah Vendor Event</h3>
       <form action="/vendor-eo-user/add" method="POST">
-        <div class="form-group"><label>ID Vendor</label><input type="text" name="idVendor" value="<%= typeof nextIdVendor !== 'undefined' ? nextIdVendor : '' %>" required></div>
-        <div class="form-group"><label>Nama Vendor</label><input type="text" name="namaVendor" placeholder="Masukan Nama Vendor" required></div>
-        <div class="form-group"><label>Kategori</label><input type="text" name="kategori" placeholder="Contoh: EO, Sound System, Venue"></div>
-        <div class="form-group"><label>Daerah</label><input type="text" name="daerah" placeholder="Contoh: JADETABEK, BOGOR"></div>
-        <div class="form-group"><label>Kota</label><input type="text" name="kota" placeholder="Masukan Kota"></div>
-        <div class="form-group"><label>Kontak</label><input type="text" name="kontak" placeholder="Masukan Kontak"></div>
+        <input type="hidden" name="idVendor" value="<%= typeof nextIdVendor !== 'undefined' ? nextIdVendor : '' %>">
+        <input type="hidden" name="status" value="Aktif">
+        <div class="form-group"><label>Nama Vendor</label><input type="text" name="namaVendor" placeholder="Masukan nama vendor" required></div>
+        <div class="form-group">
+          <label>Kategori Vendor</label>
+          <select name="kategori" required>
+            <option value="">Pilih Kategori</option>
+            <% (kategoriList || []).forEach(function(k){ %><option value="<%= k %>"><%= k %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="input-lg" placeholder="Deskripsi layanan vendor..."></textarea></div>
+        <div class="form-group">
+          <label>Kota</label>
+          <select name="kota" required>
+            <option value="">Pilih Kota</option>
+            <% (kotaList || []).forEach(function(k){ %><option value="<%= k %>"><%= k %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label>Alamat</label><textarea name="alamat" class="input-lg" placeholder="Alamat vendor..."></textarea></div>
+        <div class="form-group"><label>Kontak</label><input type="text" name="kontak" placeholder="Nomor telepon / PIC"></div>
         <div class="form-group"><label>Sosial Media</label><input type="text" name="sosialMedia" placeholder="Instagram / link sosial media"></div>
         <div class="form-group"><label>Website</label><input type="text" name="website" placeholder="https://..."></div>
-        <div class="form-group"><label>Catalog / Compro</label><input type="text" name="katalog" placeholder="Link katalog / company profile"></div>
-        <div class="form-group"><label>Alamat</label><textarea name="alamat" class="input-lg" placeholder="Alamat vendor..."></textarea></div>
-        <div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="input-lg" placeholder="Deskripsi layanan vendor..."></textarea></div>
-        <div class="form-group"><label>Status</label><select name="status"><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option></select></div>
         <div class="modal-actions">
           <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
           <button type="submit" class="btn-add">Simpan</button>
@@ -1359,11 +1369,11 @@
           clearTimeout(searchTimeout);
           const query = this.value;
           const kategori = document.getElementById('kategori') ? document.getElementById('kategori').value : '';
-          const daerah = document.getElementById('daerah') ? document.getElementById('daerah').value : '';
+          const kota = document.getElementById('kota') ? document.getElementById('kota').value : '';
           searchTimeout = setTimeout(() => {
             let url = `/vendor-eo-user?search=${encodeURIComponent(query)}`;
             if (kategori) url += `&kategori=${encodeURIComponent(kategori)}`;
-            if (daerah) url += `&daerah=${encodeURIComponent(daerah)}`;
+            if (kota) url += `&kota=${encodeURIComponent(kota)}`;
             fetch(url).then(r => r.text()).then(html => {
               const doc = new DOMParser().parseFromString(html, 'text/html');
               const newTbody = doc.getElementById('vendorTableBody');

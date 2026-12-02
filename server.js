@@ -1490,25 +1490,25 @@ app.post('/admin/vendor/delete/:id', async (req, res) => {
 // ============================================================
 app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
   try {
-    const { search, kategori, daerah } = req.query;
+    const { search, kategori, kota } = req.query;
     const query = {};
 
     if (search) {
       query.$or = [
         { namaVendor: { $regex: search, $options: 'i' } },
         { kategori: { $regex: search, $options: 'i' } },
-        { daerah: { $regex: search, $options: 'i' } },
         { kota: { $regex: search, $options: 'i' } },
         { kontak: { $regex: search, $options: 'i' } },
         { deskripsi: { $regex: search, $options: 'i' } },
+        { alamat: { $regex: search, $options: 'i' } },
       ];
     }
     if (kategori) query.kategori = kategori;
-    if (daerah) query.daerah = daerah;
+    if (kota) query.kota = kota;
 
     const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
-    const kategoriList = (await VendorEO.distinct('kategori')).filter(Boolean).sort();
-    const daerahList = (await VendorEO.distinct('daerah')).filter(Boolean).sort();
+    const kategoriOptions = ['EO', 'Event Equipment', 'Decoration', 'Production', 'Percetakan', 'Transportasi', 'FnB', 'Outbond', 'Oleh-Oleh', 'Medic&Security', 'Golf', 'MC', 'Usher/SPG', 'Entertaiment'];
+    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi'];
     const totalVendor = await VendorEO.countDocuments();
     const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
 
@@ -1516,12 +1516,12 @@ app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
       vendors,
       search: search || '',
       kategori: kategori || '',
-      daerah: daerah || '',
-      kategoriList,
-      daerahList,
+      kota: kota || '',
+      kategoriList: kategoriOptions,
+      kotaList: kotaOptions,
       totalVendor,
-      totalKategori: kategoriList.length,
-      totalDaerah: daerahList.length,
+      totalKategori: kategoriOptions.length,
+      totalKota: kotaOptions.length,
       nextIdVendor,
       adminUser: req.session.adminUser || 'Admin',
       adminNamaLengkap: req.session.adminNamaLengkap || req.session.adminUser || 'Administrator',
@@ -1598,25 +1598,25 @@ app.post('/vendor-eo-admin/delete/:id', isAuthenticated, async (req, res) => {
 // ============================================================
 app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
   try {
-    const { search, kategori, daerah } = req.query;
+    const { search, kategori, kota } = req.query;
     const query = {};
 
     if (search) {
       query.$or = [
         { namaVendor: { $regex: search, $options: 'i' } },
         { kategori: { $regex: search, $options: 'i' } },
-        { daerah: { $regex: search, $options: 'i' } },
         { kota: { $regex: search, $options: 'i' } },
         { kontak: { $regex: search, $options: 'i' } },
         { deskripsi: { $regex: search, $options: 'i' } },
+        { alamat: { $regex: search, $options: 'i' } },
       ];
     }
     if (kategori) query.kategori = kategori;
-    if (daerah) query.daerah = daerah;
+    if (kota) query.kota = kota;
 
     const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
-    const kategoriList = (await VendorEO.distinct('kategori')).filter(Boolean).sort();
-    const daerahList = (await VendorEO.distinct('daerah')).filter(Boolean).sort();
+    const kategoriOptions = ['EO', 'Event Equipment', 'Decoration', 'Production', 'Percetakan', 'Transportasi', 'FnB', 'Outbond', 'Oleh-Oleh', 'Medic&Security', 'Golf', 'MC', 'Usher/SPG', 'Entertaiment'];
+    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi'];
     const totalVendor = await VendorEO.countDocuments();
     const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
 
@@ -1624,12 +1624,12 @@ app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
       vendors,
       search: search || '',
       kategori: kategori || '',
-      daerah: daerah || '',
-      kategoriList,
-      daerahList,
+      kota: kota || '',
+      kategoriList: kategoriOptions,
+      kotaList: kotaOptions,
       totalVendor,
-      totalKategori: kategoriList.length,
-      totalDaerah: daerahList.length,
+      totalKategori: kategoriOptions.length,
+      totalKota: kotaOptions.length,
       nextIdVendor,
       user: req.session.user || {},
       role: req.session.role || 'user',
