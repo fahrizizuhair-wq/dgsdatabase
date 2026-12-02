@@ -703,7 +703,7 @@
       background: rgba(0, 0, 0, 0.5);
       justify-content: center;
       align-items: center;
-      z-index: 1000;
+      z-index: 2000;
     }
 
     .modal-content {
@@ -845,11 +845,12 @@
       }
     }
 
-    /* Styling kontainer agar tabel bisa di-scroll ke samping di HP */
+    /* Styling kontainer tabel agar dropdown filter tidak terpotong */
     .table-container {
+      position: relative;
+      z-index: 10;
       width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: visible;
       margin-bottom: 20px;
       border-radius: 12px;
       background: #ffffff;
@@ -871,7 +872,8 @@
       /* Mencegah teks terpotong ke bawah */
     }
 
-    * --- CSS TAMBAHAN UNTUK FILTER SLIDE-OUT --- */ .vendor-toolbar {
+    /* --- CSS TAMBAHAN UNTUK FILTER SLIDE-OUT --- */
+    .vendor-toolbar {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -915,7 +917,15 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
       padding: 20px !important;
       width: 300px !important;
+      max-width: calc(100vw - 48px) !important;
       z-index: 9999 !important;
+    }
+
+    @media (max-width: 640px) {
+      .filter-panel-right {
+        left: 0 !important;
+        right: auto !important;
+      }
     }
 
     .filter-panel-right.active {
@@ -1171,7 +1181,8 @@
       </div>
       <div class="banner-actions">
         <button type="button" class="btn-banner-primary" onclick="openModal()">
-          <i class="fa-solid fa-plus"></i> <span>Tambah Vendor Event</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Tambah Vendor Event</span>
         </button>
       </div>
     </header>
@@ -1318,7 +1329,7 @@
   </main>
 
     <!-- MODAL TAMBAH VENDOR EVENT -->
-  <div class="modal" id="vendorModal">
+  <div class="modal" id="vendorModal" onclick="if (event.target === this) closeModal()">
     <div class="modal-content">
       <h3 style="margin-bottom: 15px; color: #7a1b1b;">Tambah Vendor Event</h3>
       <form action="/vendor-eo-admin/add" method="POST">
@@ -1353,7 +1364,7 @@
   </div>
 
   <!-- MODAL EDIT VENDOR EVENT -->
-  <div class="modal" id="editVendorModal">
+  <div class="modal" id="editVendorModal" onclick="if (event.target === this) closeEditModal()">
     <div class="modal-content">
       <h3 style="margin-bottom: 15px; color: #b42c2c;">Edit Data Vendor Event</h3>
       <form id="editForm" method="POST">
@@ -1427,12 +1438,13 @@
         filterPanel.addEventListener('click', function(e) { e.stopPropagation(); });
       }
 
-      document.querySelectorAll('.delete-form').forEach(f => {
-        f.addEventListener('submit', function(e) {
+      document.addEventListener('submit', function(e) {
+        const f = e.target;
+        if (f && f.classList && f.classList.contains('delete-form')) {
           e.preventDefault();
           Swal.fire({ title:'Hapus vendor event?', text:'Data yang dihapus tidak bisa dikembalikan.', icon:'warning', showCancelButton:true, confirmButtonColor:'#7a1b1b', cancelButtonColor:'#6b7280', confirmButtonText:'Ya, hapus', cancelButtonText:'Batal' })
             .then(r => { if(r.isConfirmed) f.submit(); });
-        });
+        }
       });
 
       const searchInput = document.getElementById('searchInput');
