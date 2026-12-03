@@ -1532,9 +1532,11 @@ app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
   }
 });
 
-app.post('/vendor-eo-admin/add', isAuthenticated, async (req, res) => {
+app.post('/vendor-eo-admin/add', isAuthenticated, upload.array('foto', 10), async (req, res) => {
   try {
+    await syncReqFilesToGridFS(req);
     const body = req.body || {};
+    const fotoFiles = req.files ? req.files.map((f) => f.filename) : [];
     const totalVendor = await VendorEO.countDocuments();
     const idVendor = String(body.idVendor || '').trim() || 'VEO-' + String(totalVendor + 1).padStart(3, '0');
     await VendorEO.create({
@@ -1551,6 +1553,7 @@ app.post('/vendor-eo-admin/add', isAuthenticated, async (req, res) => {
       katalog: String(body.katalog || '').trim(),
       status: String(body.status || 'Aktif').trim(),
       diinputOleh: getNamaPenginput(req),
+      foto: fotoFiles,
     });
     res.redirect('/vendor-eo-admin?success=tambah');
   } catch (err) {
@@ -1559,10 +1562,11 @@ app.post('/vendor-eo-admin/add', isAuthenticated, async (req, res) => {
   }
 });
 
-app.post('/vendor-eo-admin/edit/:id', isAuthenticated, async (req, res) => {
+app.post('/vendor-eo-admin/edit/:id', isAuthenticated, upload.array('foto', 10), async (req, res) => {
   try {
+    await syncReqFilesToGridFS(req);
     const body = req.body || {};
-    await VendorEO.findByIdAndUpdate(req.params.id, {
+    const updateData = {
       idVendor: String(body.idVendor || '').trim().toUpperCase(),
       namaVendor: String(body.namaVendor || '').trim(),
       kategori: String(body.kategori || '').trim(),
@@ -1575,7 +1579,11 @@ app.post('/vendor-eo-admin/edit/:id', isAuthenticated, async (req, res) => {
       website: String(body.website || '').trim(),
       katalog: String(body.katalog || '').trim(),
       status: String(body.status || 'Aktif').trim(),
-    });
+    };
+    if (req.files && req.files.length > 0) {
+      updateData.foto = req.files.map((f) => f.filename);
+    }
+    await VendorEO.findByIdAndUpdate(req.params.id, updateData);
     res.redirect('/vendor-eo-admin?success=edit');
   } catch (err) {
     console.error('Gagal mengubah vendor EO:', err);
@@ -1640,9 +1648,11 @@ app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
   }
 });
 
-app.post('/vendor-eo-user/add', isUserAuthenticated, async (req, res) => {
+app.post('/vendor-eo-user/add', isUserAuthenticated, upload.array('foto', 10), async (req, res) => {
   try {
+    await syncReqFilesToGridFS(req);
     const body = req.body || {};
+    const fotoFiles = req.files ? req.files.map((f) => f.filename) : [];
     const totalVendor = await VendorEO.countDocuments();
     const idVendor = String(body.idVendor || '').trim() || 'VEO-' + String(totalVendor + 1).padStart(3, '0');
     await VendorEO.create({
@@ -1659,6 +1669,7 @@ app.post('/vendor-eo-user/add', isUserAuthenticated, async (req, res) => {
       katalog: String(body.katalog || '').trim(),
       status: String(body.status || 'Aktif').trim(),
       diinputOleh: getNamaPenginput(req),
+      foto: fotoFiles,
     });
     res.redirect('/vendor-eo-user?success=tambah');
   } catch (err) {
@@ -1667,6 +1678,67 @@ app.post('/vendor-eo-user/add', isUserAuthenticated, async (req, res) => {
   }
 });
 
+
+app.post('/vendor-eo-user/edit/:id', isUserAuthenticated, upload.array('foto', 10), async (req, res) => {
+  try {
+    await syncReqFilesToGridFS(req);
+    const body = req.body || {};
+    const updateData = {
+      idVendor: String(body.idVendor || '').trim().toUpperCase(),
+      namaVendor: String(body.namaVendor || '').trim(),
+      kategori: String(body.kategori || '').trim(),
+      deskripsi: String(body.deskripsi || '').trim(),
+      daerah: String(body.daerah || '').trim(),
+      kota: String(body.kota || '').trim(),
+      alamat: String(body.alamat || '').trim(),
+      kontak: String(body.kontak || '').trim(),
+      sosialMedia: String(body.sosialMedia || '').trim(),
+      website: String(body.website || '').trim(),
+      katalog: String(body.katalog || '').trim(),
+      status: String(body.status || 'Aktif').trim(),
+    };
+    if (req.files && req.files.length > 0) {
+      updateData.foto = req.files.map((f) => f.filename);
+    }
+    await VendorEO.findByIdAndUpdate(req.params.id, updateData);
+    res.redirect('/vendor-eo-user?success=edit');
+  } catch (err) {
+    console.error('Gagal mengubah vendor EO user:', err);
+    res.status(500).send('Gagal mengubah vendor event: ' + err.message);
+  }
+});
+
+app.post('/vendor-eo-user/delete/:id', isUserAuthenticated, async (req, res) => {
+  try {
+    await VendorEO.findByIdAndDelete(req.params.id);
+    res.redirect('/vendor-eo-user?success=hapus');
+  } catch (err) {
+    console.error('Gagal menghapus vendor EO user:', err);
+    res.status(500).send('Gagal menghapus vendor event: ' + err.message);
+  }
+});
+
+app.get('/vendor-eo-admin/detail/:id', isAuthenticated, async (req, res) => {
+  try {
+    const vendor = await VendorEO.findById(req.params.id).lean();
+    if (!vendor) return res.status(404).send('Vendor event tidak ditemukan');
+    res.render('vendor-eo-detail', { vendor, isAdmin: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Gagal memuat detail vendor event.');
+  }
+});
+
+app.get('/vendor-eo-user/detail/:id', isUserAuthenticated, async (req, res) => {
+  try {
+    const vendor = await VendorEO.findById(req.params.id).lean();
+    if (!vendor) return res.status(404).send('Vendor event tidak ditemukan');
+    res.render('vendor-eo-detail', { vendor, isAdmin: false });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Gagal memuat detail vendor event.');
+  }
+});
 // ============================================================
 //  RUTE: HARGA DASAR (ADMIN & USER) — MULTI PROJECT
 // ============================================================

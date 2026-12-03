@@ -1114,8 +1114,8 @@
       
       #vendorTable tbody tr {
         grid-template-areas:
-          "code status"
-          "title actions";
+          "code actions"
+          "title title";
       }
       #vendorTable tbody td:nth-child(1) {
         grid-area: code;
@@ -1131,11 +1131,6 @@
         color: #0f172a;
       }
       #vendorTable tbody td:nth-child(7) {
-        grid-area: status;
-        justify-self: end;
-        align-self: start;
-      }
-      #vendorTable tbody td:nth-child(8) {
         grid-area: actions;
         justify-self: end;
         display: flex;
@@ -1293,13 +1288,12 @@
               <th>Kota</th>
               <th>Kontak</th>
               <th>Sosial Media</th>
-              <th>Status</th>
               <th style="text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody id="vendorTableBody">
             <% if (!vendors || vendors.length === 0) { %>
-              <tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">Belum ada data vendor event.</td></tr>
+              <tr><td colspan="7" style="text-align:center;padding:20px;color:#888;">Belum ada data vendor event.</td></tr>
             <% } else { %>
               <% vendors.forEach(function(v){ %>
                 <tr class="vendor-row" data-id="<%= v._id %>">
@@ -1311,8 +1305,16 @@
                   <td><%= v.kategori || '-' %></td>
                   <td><%= v.kota || '-' %></td>
                   <td style="white-space:normal;min-width:140px;"><%= v.kontak || '-' %></td>
-                  <td style="white-space:normal;min-width:140px;"><%= v.sosialMedia || '-' %></td>
-                  <td><span class="badge <%= v.status === 'Aktif' ? 'badge-active' : 'badge-inactive' %>"><%= v.status || 'Aktif' %></span></td>
+                  <td style="white-space:normal;min-width:140px;">
+                    <% 
+                      const _sm = String(v.sosialMedia||'').trim();
+                      const _web = String(v.website||'').trim();
+                      const _smHref = /^https?:\/\//i.test(_sm) ? _sm : (/^www\./i.test(_sm) ? 'https://'+_sm : '');
+                      const _webHref = /^https?:\/\//i.test(_web) ? _web : (/^www\./i.test(_web) ? 'https://'+_web : '');
+                    %>
+                    <% if (_smHref) { %><a href="<%= _smHref %>" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#7a1b1b;font-weight:600;"><%= _sm %></a><% } else { %><%= _sm || '-' %><% } %>
+                    <% if (_webHref) { %><div style="margin-top:4px;"><a href="<%= _webHref %>" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#2563eb;font-size:12px;">Website</a></div><% } %>
+                  </td>
                   <td style="text-align:center;white-space:nowrap;">
                     <button type="button" class="btn-edit" onclick='openEditModalFromBtn(event, <%- JSON.stringify(v) %>)'>Edit</button>
                     <form action="/vendor-eo-admin/delete/<%= v._id %>" method="POST" style="display:inline;" class="delete-form">
@@ -1332,7 +1334,7 @@
   <div class="modal" id="vendorModal" onclick="if (event.target === this) closeModal()">
     <div class="modal-content">
       <h3 style="margin-bottom: 15px; color: #7a1b1b;">Tambah Vendor Event</h3>
-      <form action="/vendor-eo-admin/add" method="POST">
+      <form action="/vendor-eo-admin/add" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="idVendor" value="<%= typeof nextIdVendor !== 'undefined' ? nextIdVendor : '' %>">
         <input type="hidden" name="status" value="Aktif">
         <div class="form-group"><label>Nama Vendor</label><input type="text" name="namaVendor" placeholder="Masukan nama vendor" required></div>
@@ -1355,6 +1357,7 @@
         <div class="form-group"><label>Kontak</label><input type="text" name="kontak" placeholder="Nomor telepon / PIC"></div>
         <div class="form-group"><label>Sosial Media</label><input type="text" name="sosialMedia" placeholder="Instagram / link sosial media"></div>
         <div class="form-group"><label>Website</label><input type="text" name="website" placeholder="https://..."></div>
+        <div class="form-group"><label>Foto Vendor / Produk (Opsional, bisa lebih dari satu)</label><input type="file" name="foto" accept="image/*" multiple></div>
         <div class="modal-actions">
           <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
           <button type="submit" class="btn-add">Simpan</button>
@@ -1367,7 +1370,7 @@
   <div class="modal" id="editVendorModal" onclick="if (event.target === this) closeEditModal()">
     <div class="modal-content">
       <h3 style="margin-bottom: 15px; color: #b42c2c;">Edit Data Vendor Event</h3>
-      <form id="editForm" method="POST">
+      <form id="editForm" method="POST" enctype="multipart/form-data">
         <input type="hidden" id="editIdVendor" name="idVendor">
         <input type="hidden" id="editStatus" name="status">
         <div class="form-group"><label>Nama Vendor</label><input type="text" id="editNamaVendor" name="namaVendor" required></div>
@@ -1425,6 +1428,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.vendor-row').forEach(row => {
+        row.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          if (id) window.location.href = '/vendor-eo-admin/detail/' + id;
+        });
+      });
       const filterToggleBtn = document.getElementById('filter-toggle-btn');
       const filterPanel = document.getElementById('filter-panel');
       if (filterToggleBtn && filterPanel) {

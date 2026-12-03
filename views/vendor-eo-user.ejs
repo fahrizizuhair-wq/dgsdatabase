@@ -1114,7 +1114,7 @@
       
       #vendorTable tbody tr {
         grid-template-areas:
-          "code status"
+          "code actions"
           "title title";
       }
       #vendorTable tbody td:nth-child(1) {
@@ -1131,9 +1131,13 @@
         color: #0f172a;
       }
       #vendorTable tbody td:nth-child(7) {
-        grid-area: status;
+        grid-area: actions;
         justify-self: end;
-        align-self: start;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        justify-content: flex-end;
       }
       #vendorTable tbody td:nth-child(3),
       #vendorTable tbody td:nth-child(4),
@@ -1284,7 +1288,7 @@
               <th>Kota</th>
               <th>Kontak</th>
               <th>Sosial Media</th>
-              <th>Status</th>
+              <th style="text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody id="vendorTableBody">
@@ -1301,9 +1305,22 @@
                   <td><%= v.kategori || '-' %></td>
                   <td><%= v.kota || '-' %></td>
                   <td style="white-space:normal;min-width:140px;"><%= v.kontak || '-' %></td>
-                  <td style="white-space:normal;min-width:140px;"><%= v.sosialMedia || '-' %></td>
-                  <td><span class="badge <%= v.status === 'Aktif' ? 'badge-active' : 'badge-inactive' %>"><%= v.status || 'Aktif' %></span></td>
-                  
+                  <td style="white-space:normal;min-width:140px;">
+                    <% 
+                      const _sm = String(v.sosialMedia||'').trim();
+                      const _web = String(v.website||'').trim();
+                      const _smHref = /^https?:\/\//i.test(_sm) ? _sm : (/^www\./i.test(_sm) ? 'https://'+_sm : '');
+                      const _webHref = /^https?:\/\//i.test(_web) ? _web : (/^www\./i.test(_web) ? 'https://'+_web : '');
+                    %>
+                    <% if (_smHref) { %><a href="<%= _smHref %>" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#7a1b1b;font-weight:600;"><%= _sm %></a><% } else { %><%= _sm || '-' %><% } %>
+                    <% if (_webHref) { %><div style="margin-top:4px;"><a href="<%= _webHref %>" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#2563eb;font-size:12px;">Website</a></div><% } %>
+                  </td>
+                  <td style="text-align:center;white-space:nowrap;">
+                    <button type="button" class="btn-edit" onclick='openEditModalFromBtn(event, <%- JSON.stringify(v) %>)'>Edit</button>
+                    <form action="/vendor-eo-user/delete/<%= v._id %>" method="POST" style="display:inline;" class="delete-form">
+                      <button type="submit" class="btn-delete" onclick="event.stopPropagation();">Hapus</button>
+                    </form>
+                  </td>
                 </tr>
               <% }); %>
             <% } %>
@@ -1317,7 +1334,7 @@
   <div class="modal" id="vendorModal" onclick="if (event.target === this) closeModal()">
     <div class="modal-content">
       <h3 style="margin-bottom: 15px; color: #7a1b1b;">Tambah Vendor Event</h3>
-      <form action="/vendor-eo-user/add" method="POST">
+      <form action="/vendor-eo-user/add" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="idVendor" value="<%= typeof nextIdVendor !== 'undefined' ? nextIdVendor : '' %>">
         <input type="hidden" name="status" value="Aktif">
         <div class="form-group"><label>Nama Vendor</label><input type="text" name="namaVendor" placeholder="Masukan nama vendor" required></div>
@@ -1347,17 +1364,70 @@
       </form>
     </div>
   </div>
-    <script>
+
+  <!-- MODAL EDIT VENDOR EVENT -->
+  <div class="modal" id="editVendorModal">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 15px; color: #b42c2c;">Edit Data Vendor Event</h3>
+      <form id="editForm" method="POST" enctype="multipart/form-data">
+        <input type="hidden" id="editIdVendor" name="idVendor">
+        <input type="hidden" id="editStatus" name="status">
+        <div class="form-group"><label>Nama Vendor</label><input type="text" id="editNamaVendor" name="namaVendor" required></div>
+        <div class="form-group"><label>Kategori Vendor</label><select id="editKategori" name="kategori" required><option value="">Pilih Kategori</option><% (kategoriList || []).forEach(function(k){ %><option value="<%= k %>"><%= k %></option><% }) %></select></div>
+        <div class="form-group"><label>Deskripsi</label><textarea id="editDeskripsi" name="deskripsi" class="input-lg"></textarea></div>
+        <div class="form-group"><label>Kota</label><select id="editKota" name="kota" required><option value="">Pilih Kota</option><% (kotaList || []).forEach(function(k){ %><option value="<%= k %>"><%= k %></option><% }) %></select></div>
+        <div class="form-group"><label>Alamat</label><textarea id="editAlamat" name="alamat" class="input-lg"></textarea></div>
+        <div class="form-group"><label>Kontak</label><input type="text" id="editKontak" name="kontak"></div>
+        <div class="form-group"><label>Sosial Media</label><input type="text" id="editSosialMedia" name="sosialMedia"></div>
+        <div class="form-group"><label>Website</label><input type="text" id="editWebsite" name="website"></div>
+        <div class="form-group"><label>Foto Vendor / Produk (Opsional, ganti foto)</label><input type="file" name="foto" accept="image/*" multiple></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeEditModal()">Batal</button>
+          <button type="submit" class="btn-add" style="background-color: #49d359;">Perbarui</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
     function openModal() { document.getElementById('vendorModal').style.display = 'flex'; }
     function closeModal() { document.getElementById('vendorModal').style.display = 'none'; }
-    
+    function closeEditModal() { document.getElementById('editVendorModal').style.display = 'none'; }
     function toggleSidebar() {
       document.getElementById('sidebar').classList.toggle('active');
       document.getElementById('sidebarOverlay').classList.toggle('active');
     }
     function toggleDropdown(element) { element.parentElement.classList.toggle('active'); }
+    function openEditModalFromBtn(event, v) {
+      event.stopPropagation();
+      document.getElementById('editForm').action = '/vendor-eo-user/edit/' + v._id;
+      document.getElementById('editIdVendor').value = v.idVendor || '';
+      document.getElementById('editNamaVendor').value = v.namaVendor || '';
+      document.getElementById('editKategori').value = v.kategori || '';
+      document.getElementById('editKota').value = v.kota || '';
+      document.getElementById('editKontak').value = v.kontak || '';
+      document.getElementById('editSosialMedia').value = v.sosialMedia || '';
+      document.getElementById('editWebsite').value = v.website || '';
+      document.getElementById('editAlamat').value = v.alamat || '';
+      document.getElementById('editDeskripsi').value = v.deskripsi || '';
+      document.getElementById('editStatus').value = v.status || 'Aktif';
+      document.getElementById('editVendorModal').style.display = 'flex';
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.vendor-row').forEach(row => {
+        row.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          if (id) window.location.href = '/vendor-eo-user/detail/' + id;
+        });
+      });
+      document.querySelectorAll('.delete-form').forEach(f => {
+        f.addEventListener('submit', function(e) {
+          e.preventDefault();
+          Swal.fire({ title:'Hapus vendor event?', text:'Data yang dihapus tidak bisa dikembalikan.', icon:'warning', showCancelButton:true, confirmButtonColor:'#7a1b1b', cancelButtonColor:'#6b7280', confirmButtonText:'Ya, hapus', cancelButtonText:'Batal' })
+            .then(r => { if(r.isConfirmed) f.submit(); });
+        });
+      });
       const filterToggleBtn = document.getElementById('filter-toggle-btn');
       const filterPanel = document.getElementById('filter-panel');
       if (filterToggleBtn && filterPanel) {
@@ -1397,7 +1467,7 @@
 
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('success')) {
-        const msg = {tambah:'Data vendor event berhasil ditambahkan.'}[urlParams.get('success')];
+        const msg = {tambah:'Data vendor event berhasil ditambahkan.', edit:'Data vendor event berhasil diperbarui.', hapus:'Data vendor event berhasil dihapus.'}[urlParams.get('success')];
         if (msg) Swal.fire({ icon:'success', title:'Berhasil!', text:msg, showConfirmButton:false, timer:1800 });
         window.history.replaceState({}, document.title, window.location.pathname);
       }
