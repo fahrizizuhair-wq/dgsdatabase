@@ -1508,7 +1508,7 @@ app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
 
     const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
     const kategoriOptions = ['EO', 'Event Equipment', 'Decoration', 'Production', 'Percetakan', 'Transportasi', 'FnB', 'Outbond', 'Oleh-Oleh', 'Medic&Security', 'Golf', 'MC', 'Usher/SPG', 'Entertaiment'];
-    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi'];
+    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi', 'Bogor', 'Bandung', 'Balikpapan', 'Banjarmasin', 'Balikpapan Selatan', 'Balikpapan Tengah', 'Balikpapan Kota', 'Samarinda', 'Balikpapan',  ];
     const totalVendor = await VendorEO.countDocuments();
     const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
 
@@ -1624,7 +1624,7 @@ app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
 
     const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
     const kategoriOptions = ['EO', 'Event Equipment', 'Decoration', 'Production', 'Percetakan', 'Transportasi', 'FnB', 'Outbond', 'Oleh-Oleh', 'Medic&Security', 'Golf', 'MC', 'Usher/SPG', 'Entertaiment'];
-    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi'];
+    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi', 'Banjarmasin', 'Balikpapan', 'Samarinda', 'Balikpapan Selatan', 'Balikpapan Tengah', 'Bogor', 'Bandung', 'Kota Yogyakarta', 'Sleman', 'Bantul', 'Umbulharjo', 'Mantrijeron', 'Tegal Rejo', 'Bali', 'Denpasar', 'Jimbaran', 'Kuta Selatan', 'Malang', 'Surabaya', 'Banyuwangi'];
     const totalVendor = await VendorEO.countDocuments();
     const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
 
