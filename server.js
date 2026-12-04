@@ -1945,11 +1945,23 @@ app.post('/harga-dasar/add', uploadMultiple, async (req, res) => {
       if (p) projectNama = p.namaProject;
     }
 
+    const normalizedIdBarang = (idBarang || '').trim();
+    const normalizedProjectId = projectId && mongoose.Types.ObjectId.isValid(String(projectId)) ? new mongoose.Types.ObjectId(String(projectId)) : null;
+    const duplicateQuery = {
+      idBarang: { $regex: new RegExp(`^${normalizedIdBarang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      projectId: normalizedProjectId,
+    };
+    const existingDuplicate = await HargaDasar.findOne(duplicateQuery).lean();
+    if (existingDuplicate) {
+      const tujuan = normalizedProjectId ? `/harga-dasar/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
+
     const fotoBarang = req.files ? req.files.map((f) => f.filename) : [];
     const newItem = new HargaDasar({
-      projectId: projectId || null,
+      projectId: normalizedProjectId,
       projectNama,
-      idBarang: (idBarang || '').trim(),
+      idBarang: normalizedIdBarang,
       namaBarang: (namaBarang || '').trim(),
       namaMerk: (namaMerk || '').trim(),
       spesifikasi: (spesifikasi || '').trim(),
@@ -1963,7 +1975,7 @@ app.post('/harga-dasar/add', uploadMultiple, async (req, res) => {
     });
 
     await newItem.save();
-    const tujuan = projectId ? `/harga-dasar/project/${projectId}?simpan=1` : '/harga-dasar?simpan=1';
+    const tujuan = normalizedProjectId ? `/harga-dasar/project/${normalizedProjectId}?simpan=1` : '/harga-dasar?simpan=1';
     res.redirect(tujuan);
   } catch (err) {
     console.error('Error tambah harga dasar:', err);
@@ -1976,12 +1988,28 @@ app.post('/harga-dasar/edit/:id', uploadMultiple, async (req, res) => {
     await syncReqFilesToGridFS(req);
     const { idBarang, namaBarang, namaMerk, spesifikasi, qty, harga, keterangan, tanggal } = req.body;
 
+    const current = await HargaDasar.findById(req.params.id).lean();
+    if (!current) return res.status(404).send('Data harga dasar tidak ditemukan.');
+
     const qtyNum = Math.max(1, Number(qty) || 1);
     const hargaNum = Math.max(0, Number(harga) || 0);
     const finalNum = qtyNum * hargaNum;
+    const normalizedIdBarang = (idBarang || '').trim();
+    const normalizedProjectId = current.projectId || null;
+
+    const duplicateQuery = {
+      _id: { $ne: current._id },
+      idBarang: { $regex: new RegExp(`^${normalizedIdBarang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      projectId: normalizedProjectId,
+    };
+    const existingDuplicate = await HargaDasar.findOne(duplicateQuery).lean();
+    if (existingDuplicate) {
+      const tujuan = normalizedProjectId ? `/harga-dasar/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
 
     const updateData = {
-      idBarang: (idBarang || '').trim(),
+      idBarang: normalizedIdBarang,
       namaBarang: (namaBarang || '').trim(),
       namaMerk: (namaMerk || '').trim(),
       spesifikasi: (spesifikasi || '').trim(),
@@ -3552,11 +3580,23 @@ app.post('/harga-dasar-user/add', uploadMultiple, async (req, res) => {
       if (p) projectNama = p.namaProject;
     }
 
+    const normalizedIdBarang = (idBarang || '').trim();
+    const normalizedProjectId = projectId && mongoose.Types.ObjectId.isValid(String(projectId)) ? new mongoose.Types.ObjectId(String(projectId)) : null;
+    const duplicateQuery = {
+      idBarang: { $regex: new RegExp(`^${normalizedIdBarang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      projectId: normalizedProjectId,
+    };
+    const existingDuplicate = await HargaDasar.findOne(duplicateQuery).lean();
+    if (existingDuplicate) {
+      const tujuan = normalizedProjectId ? `/harga-dasar-user/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar-user?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
+
     const fotoBarang = req.files ? req.files.map((f) => f.filename) : [];
     const newItem = new HargaDasar({
-      projectId: projectId || null,
+      projectId: normalizedProjectId,
       projectNama,
-      idBarang: (idBarang || '').trim(),
+      idBarang: normalizedIdBarang,
       namaBarang: (namaBarang || '').trim(),
       namaMerk: (namaMerk || '').trim(),
       spesifikasi: (spesifikasi || '').trim(),
@@ -3570,7 +3610,7 @@ app.post('/harga-dasar-user/add', uploadMultiple, async (req, res) => {
     });
 
     await newItem.save();
-    const tujuan = projectId ? `/harga-dasar-user/project/${projectId}?simpan=1` : '/harga-dasar-user?simpan=1';
+    const tujuan = normalizedProjectId ? `/harga-dasar-user/project/${normalizedProjectId}?simpan=1` : '/harga-dasar-user?simpan=1';
     res.redirect(tujuan);
   } catch (err) {
     console.error('Error tambah harga dasar user:', err);
@@ -3583,12 +3623,28 @@ app.post('/harga-dasar-user/edit/:id', uploadMultiple, async (req, res) => {
     await syncReqFilesToGridFS(req);
     const { idBarang, namaBarang, namaMerk, spesifikasi, qty, harga, keterangan, tanggal } = req.body;
 
+    const current = await HargaDasar.findById(req.params.id).lean();
+    if (!current) return res.status(404).send('Data harga dasar tidak ditemukan.');
+
     const qtyNum = Math.max(1, Number(qty) || 1);
     const hargaNum = Math.max(0, Number(harga) || 0);
     const finalNum = qtyNum * hargaNum;
+    const normalizedIdBarang = (idBarang || '').trim();
+    const normalizedProjectId = current.projectId || null;
+
+    const duplicateQuery = {
+      _id: { $ne: current._id },
+      idBarang: { $regex: new RegExp(`^${normalizedIdBarang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      projectId: normalizedProjectId,
+    };
+    const existingDuplicate = await HargaDasar.findOne(duplicateQuery).lean();
+    if (existingDuplicate) {
+      const tujuan = normalizedProjectId ? `/harga-dasar-user/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar-user?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
 
     const updateData = {
-      idBarang: (idBarang || '').trim(),
+      idBarang: normalizedIdBarang,
       namaBarang: (namaBarang || '').trim(),
       namaMerk: (namaMerk || '').trim(),
       spesifikasi: (spesifikasi || '').trim(),

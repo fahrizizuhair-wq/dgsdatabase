@@ -1604,5 +1604,18 @@
         document.getElementById('editProjectModal').style.display = 'none';
       }
     </script>
-  </body>
+  
+<script>
+(function(){
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('gagal') === 'duplikat_id') {
+    const msg = 'ID Barang sudah digunakan di project yang sama. Gunakan ID Barang lain atau simpan di project berbeda.';
+    if (window.Swal) Swal.fire({icon:'error', title:'Gagal', text:msg}); else alert(msg);
+    p.delete('gagal');
+    const u = window.location.pathname + (p.toString() ? '?' + p.toString() : '');
+    window.history.replaceState({}, document.title, u);
+  }
+})();
+</script>
+</body>
 </html>
