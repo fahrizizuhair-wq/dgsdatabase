@@ -21,6 +21,14 @@ const PENGELUARAN = [
   'Transportasi',
   'Belanja',
   'Tagihan',
+  'Tol',
+  'Parkir',
+  'Bensin',
+  'Pelunasan',
+  'DP',
+  'Biaya Meals',
+  'Ongkir',
+  
   // 'Biaya Produksi',  <-- contoh penambahan kategori
 ];
 
@@ -38,10 +46,10 @@ const META_KATEGORI = {
   'Anggaran Kasbon': { warna: '#33a849', ikon: 'banknote' },
   'Pencairan Kembali': { warna: '#e8df37', ikon: 'rotate-ccw' },
   'Makan & Minum': { warna: 'rgb(91, 77, 161)', ikon: 'utensils' },
-  Transportasi: { warna: '#fcf646', ikon: 'car' },
-  Belanja: { warna: '#2fe162', ikon: 'shopping-bag' },
-  Tagihan: { warna: 'rgb(232, 52, 52)', ikon: 'receipt' },
-  'Gaji/Pendapatan': { warna: '#3fc34d', ikon: 'wallet' },
+  Transportasi: { warna: '#bb1717', ikon: 'car' },
+  Belanja: { warna: '#2b8745', ikon: 'shopping-bag' },
+  Tagihan: { warna: 'rgb(206, 56, 56)', ikon: 'receipt' },
+  'Gaji/Pendapatan': { warna: '#346939', ikon: 'wallet' },
   Lainnya: { warna: '#56595e', ikon: 'ellipsis' },
 };
 
