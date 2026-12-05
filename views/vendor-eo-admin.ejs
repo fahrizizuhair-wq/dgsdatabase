@@ -1254,7 +1254,7 @@
                   <label for="kategori">Kategori:</label>
                   <select name="kategori" id="kategori">
                     <option value="">Semua Kategori</option>
-                    <% (kategoriList || []).forEach(function(k){ %>
+                    <% (filterKategoriList || []).forEach(function(k){ %>
                       <option value="<%= k %>" <%= kategori === k ? 'selected' : '' %>><%= k %></option>
                     <% }) %>
                   </select>
@@ -1263,7 +1263,7 @@
                   <label for="kota">Kota:</label>
                   <select name="kota" id="kota">
                     <option value="">Semua Kota</option>
-                    <% (kotaList || []).forEach(function(d){ %>
+                    <% (filterKotaList || []).forEach(function(d){ %>
                       <option value="<%= d %>" <%= kota === d ? 'selected' : '' %>><%= d %></option>
                     <% }) %>
                   </select>

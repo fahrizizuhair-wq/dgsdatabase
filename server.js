@@ -1508,7 +1508,9 @@ app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
 
     const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
     const kategoriOptions = ['EO', 'Event Equipment', 'Decoration', 'Production', 'Percetakan', 'Transportasi', 'FnB', 'Outbond', 'Oleh-Oleh', 'Medic&Security', 'Golf', 'MC', 'Usher/SPG', 'Entertaiment'];
-    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi', 'Bogor', 'Bandung', 'Balikpapan', 'Banjarmasin', 'Balikpapan Selatan', 'Balikpapan Tengah', 'Balikpapan Kota', 'Samarinda', 'Balikpapan',  ];
+    const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi', 'Banjarmasin', 'Balikpapan', 'Samarinda', 'Balikpapan Selatan', 'Balikpapan Tengah', 'Bogor', 'Bandung', 'Kota Yogyakarta', 'Sleman', 'Bantul', 'Umbulharjo', 'Mantrijeron', 'Tegal Rejo', 'Bali', 'Denpasar', 'Jimbaran', 'Kuta Selatan', 'Malang', 'Surabaya', 'Banyuwangi'];
+    const filterKategoriList = (await VendorEO.distinct('kategori')).map(v => String(v || '').trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'id'));
+    const filterKotaList = (await VendorEO.distinct('kota')).map(v => String(v || '').trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'id'));
     const totalVendor = await VendorEO.countDocuments();
     const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
 
@@ -1519,9 +1521,11 @@ app.get('/vendor-eo-admin', isAuthenticated, async (req, res) => {
       kota: kota || '',
       kategoriList: kategoriOptions,
       kotaList: kotaOptions,
+      filterKategoriList,
+      filterKotaList,
       totalVendor,
-      totalKategori: kategoriOptions.length,
-      totalKota: kotaOptions.length,
+      totalKategori: filterKategoriList.length,
+      totalKota: filterKotaList.length,
       nextIdVendor,
       adminUser: req.session.adminUser || 'Admin',
       adminNamaLengkap: req.session.adminNamaLengkap || req.session.adminUser || 'Administrator',
@@ -1625,6 +1629,8 @@ app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
     const vendors = await VendorEO.find(query).sort({ createdAt: -1, _id: -1 }).lean();
     const kategoriOptions = ['EO', 'Event Equipment', 'Decoration', 'Production', 'Percetakan', 'Transportasi', 'FnB', 'Outbond', 'Oleh-Oleh', 'Medic&Security', 'Golf', 'MC', 'Usher/SPG', 'Entertaiment'];
     const kotaOptions = ['Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat', 'Jakarta Timur', 'Jakarta Selatan', 'Depok', 'Tangerang', 'Bekasi', 'Banjarmasin', 'Balikpapan', 'Samarinda', 'Balikpapan Selatan', 'Balikpapan Tengah', 'Bogor', 'Bandung', 'Kota Yogyakarta', 'Sleman', 'Bantul', 'Umbulharjo', 'Mantrijeron', 'Tegal Rejo', 'Bali', 'Denpasar', 'Jimbaran', 'Kuta Selatan', 'Malang', 'Surabaya', 'Banyuwangi'];
+    const filterKategoriList = (await VendorEO.distinct('kategori')).map(v => String(v || '').trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'id'));
+    const filterKotaList = (await VendorEO.distinct('kota')).map(v => String(v || '').trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'id'));
     const totalVendor = await VendorEO.countDocuments();
     const nextIdVendor = 'VEO-' + String(totalVendor + 1).padStart(3, '0');
 
@@ -1635,9 +1641,11 @@ app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
       kota: kota || '',
       kategoriList: kategoriOptions,
       kotaList: kotaOptions,
+      filterKategoriList,
+      filterKotaList,
       totalVendor,
-      totalKategori: kategoriOptions.length,
-      totalKota: kotaOptions.length,
+      totalKategori: filterKategoriList.length,
+      totalKota: filterKotaList.length,
       nextIdVendor,
       user: req.session.user || {},
       role: req.session.role || 'user',
