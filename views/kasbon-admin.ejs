@@ -711,7 +711,7 @@
     function updateFormStatus(){
       const badge=document.getElementById('form-status-badge');
       const status=computeStatus(current||{approvals:{}});
-      const map={'Cair':['b-cair','Disetujui / Cair'],'Menunggu Direktur Utama':['b-waitdirut','Menunggu Dirut'],'Menunggu Direktur':['b-waitdir','Menunggu Direktur'],'Draft':['b-draft','Draft']};
+      const map={'Cair':['b-cair','Disetujui / Cair'],'Menunggu Direktur Utama':['b-waitdirut','Menunggu Dirut'],'Menunggu Direktur':['b-waitdir','Menunggu Direktur'],'Draft':['b-draft','Pending']};
       const m=map[status]||map.Draft; badge.className='kb-badge '+m[0]; badge.innerHTML='<span class="dot"></span>'+m[1];
     }
 
