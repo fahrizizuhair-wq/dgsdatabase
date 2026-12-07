@@ -544,9 +544,9 @@
         bank: it.bank || '', atasNama: it.atasNama || '', noRek: it.noRek || '', noteTransfer: it.noteTransfer || '', kodeAdr: it.kodeAdr || 'ADR',
         approvals: {
           penerima: normAp(ap.penerima, it.atasNama || 'Penerima'),
-          kasir: normAp(ap.kasir, 'Siti Aminah (Kasir)'),
-          direktur: normAp(ap.direktur, 'Budi Santoso, SE'),
-          dirut: normAp(ap.dirut, 'Ir. H. Dian Giri Saputra'),
+          kasir: normAp(ap.kasir, ''),
+          direktur: normAp(ap.direktur, ''),
+          dirut: normAp(ap.dirut, ''),
         },
       };
     }
@@ -684,7 +684,7 @@
         judulPekerjaan:'', statusProyek:'', deskripsiUtama:'', totalRAB:0,
         termins: defaultTermins(0),
         bank:'', atasNama:'', noRek:'', noteTransfer:'', kodeAdr:'ADR',
-        approvals:{ penerima:{approved:false,date:'',signer:''}, kasir:{approved:false,date:'',signer:'Siti Aminah (Kasir)'}, direktur:{approved:false,date:'',signer:'Budi Santoso, SE'}, dirut:{approved:false,date:'',signer:'Ir. H. Dian Giri Saputra'} }
+        approvals:{ penerima:{approved:false,date:'',signer:''}, kasir:{approved:false,date:'',signer:''}, direktur:{approved:false,date:'',signer:''}, dirut:{approved:false,date:'',signer:''} }
       };
       fillForm(); switchView('form');
     }
