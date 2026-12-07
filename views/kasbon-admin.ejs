@@ -826,9 +826,9 @@
       a.date = a.approved ? todayIndo() : '';
       if(a.approved && !a.signer){
         if(key==='penerima') a.signer = current.atasNama || 'Penerima';
-        if(key==='kasir') a.signer = 'Siti Aminah (Kasir)';
-        if(key==='direktur') a.signer = 'Budi Santoso, SE';
-        if(key==='dirut') a.signer = 'Ir. H. Dian Giri Saputra';
+        if(key==='kasir') a.signer = '';
+        if(key==='direktur') a.signer = '';
+        if(key==='dirut') a.signer = '';
       }
       renderApprovals(); updateFormStatus();
     }
