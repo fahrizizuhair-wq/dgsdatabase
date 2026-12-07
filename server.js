@@ -2695,25 +2695,27 @@ app.post('/catatan-keuangan/budget/save', isUserAuthenticated, async (req, res) 
   }
 });
 
-app.post('/catatan-keuangan/kategori/add', isUserAuthenticated, async (req, res) => {
+app.post(['/catatan-keuangan/kategori/add', '/catatan-keuangan-user/kategori/add'], isUserAuthenticated, async (req, res) => {
+  const baseUrl = dasarUrlCatatanKeuangan(req);
+  const body = req.body || {};
+  const projectId = String(body.projectId || '').trim();
+  const redirectBase = (projectId && mongoose.Types.ObjectId.isValid(projectId)) ? `${baseUrl}/project/${projectId}` : baseUrl;
   try {
-    const baseUrl = getBaseUrlCatatanKeuangan(req);
-    const nama = String(req.body.nama || '').trim();
-    const jenis = ['expense', 'income', 'both'].includes(String(req.body.jenis || '')) ? String(req.body.jenis) : 'expense';
-    const projectId = String(req.body.projectId || '').trim();
-    const redirectBase = (projectId && mongoose.Types.ObjectId.isValid(projectId)) ? (baseUrl + '/project/' + projectId) : baseUrl;
-    if (!nama) return res.redirect(redirectBase + '?kategoriError=' + encodeURIComponent('Nama kategori wajib diisi.'));
+    const nama = String(body.nama || '').trim();
+    const jenis = ['expense', 'income', 'both'].includes(String(body.jenis || '')) ? String(body.jenis) : 'expense';
+    if (!nama) return res.redirect(`${redirectBase}?kategoriError=${encodeURIComponent('Nama kategori wajib diisi.')}`);
     // prevent duplicate with config or db (case-insensitive)
     const merged = await getKategoriCatatanKeuangan();
-    const exists = merged.find(k => k.nama.toLowerCase() === nama.toLowerCase());
-    if (exists) return res.redirect(redirectBase + '?kategoriError=' + encodeURIComponent('Kategori sudah ada.'));
+    const exists = merged.find((k) => k.nama.toLowerCase() === nama.toLowerCase());
+    if (exists) return res.redirect(`${redirectBase}?kategoriError=${encodeURIComponent('Kategori sudah ada.')}`);
     await CatatanKeuanganKategori.create({ nama, jenis });
-    return res.redirect(redirectBase + '?kategoriSaved=1');
+    return res.redirect(`${redirectBase}?kategoriSaved=1`);
   } catch (err) {
     console.error('Gagal menambah kategori catatan keuangan:', err);
-    const baseUrl = getBaseUrlCatatanKeuangan(req);
-    if (err && err.code === 11000) return res.redirect(baseUrl + '?kategoriError=' + encodeURIComponent('Kategori sudah ada.'));
-    return res.redirect(baseUrl + '?kategoriError=' + encodeURIComponent('Gagal menambah kategori.'));
+    if (err && err.code === 11000) {
+      return res.redirect(`${redirectBase}?kategoriError=${encodeURIComponent('Kategori sudah ada.')}`);
+    }
+    return res.redirect(`${redirectBase}?kategoriError=${encodeURIComponent('Gagal menambah kategori.')}`);
   }
 });
 

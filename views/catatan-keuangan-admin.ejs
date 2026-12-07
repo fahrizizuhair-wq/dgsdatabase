@@ -706,13 +706,13 @@
     <% } %>
 
     <div id="ck-budget-modal" class="ck-modal" onclick="if(event.target===this) tutupBudgetModal()">
-      <div class="ck-modal-card" style="max-width:760px;">
+      <div class="ck-modal-dialog ck-modal-card" style="max-width:760px;width:min(760px,100%);">
         <form action="/catatan-keuangan/budget/save" method="POST">
           <input type="hidden" name="projectId" value="<%= projectCK ? String(projectCK._id) : '' %>" />
           <div class="ck-modal-head">
             <div>
-              <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Atur Budget Per Kategori</h3>
-              <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Isi budget pengeluaran per kategori untuk project ini. Kosongkan atau 0 jika tidak ada budget.</p>
+              <h3 style="margin:0;font-size:18px;font-weight:800;color:#ffffff;">Atur Budget Per Kategori</h3>
+              <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.8);">Isi budget pengeluaran per kategori untuk project ini. Kosongkan atau 0 jika tidak ada budget.</p>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="bukaKategoriModal()" style="padding:8px 10px;">+ Kategori</button>
@@ -745,14 +745,14 @@
       </div>
     </div>
 
-    <div id="ck-kategori-modal" class="ck-modal" onclick="if(event.target===this) tutupKategoriModal()">
-      <div class="ck-modal-card" style="max-width:520px;">
-        <form action="<%= baseUrl %>/kategori/add" method="POST">
+    <div id="ck-kategori-modal" class="ck-modal" style="z-index:2600;" onclick="if(event.target===this) tutupKategoriModal()">
+      <div class="ck-modal-dialog ck-modal-card" style="max-width:520px;width:min(520px,100%);">
+        <form id="ck-kategori-form" action="<%= baseUrl %>/kategori/add" method="POST">
           <input type="hidden" name="projectId" value="<%= projectCK ? String(projectCK._id) : '' %>" />
           <div class="ck-modal-head">
             <div>
-              <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Tambah Kategori</h3>
-              <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Kategori baru akan langsung tersedia di form dan budget.</p>
+              <h3 style="margin:0;font-size:18px;font-weight:800;color:#ffffff;">Tambah Kategori</h3>
+              <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.8);">Kategori baru akan langsung tersedia di form dan budget.</p>
             </div>
             <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupKategoriModal()" style="padding:8px 10px;">Tutup</button>
           </div>
@@ -1086,15 +1086,27 @@
       function bukaKategoriModal() {
         var modal = document.getElementById('ck-kategori-modal');
         if (!modal) return;
+        var form = document.getElementById('ck-kategori-form');
+        if (form) form.reset();
+        var inputNama = document.getElementById('ck-kategori-nama');
+        var selectJenis = document.getElementById('ck-kategori-jenis');
+        var incomeRadio = document.querySelector('#ck-form input[name="type"][value="income"]');
+        if (selectJenis) {
+          selectJenis.value = (incomeRadio && incomeRadio.checked) ? 'income' : 'expense';
+        }
         modal.classList.add('terbuka');
         document.body.style.overflow = 'hidden';
         initIconsCK();
+        setTimeout(function () { if (inputNama) inputNama.focus(); }, 60);
       }
       function tutupKategoriModal() {
         var modal = document.getElementById('ck-kategori-modal');
         if (!modal) return;
         modal.classList.remove('terbuka');
-        document.body.style.overflow = '';
+        var modalBudget = document.getElementById('ck-budget-modal');
+        if (!modalBudget || !modalBudget.classList.contains('terbuka')) {
+          document.body.style.overflow = '';
+        }
       }
 
       function renderBudgetCK() {
