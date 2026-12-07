@@ -2570,6 +2570,12 @@ async function renderCatatanKeuangan(req, res, role, idProject) {
       : req.session.adminUser || 'Admin';
     const namaView = role === 'admin' ? 'catatan-keuangan-admin' : 'catatan-keuangan-user';
 
+    const budgetKategori = (projectAktif && projectAktif.budgetKategori)
+      ? (projectAktif.budgetKategori instanceof Map
+          ? Object.fromEntries(projectAktif.budgetKategori)
+          : (typeof projectAktif.budgetKategori.toObject === 'function' ? projectAktif.budgetKategori.toObject() : projectAktif.budgetKategori))
+      : {};
+
     return res.render(namaView, {
       items,
       projects,
@@ -2578,6 +2584,7 @@ async function renderCatatanKeuangan(req, res, role, idProject) {
       role,
       kategoriList: KATEGORI_CATATAN_KEUANGAN,
       kategoriDefault: catatanKeuanganConfig.KATEGORI_DEFAULT,
+      budgetKategori,
       pageTitle: 'Catatan Keuangan — PT. DIAN GIRI SAPUTRA',
       useTailwind: true,
       user: req.session.user || { username: req.session.adminUser || nama, namaLengkap: nama },
@@ -2586,6 +2593,7 @@ async function renderCatatanKeuangan(req, res, role, idProject) {
       edit: req.query.edit === '1',
       hapus: req.query.hapus === '1',
       gagal: req.query.gagal === '1',
+      budgetSaved: req.query.budget === '1',
     });
   } catch (err) {
     console.error('Gagal memuat catatan keuangan:', err);
@@ -2615,6 +2623,34 @@ app.post('/catatan-keuangan/project/add', isUserAuthenticated, async (req, res) 
   } catch (err) {
     console.error('Gagal menyimpan project catatan keuangan:', err);
     return res.redirect(`${baseUrl}?gagal=1`);
+  }
+});
+
+app.post('/catatan-keuangan/budget/save', isUserAuthenticated, async (req, res) => {
+  const baseUrl = dasarUrlCatatanKeuangan(req);
+  const body = req.body || {};
+  const idProject = String(body.projectId || '');
+  const idValid = mongoose.Types.ObjectId.isValid(idProject);
+  const urlProject = idValid ? urlProjectCatatanKeuangan(req, idProject) : baseUrl;
+  try {
+    if (!idValid) return res.redirect(`${baseUrl}?gagal=1`);
+    const project = await ProjectCatatanKeuangan.findById(idProject);
+    if (!project) return res.redirect(`${baseUrl}?gagal=1`);
+
+    const budgetKategori = {};
+    const source = (body.budget && typeof body.budget === 'object') ? body.budget : {};
+    catatanKeuanganConfig.daftarKategori('expense').forEach((k) => {
+      const raw = source[k.nama];
+      const num = Math.max(0, Number(String(raw ?? '').replace(/[^0-9.-]/g, '')) || 0);
+      if (num > 0) budgetKategori[k.nama] = num;
+    });
+
+    project.budgetKategori = budgetKategori;
+    await project.save();
+    return res.redirect(`${urlProject}?budget=1`);
+  } catch (err) {
+    console.error('Gagal menyimpan budget catatan keuangan:', err);
+    return res.redirect(`${urlProject}?gagal=1`);
   }
 });
 

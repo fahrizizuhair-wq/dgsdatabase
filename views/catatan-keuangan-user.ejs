@@ -538,6 +538,7 @@
                 <div class="ck-tab-wrap">
                   <button type="button" id="ck-tab-category" class="ck-tab aktif" onclick="gantiTabCK('category')">Pengeluaran Per Kategori</button>
                   <button type="button" id="ck-tab-comparison" class="ck-tab" onclick="gantiTabCK('comparison')">Grafik Pemasukan & Pengluaran</button>
+                  <button type="button" id="ck-tab-budget" class="ck-tab" onclick="gantiTabCK('budget')">Budget Per Kategori</button>
                 </div>
               </div>
               <div id="ck-wrap-category" class="ck-chart-box">
@@ -547,6 +548,31 @@
               <div id="ck-wrap-comparison" class="ck-chart-box hidden">
                 <canvas id="ck-chart-comparison"></canvas>
                 <div id="ck-fallback-comparison" class="ck-chart-fallback hidden">Grafik tidak dapat ditampilkan. Pastikan koneksi internet tersedia.</div>
+              </div>
+              <div id="ck-wrap-budget" class="hidden" style="margin-top:4px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+                  <p class="text-[11px] text-slate-500">Atur budget pengeluaran per kategori. Sisa minus berarti melebihi budget.</p>
+                  <button type="button" class="ck-btn ck-btn-primary cursor-pointer" style="padding:8px 12px;font-size:12px;" onclick="bukaBudgetModal()">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> Atur Budget
+                  </button>
+                </div>
+                <div class="ck-table-wrap" style="max-height:320px;overflow:auto;">
+                  <table class="ck-table">
+                    <thead>
+                      <tr>
+                        <th>Kategori</th>
+                        <th class="num">Budget (Rp)</th>
+                        <th class="num">Terpakai (Rp)</th>
+                        <th class="num">Sisa (Rp)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ck-budget-body"></tbody>
+                  </table>
+                  <div id="ck-budget-empty" class="ck-empty hidden">
+                    <p class="font-semibold text-slate-600">Belum ada budget kategori.</p>
+                    <p class="text-[11px] mt-1">Klik "Atur Budget" untuk menetapkan budget per kategori.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -687,7 +713,41 @@
     </div>
     <% } %>
 
-    <script>
+    <div id="ck-budget-modal" class="ck-modal" onclick="if(event.target===this) tutupBudgetModal()">
+      <div class="ck-modal-card" style="max-width:760px;">
+        <form action="/catatan-keuangan/budget/save" method="POST">
+          <input type="hidden" name="projectId" value="<%= projectCK ? String(projectCK._id) : '' %>" />
+          <div class="ck-modal-head">
+            <div>
+              <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Atur Budget Per Kategori</h3>
+              <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Isi budget pengeluaran per kategori untuk project ini. Kosongkan atau 0 jika tidak ada budget.</p>
+            </div>
+            <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupBudgetModal()" style="padding:8px 10px;">Tutup</button>
+          </div>
+          <div class="ck-modal-body" style="max-height:60vh;overflow:auto;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              <% kategoriUntukCK('expense').forEach(function (kategori) {
+                   var _b = (typeof budgetKategori !== 'undefined' && budgetKategori && budgetKategori[kategori.nama] != null) ? Number(budgetKategori[kategori.nama]) : 0;
+              %>
+                <div class="ck-field">
+                  <label><%= kategori.nama %></label>
+                  <div class="ck-amount-wrap">
+                    <span>Rp</span>
+                    <input type="number" min="0" step="any" name="budget[<%= kategori.nama %>]" class="ck-input" value="<%= _b > 0 ? _b : '' %>" placeholder="0" />
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+          <div class="ck-modal-footer">
+            <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupBudgetModal()">Batal</button>
+            <button type="submit" class="ck-btn ck-btn-primary cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Simpan Budget
+            </button>
+          </div>
+
+        <script>
       (function () {
         const inputDisplay = document.getElementById('ck-amount');
         const inputRaw = document.getElementById('ck-amount-raw');
@@ -737,10 +797,12 @@
       var CK_BASE_URL = <%- jsonUntukScriptCK(baseCK) %>;
       var CK_KATEGORI = <%- jsonUntukScriptCK(daftarKategoriCK) %>;
       var CK_KATEGORI_DEFAULT = <%- jsonUntukScriptCK(kategoriDefaultCK) %>;
+      var CK_BUDGET = <%- jsonUntukScriptCK(typeof budgetKategori !== 'undefined' ? budgetKategori : {}) %>;
       var CK_BERHASIL = <%- JSON.stringify(Boolean(typeof berhasil !== 'undefined' && berhasil)) %>;
       var CK_EDIT = <%- JSON.stringify(Boolean(typeof edit !== 'undefined' && edit)) %>;
       var CK_HAPUS = <%- JSON.stringify(Boolean(typeof hapus !== 'undefined' && hapus)) %>;
       var CK_GAGAL = <%- JSON.stringify(Boolean(typeof gagal !== 'undefined' && gagal)) %>;
+      var CK_BUDGET_SAVED = <%- JSON.stringify(Boolean(typeof budgetSaved !== 'undefined' && budgetSaved)) %>;
 
       var filterCK = 'all';
       var cariCK = '';
@@ -1012,6 +1074,57 @@
         initIconsCK();
       }
 
+      function bukaBudgetModal() {
+        var modal = document.getElementById('ck-budget-modal');
+        if (!modal) return;
+        modal.classList.add('terbuka');
+        document.body.style.overflow = 'hidden';
+        initIconsCK();
+      }
+      function tutupBudgetModal() {
+        var modal = document.getElementById('ck-budget-modal');
+        if (!modal) return;
+        modal.classList.remove('terbuka');
+        document.body.style.overflow = '';
+      }
+
+      function renderBudgetCK() {
+        var body = document.getElementById('ck-budget-body');
+        if (!body) return;
+        var r = ringkasCK(CK_DATA);
+        var spent = r.kategori || {};
+        var budget = CK_BUDGET || {};
+        var rows = [];
+        var kategoriExpense = (Array.isArray(CK_KATEGORI) ? CK_KATEGORI : []).filter(function(k){ return k.jenis === 'expense' || k.jenis === 'both'; });
+
+        kategoriExpense.forEach(function(k){
+          var nama = k.nama;
+          var b = Number(budget[nama] || 0);
+          var terpakai = Number(spent[nama] || 0);
+          if (b <= 0 && terpakai <= 0) return;
+          var sisa = b - terpakai;
+          var sisaClass = sisa < 0 ? 'text-rose-600' : (sisa === 0 ? 'text-slate-600' : 'text-emerald-600');
+          var sisaText = (sisa < 0 ? '- ' : '') + rupiahCK(Math.abs(sisa));
+          var meta = metaKategoriCK(nama);
+          rows.push('<tr>' +
+            '<td class="whitespace-nowrap"><span class="ck-cat" style="' + warnaBadgeCK(meta.warna) + '"><i data-lucide="' + meta.ikon + '"></i><span>' + escapeHtmlCK(nama) + '</span></span></td>' +
+            '<td class="num">' + (b > 0 ? rupiahCK(b) : '<span class="text-slate-400">-</span>') + '</td>' +
+            '<td class="num text-rose-600">' + (terpakai > 0 ? rupiahCK(terpakai) : '<span class="text-slate-400">-</span>') + '</td>' +
+            '<td class="num ' + sisaClass + '" style="font-weight:700;">' + (b > 0 ? sisaText : '<span class="text-slate-400">-</span>') + '</td>' +
+          '</tr>');
+        });
+
+        var empty = document.getElementById('ck-budget-empty');
+        if (!rows.length) {
+          body.innerHTML = '';
+          if (empty) empty.classList.remove('hidden');
+        } else {
+          body.innerHTML = rows.join('');
+          if (empty) empty.classList.add('hidden');
+        }
+        initIconsCK();
+      }
+
       function renderGrafikCK() {
         var kanvasKategori = document.getElementById('ck-chart-category');
         var kanvasBanding = document.getElementById('ck-chart-comparison');
@@ -1102,19 +1215,24 @@
 
       function gantiTabCK(tab) {
         tabGrafikCK = tab;
-        var kategoriAktif = tab === 'category';
         var tabKategori = document.getElementById('ck-tab-category');
         var tabBanding = document.getElementById('ck-tab-comparison');
+        var tabBudget = document.getElementById('ck-tab-budget');
         var wrapKategori = document.getElementById('ck-wrap-category');
         var wrapBanding = document.getElementById('ck-wrap-comparison');
+        var wrapBudget = document.getElementById('ck-wrap-budget');
         if (!tabKategori || !tabBanding || !wrapKategori || !wrapBanding) return;
 
-        tabKategori.classList.toggle('aktif', kategoriAktif);
-        tabBanding.classList.toggle('aktif', !kategoriAktif);
-        wrapKategori.classList.toggle('hidden', !kategoriAktif);
-        wrapBanding.classList.toggle('hidden', kategoriAktif);
-        if (!kategoriAktif && chartBandingCK) chartBandingCK.resize();
-        if (kategoriAktif && chartKategoriCK) chartKategoriCK.resize();
+        tabKategori.classList.toggle('aktif', tab === 'category');
+        tabBanding.classList.toggle('aktif', tab === 'comparison');
+        if (tabBudget) tabBudget.classList.toggle('aktif', tab === 'budget');
+        wrapKategori.classList.toggle('hidden', tab !== 'category');
+        wrapBanding.classList.toggle('hidden', tab !== 'comparison');
+        if (wrapBudget) wrapBudget.classList.toggle('hidden', tab !== 'budget');
+
+        if (tab === 'comparison' && chartBandingCK) chartBandingCK.resize();
+        if (tab === 'category' && chartKategoriCK) chartKategoriCK.resize();
+        if (tab === 'budget') renderBudgetCK();
       }
 
       function gantiFilterCK(tombol) {
@@ -1222,11 +1340,13 @@
         renderRingkasanCK();
         renderTabelCK();
         renderGrafikCK();
+        renderBudgetCK();
         initIconsCK();
 
         if (CK_BERHASIL) tampilToastCK(CK_PROJECT ? 'Transaksi berhasil ditambahkan.' : 'Project berhasil ditambahkan.', false);
         if (CK_EDIT) tampilToastCK('Transaksi berhasil diubah.', false);
         if (CK_HAPUS) tampilToastCK('Data transaksi berhasil diperbarui.', false);
+        if (CK_BUDGET_SAVED) tampilToastCK('Budget per kategori berhasil disimpan.', false);
         if (CK_GAGAL) tampilToastCK('Gagal menyimpan data. Periksa kembali input Anda.', true);
       });
 
@@ -1234,8 +1354,10 @@
         if (e.key !== 'Escape') return;
         var modalProject = document.getElementById('ck-project-modal');
         var modalEdit = document.getElementById('ck-edit-modal');
+        var modalBudget = document.getElementById('ck-budget-modal');
         if (modalProject && modalProject.classList.contains('terbuka')) tutupProjectModal();
         if (modalEdit && modalEdit.classList.contains('terbuka')) tutupEditModal();
+        if (modalBudget && modalBudget.classList.contains('terbuka')) tutupBudgetModal();
       });
     </script>
   </body>

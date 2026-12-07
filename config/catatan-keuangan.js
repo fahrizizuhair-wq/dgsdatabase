@@ -28,6 +28,7 @@ const PENGELUARAN = [
   'DP',
   'Biaya Meals',
   'Ongkir',
+  'Biaya Produksi',
   
   // 'Biaya Produksi',  <-- contoh penambahan kategori
 ];
