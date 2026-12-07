@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;height:100%;margin:0;padding:0;overflow-x:hidden}
+    body{font-family:'Plus Jakarta Sans','Inter',sans-serif;color:#333;display:flex;min-height:100vh;position:relative;background-color:#f4f6f9}
+    body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(to bottom,rgba(122,27,27,.85) 0%,rgba(122,27,27,.1) 40%,rgba(244,246,249,.88) 100%),url('/images/background.jpg') no-repeat center top fixed;background-size:cover;z-index:-1;pointer-events:none}
+    .sidebar-overlay{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:999;opacity:0;transition:opacity .3s ease}
+    .sidebar-overlay.active{display:block;opacity:1}
+    .sidebar{position:fixed;top:0;left:0;width:280px;height:100vh;background:linear-gradient(180deg,#4d0e0e 0%,#7a1b1b 50%,#3e0b0b 100%);color:#fff;padding:28px 22px;display:flex;flex-direction:column;justify-content:space-between;z-index:1000;transform:translateX(-100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:10px 0 30px rgba(0,0,0,.25);overflow-y:auto}
+    .sidebar.active{transform:translateX(0)}
+    .sidebar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.14)}
+    .brand-wrap{display:flex;align-items:center;gap:12px}
+    .brand-logo-img{width:42px;height:42px;object-fit:contain;background:rgba(255,255,255,.12);padding:5px;border-radius:10px;border:1px solid rgba(255,255,255,.2)}
+    .brand-text h2{font-size:20px;font-weight:700;line-height:1.1;letter-spacing:.3px;margin:0}
+    .brand-text span{font-size:11px;color:rgba(255,255,255,.8);letter-spacing:1px}
+    .close-sidebar-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#fff;cursor:pointer;font-size:20px}
+    .sidebar-user-card{display:flex;align-items:center;gap:12px;padding:14px 14px;margin-bottom:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:16px}
+    .user-avatar-circle{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#caa54b,#f0d98a);color:#5a1212;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+    .sidebar-user-info h4{font-size:14px;margin:0 0 3px 0;font-weight:700}
+    .sidebar-user-info span{font-size:11px;color:rgba(255,255,255,.78)}
+    .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:rgba(255,255,255,.6);margin:10px 0 10px 6px}
+    .nav-menu{list-style:none;padding:0;margin:0}
+    .nav-item{margin-bottom:8px}
+    .nav-item>a,.dropdown-toggle{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;color:rgba(255,255,255,.88);text-decoration:none;font-size:14px;font-weight:500;transition:all .25s ease}
+    .nav-item>a:hover,.dropdown-toggle:hover,.nav-item.active>a{background:rgba(255,255,255,.14);color:#fff;transform:translateX(2px)}
+    .nav-item>a svg,.dropdown-toggle svg{width:18px;height:18px;flex-shrink:0}
+    .dropdown-toggle{cursor:pointer;justify-content:space-between}
+    .dropdown-toggle-left{display:flex;align-items:center;gap:12px}
+    .arrow{font-size:12px;transition:transform .25s ease}
+    .nav-item.dropdown.active .arrow{transform:rotate(180deg)}
+    .dropdown-menu{list-style:none;padding-left:12px;margin-top:8px;display:none}
+    .nav-item.dropdown.active .dropdown-menu{display:block}
+    .dropdown-menu li a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.8);text-decoration:none;font-size:13px}
+    .dropdown-menu li a:hover{background:rgba(255,255,255,.1);color:#fff}
+    .sidebar-footer{margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}
+    .btn-bottom{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;color:#fff;text-decoration:none;background:rgba(255,255,255,.08)}
+    .btn-bottom:hover{background:rgba(255,255,255,.14)}
+    .main-wrapper{flex:1;margin-left:0;width:100%;min-width:0}
+    .top-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 28px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(122,27,27,.08);box-shadow:0 4px 18px rgba(0,0,0,.04)}
+    .header-left{display:flex;align-items:center;gap:14px;min-width:0}
+    .menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:none;border-radius:12px;background:#7a1b1b;color:#fff;cursor:pointer;box-shadow:0 8px 18px rgba(122,27,27,.22)}
+    .header-brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .header-logo{width:40px;height:40px;object-fit:contain}
+    .header-title h1{font-size:20px;font-weight:800;color:#7a1b1b;line-height:1.1;margin:0}
+    .header-title p{font-size:12px;color:#7b7b7b;margin-top:3px}
+    .header-right{display:flex;align-items:center;gap:10px}
+    .header-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:#f8f1f1;color:#7a1b1b;font-size:12px;font-weight:700;border:1px solid rgba(122,27,27,.1)}
+    .content{padding:24px 28px 40px}
+    .page-hero{background:linear-gradient(135deg,#7a1b1b 0%,#a52f2f 60%,#caa54b 140%);color:#fff;border-radius:22px;padding:26px 28px;box-shadow:0 18px 40px rgba(122,27,27,.2);margin-bottom:22px;position:relative;overflow:hidden}
+    .page-hero h2{font-size:28px;font-weight:800;margin:0 0 6px 0}
+    .page-hero p{font-size:13px;color:rgba(255,255,255,.88);max-width:760px;line-height:1.6}
+    .hero-actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+    .btn-hero{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;border:none;cursor:pointer;font-weight:700;font-size:13px;text-decoration:none}
+    .btn-hero.primary{background:#fff;color:#7a1b1b}
+    .btn-hero.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+    .card{background:#fff;border:1px solid rgba(122,27,27,.08);border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.05)}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+    .kpi-card{padding:18px 18px;border-radius:18px;background:#fff;border:1px solid rgba(122,27,27,.08);box-shadow:0 10px 24px rgba(15,23,42,.04)}
+    .kpi-label{font-size:11px;font-weight:700;color:#7b7b7b;text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .kpi-value{margin-top:10px;font-size:28px;font-weight:800;color:#1f2937;line-height:1}
+    .kpi-value.small{font-size:22px}
+    .kpi-sub{margin-top:8px;font-size:12px;color:#8a8a8a}
+    .toolbar{padding:16px 18px;border-bottom:1px solid #eee;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1}
+    .search-wrap{position:relative;min-width:240px;flex:1;max-width:420px}
+    .search-wrap .sicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9a9a9a;width:16px;height:16px}
+    .input,.select{width:100%;padding:11px 14px;border:1px solid #e5d6d6;border-radius:12px;font:inherit;font-size:13px;background:#fff;color:#333;outline:none}
+    .input:focus,.select:focus{border-color:#b85c5c;box-shadow:0 0 0 4px rgba(122,27,27,.08)}
+    .search-wrap .input{padding-left:38px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;border:1px solid transparent;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s ease;white-space:nowrap}
+    .btn-primary{background:#7a1b1b;color:#fff;box-shadow:0 8px 18px rgba(122,27,27,.18)} .btn-primary:hover{background:#651414}
+    .btn-soft{background:#fbf5f5;color:#7a1b1b;border-color:#ead7d7} .btn-soft:hover{background:#f6ecec}
+    .btn-dark{background:#2f2f2f;color:#fff}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0;min-width:980px}
+    th,td{padding:14px 16px;text-align:left;font-size:13px;vertical-align:top;border-bottom:1px solid #f0eaea}
+    th{background:#fbf7f7;color:#6f5a5a;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+    tbody tr:hover{background:#fffafa}
+    .empty-state{padding:40px 20px;text-align:center;color:#888;font-size:14px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+    .badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+    .b-cair{background:#ecfdf3;color:#1f7a45}.b-waitdirut{background:#fff8e7;color:#a16207}.b-waitdir{background:#eef5ff;color:#2f5ea8}.b-draft{background:#f4f4f5;color:#666}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn-sm{padding:8px 10px;font-size:12px;border-radius:10px}
+    .form-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+    .panel-head{padding:16px 20px;border-bottom:1px solid #eee;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .panel-head h3{font-size:16px;font-weight:800;color:#2f2f2f;margin:0}
+    .panel-head p{font-size:12px;color:#7a7a7a;margin-top:4px}
+    .panel-body{padding:20px}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:12px;font-weight:700;color:#5a4a4a}
+    .hint{font-size:11px;color:#8a8a8a;margin-top:2px}
+    .divider{height:1px;background:#eee;margin:18px 0}
+    .termin-card{padding:14px;border:1px solid #eadede;border-radius:14px;background:#fff;margin-bottom:10px}
+    .termin-card.selected{border-color:#c98787;background:#fff9f9;box-shadow:0 0 0 3px rgba(122,27,27,.05)}
+    .termin-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .termin-grid{display:grid;grid-template-columns:1.2fr .6fr 1.2fr;gap:10px}
+    .money-wrap{position:relative}
+    .money-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#777;font-weight:700}
+    .money-wrap .input{padding-left:38px}
+    .total-box{margin-top:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#7a1b1b,#9a3a3a);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .total-box .label{font-size:12px;color:rgba(255,255,255,.82)}
+    .total-box .value{font-size:28px;font-weight:800;margin-top:4px}
+    .total-box .terbilang{font-size:12px;color:rgba(255,255,255,.9);max-width:520px;line-height:1.6;text-align:right}
+    .approval-item{padding:14px;border:1px solid #ececec;border-radius:14px;background:#fafafa;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .approval-item.ok{background:#f4fbf7;border-color:#d7efe0}
+    .approval-left{display:flex;gap:12px;align-items:flex-start}
+    .approval-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#666;flex-shrink:0}
+    .approval-item.ok .approval-icon{background:#2f9e5f;color:#fff}
+    .approval-title{font-size:12px;font-weight:800;color:#333}
+    .approval-sub{font-size:11px;color:#777;margin-top:2px}
+    .approval-meta{font-size:10px;margin-top:4px;color:#a06a00;font-weight:700}
+    .approval-item.ok .approval-meta{color:#2f8a57}
+    .mini-preview{border:1px solid #ddd;border-radius:14px;overflow:hidden;background:#fff}
+    .mini-head{padding:10px 12px;border-bottom:1px solid #ddd;text-align:center;background:#faf7f7}
+    .mini-head .t1{font-size:11px;font-weight:800;color:#4a1a1a}
+    .mini-head .t2{font-size:10px;font-weight:700;color:#6a4a4a;margin-top:2px}
+    .mini-body{padding:12px;font-size:11px;color:#444;display:flex;flex-direction:column;gap:8px}
+    .mini-row{display:flex;justify-content:space-between;gap:10px}
+    .mini-bank{background:#fff3cd;color:#7a5a00;padding:7px 9px;border-radius:8px;font-weight:600}
+    .mini-total{padding-top:8px;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+    .mini-total .amt{color:#7a1b1b;font-size:14px}
+    .paper-wrap{overflow-x:auto;padding-bottom:10px}
+    .paper-form{font-family:Arial,Helvetica,sans-serif;color:#111827;background:#fff;max-width:920px;min-width:760px;margin:0 auto;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.08);border:1px solid #ddd}
+    .paper-border{border:1.5px solid #1f2937}.paper-border-t{border-top:1.5px solid #1f2937}.paper-border-b{border-bottom:1.5px solid #1f2937}.paper-border-r{border-right:1.5px solid #1f2937}.paper-border-thin-b{border-bottom:1px solid #374151}
+    @media (max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}}
+    @media (max-width:860px){.content{padding:18px 16px 28px}.top-header{padding:14px 16px}.page-hero{padding:22px 18px}.page-hero h2{font-size:24px}.fields,.termin-grid{grid-template-columns:1fr}.header-title p{display:none}}
+    @media (max-width:560px){.kpi-grid{grid-template-columns:1fr}.header-chip{display:none}}
+    @media print{body *{visibility:hidden !important} #printable-document,#printable-document *{visibility:visible !important} #printable-document{position:absolute;left:0;top:0;width:100%;margin:0;padding:10px;box-shadow:none !important;border:none !important}.no-print{display:none !important}}
+  </style>
+</head>
+<body>
+  <% if (role === 'admin') { %>
+    <%- include('partials/sidebar-admin', { activePage: 'kasbon', adminUser: typeof adminUser !== 'undefined' ? adminUser : (user && user.namaLengkap ? user.namaLengkap : 'Admin') }) %>
+  <% } else { %>
+    <%- include('partials/sidebar-user', { activePage: 'kasbon', user: typeof user !== 'undefined' ? user : {} }) %>
+  <% } %>
+  <div class="main-wrapper">
+    <header class="top-header no-print">
+      <div class="header-left">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <div class="header-brand">
+          <img src="/images/dgs.png" alt="DGS" class="header-logo" onerror="this.style.display='none'">
+          <div class="header-title">
+            <h1>Kasbon</h1>
+            <p>Sistem Pengajuan Kasbon Sementara — PT. Dian Giri Saputra</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-chip">
+          <i data-lucide="user" style="width:15px;height:15px;"></i>
+          <span><%= (role === 'admin') ? (typeof adminNamaLengkap !== 'undefined' ? adminNamaLengkap : (typeof adminUser !== 'undefined' ? adminUser : 'Admin')) : (user && (user.namaLengkap || user.username) ? (user.namaLengkap || user.username) : 'User') %></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="page-hero no-print">
+        <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+          <div>
+            <h2>Pengajuan Kasbon Sementara</h2>
+            <p>Kelola pengajuan kasbon, hitung termin otomatis, pantau paraf persetujuan, dan cetak dokumen resmi dengan tampilan yang konsisten dengan sistem DGS.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn-hero primary" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i>Dashboard</button>
+            <button class="btn-hero ghost" onclick="createNewKasbon()"><i data-lucide="plus-circle" style="width:16px;height:16px"></i>Buat Kasbon Baru</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard">
+        <div class="kpi-grid no-print" id="kpi-container"></div>
+        <div class="card">
+          <div class="toolbar no-print">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <i data-lucide="search" class="sicon"></i>
+                <input type="text" id="search-input" class="input" placeholder="Cari No. Reg, Order, proyek, penerima..." oninput="renderDashboard()">
+              </div>
+              <div style="min-width:220px;">
+                <select id="status-filter" class="select" onchange="renderDashboard()">
+                  <option value="ALL">Semua Status</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Menunggu Direktur">Menunggu Direktur</option>
+                  <option value="Menunggu Direktur Utama">Menunggu Direktur Utama</option>
+                  <option value="Cair">Disetujui / Cair</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="createNewKasbon()"><i data-lucide="plus" style="width:16px;height:16px"></i>Pengajuan Baru</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Registrasi / Order</th>
+                  <th>Proyek & Deskripsi</th>
+                  <th>Penerima / Rekening</th>
+                  <th style="text-align:right;">Nominal Diajukan</th>
+                  <th>Status</th>
+                  <th style="text-align:center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kasbon-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FORM -->
+      <section id="view-form" class="hidden">
+        <div class="form-grid">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="panel-head">
+                <div>
+                  <h3 id="form-page-title">Form Pengajuan Kasbon</h3>
+                  <p>Lengkapi data kasbon, termin, dan rekening penerima.</p>
+                </div>
+                <span id="form-status-badge" class="badge b-draft"><span class="dot"></span>Draft</span>
+              </div>
+              <div class="panel-body">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
+                  <div style="font-size:13px;font-weight:800;color:#7a1b1b;display:flex;align-items:center;gap:8px;"><i data-lucide="file-text" style="width:16px;height:16px"></i>Informasi Dokumen</div>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="generateNewNumbers()"><i data-lucide="refresh-cw" style="width:14px;height:14px"></i>Generate No. Baru</button>
+                </div>
+                <div class="fields">
+                  <div class="field"><label>No. Registrasi</label><input id="inp-noReg" class="input" type="text" oninput="syncFormToState()"></div>
+                  <div class="field"><label>Order No.</label><input id="inp-orderNo" class="input" type="text" oninput="syncFormToState()"></div>
+                  <div class="field full"><label>Judul Pekerjaan / Proyek</label><input id="inp-judulPekerjaan" class="input" type="text" oninput="syncFormToState()"></div>
+                  <div class="field"><label>Status Proyek</label><input id="inp-statusProyek" class="input" type="text" oninput="syncFormToState()" placeholder="Pemenang / SPK Diterima"></div>
+                  <div class="field"><label>Kota & Tanggal</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="inp-kota" class="input" type="text" placeholder="Kota" oninput="syncFormToState()"><input id="inp-tanggal" class="input" type="text" placeholder="04 Desember 2026" oninput="syncFormToState()"></div></div>
+                  <div class="field full"><label>Deskripsi Utama Kasbon</label><input id="inp-deskripsiUtama" class="input" type="text" oninput="syncFormToState()"></div>
+                </div>
+                <div class="divider"></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7a1b1b;display:flex;align-items:center;gap:8px;"><i data-lucide="calculator" style="width:16px;height:16px"></i>Rincian Termin & Nominal</div>
+                    <p class="hint">Atur persentase termin, centang termin yang diajukan sekarang.</p>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                    <div class="field" style="min-width:220px;"><label>Total Nilai RAB / Kontrak (Rp)</label><input id="inp-totalRAB" class="input" type="number" oninput="recalculateTerminsFromRAB()"></div>
+                    <button type="button" class="btn btn-soft btn-sm" onclick="addTerminRow()"><i data-lucide="plus" style="width:14px;height:14px"></i>Tambah Termin</button>
+                  </div>
+                </div>
+                <div id="termin-list-container"></div>
+                <div class="total-box">
+                  <div>
+                    <div class="label">TOTAL NOMINAL DIAJUKAN</div>
+                    <div class="value" id="display-total-rp">Rp 0</div>
+                  </div>
+                  <div class="terbilang" id="display-terbilang">Nol Rupiah</div>
+                </div>
+                <div class="divider"></div>
+                <div style="font-size:13px;font-weight:800;color:#7a1b1b;display:flex;align-items:center;gap:8px;margin-bottom:14px;"><i data-lucide="landmark" style="width:16px;height:16px"></i>Informasi Transfer / Penerima</div>
+                <div class="fields">
+                  <div class="field"><label>Nama Bank</label><input id="inp-bank" class="input" type="text" oninput="syncFormToState()" placeholder="Bank Mandiri"></div>
+                  <div class="field"><label>Nomor Rekening</label><input id="inp-noRek" class="input" type="text" oninput="syncFormToState()"></div>
+                  <div class="field"><label>Atas Nama (Penerima)</label><input id="inp-atasNama" class="input" type="text" oninput="syncFormToState()"></div>
+                  <div class="field"><label>Kode Internal (ADR)</label><input id="inp-kodeAdr" class="input" type="text" oninput="syncFormToState()"></div>
+                  <div class="field full"><label>Catatan Transfer (Note)</label><input id="inp-noteTransfer" class="input" type="text" oninput="syncFormToState()" placeholder="Transfer ke Rekening Bank..."></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="panel-head">
+                <div><h3>Persetujuan & Paraf</h3><p>Simulasi alur persetujuan digital.</p></div>
+                <button type="button" class="btn btn-soft btn-sm" onclick="resetApprovals()">Reset</button>
+              </div>
+              <div class="panel-body" id="approval-steps-container"></div>
+            </div>
+            <div class="card">
+              <div class="panel-head"><div><h3>Pratinjau Mini</h3><p>Ringkasan tampilan form cetak.</p></div></div>
+              <div class="panel-body">
+                <div class="mini-preview">
+                  <div class="mini-head">
+                    <div class="t1">PT. DIAN GIRI SAPUTRA</div>
+                    <div class="t2">KASBON SEMENTARA</div>
+                    <div style="font-size:10px;color:#666;margin-top:4px;" id="mini-noReg">No Reg : -</div>
+                  </div>
+                  <div class="mini-body">
+                    <div class="mini-row"><span style="color:#777;">Order No:</span><span style="font-weight:700;" id="mini-orderNo">-</span></div>
+                    <div class="mini-row"><span style="color:#777;">Penerima:</span><span style="font-weight:700;" id="mini-penerima">-</span></div>
+                    <div class="mini-bank" id="mini-rekening">-</div>
+                    <div class="mini-total"><span>Total:</span><span class="amt" id="mini-total">Rp 0</span></div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+                  <button type="button" class="btn btn-primary" style="justify-content:center;" onclick="saveCurrentKasbon()"><i data-lucide="save" style="width:16px;height:16px"></i>Simpan Data</button>
+                  <button type="button" class="btn btn-dark" style="justify-content:center;" onclick="saveAndPreview()"><i data-lucide="printer" style="width:16px;height:16px"></i>Simpan & Lihat Cetak</button>
+                  <button type="button" class="btn btn-soft" style="justify-content:center;" onclick="switchView('dashboard')">Batal / Kembali</button>
+                  <button type="button" class="btn btn-soft" style="justify-content:center;color:#b42318;border-color:#f0caca;" onclick="deleteCurrentKasbon()"><i data-lucide="trash-2" style="width:16px;height:16px"></i>Hapus Kasbon</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREVIEW / PRINT -->
+      <section id="view-preview" class="hidden">
+        <div class="card no-print" style="margin-bottom:18px;">
+          <div class="toolbar">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn btn-soft" onclick="switchView('form')"><i data-lucide="edit-3" style="width:16px;height:16px"></i>Kembali Edit Form</button>
+              <span style="font-size:12px;color:#777;">Pratinjau dokumen cetak (format form kasbon).</span>
+            </div>
+            <button class="btn btn-dark" onclick="window.print()"><i data-lucide="printer" style="width:16px;height:16px"></i>Cetak / Simpan PDF</button>
+          </div>
+        </div>
+        <div class="paper-wrap">
+          <div id="printable-document" class="paper-form">
+            <div class="paper-border">
+              <div class="paper-border-b" style="text-align:center;padding:10px 16px;">
+                <h1 style="font-weight:700;font-size:16px;letter-spacing:.5px;margin:0;text-transform:uppercase;">PT. DIAN GIRI SAPUTRA</h1>
+                <h2 style="font-weight:700;font-size:14px;letter-spacing:.5px;margin:2px 0 0;text-transform:uppercase;">KASBON SEMENTARA</h2>
+                <p style="font-size:12px;font-weight:600;margin:4px 0 0;">No Reg : <span id="doc-noReg">-</span></p>
+              </div>
+              <div class="paper-border-b" style="display:flex;justify-content:flex-end;padding:4px 12px;font-size:12px;font-weight:600;">
+                <span>Order No. : <span id="doc-orderNo">-</span></span>
+              </div>
+              <div class="paper-border-b" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;font-weight:700;text-align:center;background:#f8f8f8;">
+                <div class="paper-border-r" style="grid-column:span 1;padding:8px;display:flex;align-items:center;justify-content:center;">No.</div>
+                <div class="paper-border-r" style="grid-column:span 7;padding:8px;display:flex;align-items:center;justify-content:center;">Deskripsi</div>
+                <div class="paper-border-r" style="grid-column:span 2;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;"><span>Jumlah</span><span>( Rp. )</span></div>
+                <div style="grid-column:span 2;padding:8px;display:flex;align-items:center;justify-content:center;">Paraf</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;">
+                <div class="paper-border-r" style="grid-column:span 1;padding:8px;text-align:center;font-weight:700;">1</div>
+                <div class="paper-border-r" style="grid-column:span 7;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div style="padding:10px 10px;display:flex;flex-direction:column;gap:12px;">
+                    <div>
+                      <p style="font-weight:700;font-size:13px;margin:0;" id="doc-deskripsiUtama">-</p>
+                      <p style="font-weight:700;margin:4px 0 0;">TOTAL BIAYA PRODUKSI &nbsp;&nbsp;:</p>
+                      <div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;padding-left:4px;" id="doc-termin-rows"></div>
+                    </div>
+                    <div style="height:40px;"></div>
+                    <div style="display:flex;flex-direction:column;gap:2px;font-size:12px;">
+                      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));"><span style="grid-column:span 4;">Judul Pekerjaan</span><span style="grid-column:span 8;">: <span id="doc-judulPekerjaan">-</span></span></div>
+                      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));"><span style="grid-column:span 4;">Status</span><span style="grid-column:span 8;">: <span id="doc-statusProyek">-</span></span></div>
+                    </div>
+                  </div>
+                  <div style="background:#fde047;padding:10px;border-top:1px solid #e6c84a;font-size:12px;line-height:1.5;">
+                    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));"><span style="grid-column:span 4;font-weight:500;">Note</span><span style="grid-column:span 8;">: <span id="doc-noteTransfer">-</span><br>&nbsp;&nbsp;a/n <span id="doc-atasNama" style="font-weight:600;">-</span></span></div>
+                    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:2px;"><span style="grid-column:span 4;font-weight:500;">No Rek</span><span style="grid-column:span 8;font-weight:700;">: <span id="doc-noRek">-</span></span></div>
+                  </div>
+                </div>
+                <div class="paper-border-r" style="grid-column:span 2;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;"><span>Rp</span><span id="doc-jumlahAtas">0</span></div>
+                </div>
+                <div style="grid-column:span 2;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;">
+                  <div style="height:96px;display:flex;flex-direction:column;justify-content:space-between;"><div class="paper-border-thin-b" style="padding:2px 6px;font-weight:500;background:#fafafa;">Direktur Utama</div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:4px;" id="doc-paraf-dirut"></div></div>
+                  <div style="height:96px;display:flex;flex-direction:column;justify-content:space-between;border-top:1px solid #374151;"><div class="paper-border-thin-b" style="padding:2px 6px;font-weight:500;background:#fafafa;">Direktur</div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:4px;" id="doc-paraf-direktur"></div></div>
+                  <div style="height:80px;display:flex;flex-direction:column;justify-content:space-between;border-top:1px solid #374151;"><div class="paper-border-thin-b" style="padding:2px 6px;font-weight:500;background:#fafafa;">Kasir</div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:4px;" id="doc-paraf-kasir"></div></div>
+                  <div style="height:64px;display:flex;flex-direction:column;justify-content:space-between;border-top:1px solid #374151;"><div class="paper-border-thin-b" style="padding:2px 6px;font-weight:500;background:#fafafa;">Penerima</div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:4px;" id="doc-paraf-penerima"></div></div>
+                </div>
+              </div>
+              <div class="paper-border-t" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;font-weight:700;">
+                <div class="paper-border-r" style="grid-column:span 8;padding:6px;text-align:center;letter-spacing:4px;">T o t a l</div>
+                <div class="paper-border-r" style="grid-column:span 2;padding:6px 10px;display:flex;justify-content:space-between;font-size:13px;"><span>Rp</span><span id="doc-totalBawah">0</span></div>
+                <div style="grid-column:span 2;padding:6px;text-align:center;font-weight:400;font-size:11px;" id="doc-namaPenerimaBawah">-</div>
+              </div>
+              <div class="paper-border-t" style="padding:12px;display:flex;flex-direction:column;gap:12px;font-size:12px;">
+                <div style="display:flex;align-items:baseline;gap:12px;">
+                  <span style="font-weight:700;white-space:nowrap;">Terbilang :</span>
+                  <div style="flex:1;border-bottom:1px solid #1f2937;padding-bottom:2px;font-weight:700;font-style:italic;font-size:13px;" id="doc-terbilang">-</div>
+                </div>
+                <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:4px;">
+                  <div style="border:1px solid #1f2937;padding:2px 8px;font-size:10px;font-weight:700;letter-spacing:1px;" id="doc-kodeAdr">ADR</div>
+                  <div style="width:220px;border-bottom:1px solid #1f2937;"></div>
+                  <div style="font-weight:500;font-size:12px;"><span id="doc-kota">Jakarta</span>, <span id="doc-tanggal">-</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <form id="saveForm" method="POST" action="<%= baseUrl %>/save" style="display:none;">
+    <input type="hidden" name="payload" id="savePayload">
+  </form>
+  <form id="deleteForm" method="POST" style="display:none;"></form>
+
+  <script type="application/json" id="kasbon-seed"><%- JSON.stringify(items || []).replace(/</g, '\\u003c') %></script>
+  <script>
+    const BASE_URL = <%- JSON.stringify(baseUrl || '/kasbon-admin') %>;
+    const QS = new URLSearchParams(location.search);
+    const SERVER_ITEMS = JSON.parse(document.getElementById('kasbon-seed').textContent || '[]');
+
+    function normItem(x){
+      const it = x || {};
+      const termins = Array.isArray(it.termins) ? it.termins.map((t,i)=>({
+        label: t.label || ('Termin ' + (i+1)),
+        persen: Number(t.persen)||0,
+        nominal: Math.max(0, Number(t.nominal)||0),
+        statusBayar: t.statusBayar || '',
+        isSelected: !!t.isSelected,
+      })) : [];
+      const ap = it.approvals || {};
+      const normAp = (a, fallback) => ({ approved: !!(a&&a.approved), date: (a&&a.date)||'', signer: (a&&a.signer)||fallback||'' });
+      return {
+        id: String(it._id || it.id || ''),
+        noReg: it.noReg || '', orderNo: it.orderNo || '', tanggal: it.tanggal || '', kota: it.kota || 'Jakarta',
+        judulPekerjaan: it.judulPekerjaan || '', statusProyek: it.statusProyek || '', deskripsiUtama: it.deskripsiUtama || '',
+        totalRAB: Number(it.totalRAB)||0,
+        termins: termins.length ? termins : defaultTermins(Number(it.totalRAB)||0),
+        bank: it.bank || '', atasNama: it.atasNama || '', noRek: it.noRek || '', noteTransfer: it.noteTransfer || '', kodeAdr: it.kodeAdr || 'ADR',
+        approvals: {
+          penerima: normAp(ap.penerima, it.atasNama || 'Penerima'),
+          kasir: normAp(ap.kasir, 'Siti Aminah (Kasir)'),
+          direktur: normAp(ap.direktur, 'Budi Santoso, SE'),
+          dirut: normAp(ap.dirut, 'Ir. H. Dian Giri Saputra'),
+        },
+      };
+    }
+    function defaultTermins(totalRAB){
+      const rab = Number(totalRAB)||0;
+      return [
+        {label:'Termin 1 (DP)', persen:50, isSelected:true, nominal: Math.round(rab*50/100), statusBayar:'Sekarang'},
+        {label:'Termin 2 (Pelunasan)', persen:50, isSelected:false, nominal: Math.round(rab*50/100), statusBayar:''},
+      ];
+    }
+    let items = SERVER_ITEMS.map(normItem);
+    let current = null;
+
+    function fmtRp(n){ return 'Rp ' + (Number(n)||0).toLocaleString('id-ID'); }
+    function fmtNum(n){ return (Number(n)||0).toLocaleString('id-ID'); }
+    function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function terbilang(n){
+      n = Math.floor(Math.abs(Number(n)||0));
+      const angka=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas'];
+      function toWords(x){ x=Math.floor(x);
+        if(x<12) return angka[x];
+        if(x<20) return toWords(x-10)+' Belas';
+        if(x<100) return toWords(Math.floor(x/10))+' Puluh'+(x%10?' '+toWords(x%10):'');
+        if(x<200) return 'Seratus'+(x-100?' '+toWords(x-100):'');
+        if(x<1000) return toWords(Math.floor(x/100))+' Ratus'+(x%100?' '+toWords(x%100):'');
+        if(x<2000) return 'Seribu'+(x-1000?' '+toWords(x-1000):'');
+        if(x<1000000) return toWords(Math.floor(x/1000))+' Ribu'+(x%1000?' '+toWords(x%1000):'');
+        if(x<1000000000) return toWords(Math.floor(x/1000000))+' Juta'+(x%1000000?' '+toWords(x%1000000):'');
+        return toWords(Math.floor(x/1000000000))+' Miliar'+(x%1000000000?' '+toWords(x%1000000000):'');
+      }
+      if(n===0) return 'Nol Rupiah';
+      return (toWords(n)+' Rupiah').replace(/\s+/g,' ').trim();
+    }
+    function getSelectedTotal(it){ return (it.termins||[]).filter(t=>t.isSelected).reduce((s,t)=>s+(Number(t.nominal)||0),0); }
+    function computeStatus(it){
+      const a=it.approvals||{}; const p=a.penerima&&a.penerima.approved; const k=a.kasir&&a.kasir.approved; const d=a.direktur&&a.direktur.approved; const du=a.dirut&&a.dirut.approved;
+      if(p&&k&&d&&du) return 'Cair';
+      if(p&&k&&d) return 'Menunggu Direktur Utama';
+      if(p&&k) return 'Menunggu Direktur';
+      return 'Draft';
+    }
+    function statusBadge(status){
+      const map={'Cair':['b-cair','Disetujui / Cair'],'Menunggu Direktur Utama':['b-waitdirut','Menunggu Dirut'],'Menunggu Direktur':['b-waitdir','Menunggu Direktur'],'Draft':['b-draft','Draft']};
+      const m=map[status]||map['Draft'];
+      return `<span class="badge ${m[0]}"><span class="dot"></span>${m[1]}</span>`;
+    }
+    function todayIndo(){
+      const d=new Date(); const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      return `${String(d.getDate()).padStart(2,'0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    function genNumbers(){
+      const d=new Date(); const rand=String(Math.floor(1000+Math.random()*9000)); const seq=String(items.length+1).padStart(3,'0');
+      const mm=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][d.getMonth()];
+      return {noReg:`${rand}/DGS/${mm}/${d.getFullYear()}`, orderNo:`${seq}/${d.getFullYear()}`};
+    }
+    function switchView(name){
+      ['dashboard','form','preview'].forEach(v=>{ const el=document.getElementById('view-'+v); if(el) el.classList.toggle('hidden', v!==name); });
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(name==='preview') renderDocument();
+      if(window.lucide) lucide.createIcons();
+    }
+
+    function renderKPI(){
+      const total=items.length;
+      const cair=items.filter(i=>computeStatus(i)==='Cair').length;
+      const proses=items.filter(i=>{const s=computeStatus(i); return s!=='Cair' && s!=='Draft';}).length;
+      const nominal=items.filter(i=>computeStatus(i)==='Cair').reduce((s,i)=>s+getSelectedTotal(i),0);
+      document.getElementById('kpi-container').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label"><span>Total Kasbon</span><i data-lucide="files" style="width:16px;height:16px;color:#7a1b1b"></i></div><div class="kpi-value">${total}</div><div class="kpi-sub">Seluruh pengajuan tersimpan</div></div>
+        <div class="kpi-card"><div class="kpi-label"><span>Disetujui / Cair</span><i data-lucide="check-circle-2" style="width:16px;height:16px;color:#1f7a45"></i></div><div class="kpi-value" style="color:#1f7a45;">${cair}</div><div class="kpi-sub">Sudah lengkap paraf</div></div>
+        <div class="kpi-card"><div class="kpi-label"><span>Dalam Proses</span><i data-lucide="clock-3" style="width:16px;height:16px;color:#a16207"></i></div><div class="kpi-value" style="color:#a16207;">${proses}</div><div class="kpi-sub">Menunggu persetujuan</div></div>
+        <div class="kpi-card"><div class="kpi-label"><span>Nominal Cair</span><i data-lucide="wallet" style="width:16px;height:16px;color:#7a1b1b"></i></div><div class="kpi-value small" style="color:#7a1b1b;">${fmtRp(nominal)}</div><div class="kpi-sub">Akumulasi kasbon cair</div></div>`;
+    }
+
+    function renderDashboard(){
+      renderKPI();
+      const q=(document.getElementById('search-input').value||'').toLowerCase().trim();
+      const f=document.getElementById('status-filter').value;
+      const tbody=document.getElementById('kasbon-table-body');
+      const list=items.filter(it=>{
+        const status=computeStatus(it);
+        const hay=`${it.noReg} ${it.orderNo} ${it.judulPekerjaan} ${it.deskripsiUtama} ${it.atasNama} ${it.bank} ${it.noRek}`.toLowerCase();
+        return (!q || hay.includes(q)) && (f==='ALL' || status===f);
+      });
+      if(!list.length){ tbody.innerHTML=`<tr><td colspan="6" class="empty-state">Belum ada data kasbon yang sesuai.</td></tr>`; if(window.lucide) lucide.createIcons(); return; }
+      tbody.innerHTML=list.map(it=>{
+        const status=computeStatus(it); const total=getSelectedTotal(it);
+        return `<tr>
+          <td><div style="font-weight:800;color:#2f2f2f;">${escapeHtml(it.noReg||'-')}</div><div style="font-size:12px;color:#777;margin-top:4px;">Order: ${escapeHtml(it.orderNo||'-')}</div><div style="font-size:11px;color:#999;margin-top:4px;">${escapeHtml(it.tanggal||'-')}</div></td>
+          <td><div style="font-weight:700;color:#333;">${escapeHtml(it.judulPekerjaan||'-')}</div><div style="font-size:12px;color:#777;margin-top:4px;max-width:320px;line-height:1.5;">${escapeHtml(it.deskripsiUtama||'-')}</div></td>
+          <td><div style="font-weight:700;color:#333;">${escapeHtml(it.atasNama||'-')}</div><div style="font-size:12px;color:#777;margin-top:4px;">${escapeHtml(it.bank||'-')} ${it.noRek?('- '+escapeHtml(it.noRek)):''}</div></td>
+          <td style="text-align:right;"><div style="font-weight:800;color:#7a1b1b;">${fmtRp(total)}</div><div style="font-size:11px;color:#888;margin-top:4px;">dari RAB ${fmtRp(it.totalRAB||0)}</div></td>
+          <td>${statusBadge(status)}</td>
+          <td><div class="actions" style="justify-content:center;">
+            <button class="btn btn-soft btn-sm" onclick="editKasbon('${it.id}')"><i data-lucide="pencil" style="width:14px;height:14px"></i>Edit</button>
+            <button class="btn btn-soft btn-sm" onclick="previewKasbon('${it.id}')"><i data-lucide="printer" style="width:14px;height:14px"></i>Cetak</button>
+            <button class="btn btn-soft btn-sm" style="color:#b42318;border-color:#f0caca;" onclick="deleteKasbonById('${it.id}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i>Hapus</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+      if(window.lucide) lucide.createIcons();
+    }
+
+    function createNewKasbon(){
+      const nums=genNumbers();
+      current = {
+        id:'', noReg:nums.noReg, orderNo:nums.orderNo, tanggal:todayIndo(), kota:'Jakarta',
+        judulPekerjaan:'', statusProyek:'', deskripsiUtama:'', totalRAB:0,
+        termins: defaultTermins(0),
+        bank:'', atasNama:'', noRek:'', noteTransfer:'', kodeAdr:'ADR',
+        approvals:{ penerima:{approved:false,date:'',signer:''}, kasir:{approved:false,date:'',signer:'Siti Aminah (Kasir)'}, direktur:{approved:false,date:'',signer:'Budi Santoso, SE'}, dirut:{approved:false,date:'',signer:'Ir. H. Dian Giri Saputra'} }
+      };
+      fillForm(); switchView('form');
+    }
+
+    function editKasbon(id){
+      const it = items.find(x=>x.id===id); if(!it) return;
+      current = JSON.parse(JSON.stringify(it));
+      current.termins = (current.termins&&current.termins.length)? current.termins : defaultTermins(current.totalRAB||0);
+      fillForm(); switchView('form');
+    }
+    function previewKasbon(id){ editKasbon(id); switchView('preview'); }
+
+    function fillForm(){
+      if(!current) return;
+      document.getElementById('form-page-title').textContent = current.id ? 'Edit Kasbon' : 'Form Pengajuan Kasbon Baru';
+      const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.value = val ?? ''; };
+      set('inp-noReg', current.noReg); set('inp-orderNo', current.orderNo); set('inp-judulPekerjaan', current.judulPekerjaan);
+      set('inp-statusProyek', current.statusProyek); set('inp-kota', current.kota); set('inp-tanggal', current.tanggal);
+      set('inp-deskripsiUtama', current.deskripsiUtama); set('inp-totalRAB', current.totalRAB || 0);
+      set('inp-bank', current.bank); set('inp-noRek', current.noRek); set('inp-atasNama', current.atasNama);
+      set('inp-kodeAdr', current.kodeAdr); set('inp-noteTransfer', current.noteTransfer);
+      renderTermins(); renderApprovals(); updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+    function updateFormStatus(){
+      const badge=document.getElementById('form-status-badge');
+      const status=computeStatus(current||{approvals:{}});
+      const map={'Cair':['b-cair','Disetujui / Cair'],'Menunggu Direktur Utama':['b-waitdirut','Menunggu Dirut'],'Menunggu Direktur':['b-waitdir','Menunggu Direktur'],'Draft':['b-draft','Draft']};
+      const m=map[status]||map.Draft; badge.className='badge '+m[0]; badge.innerHTML='<span class="dot"></span>'+m[1];
+    }
+
+    function syncFormToState(){
+      if(!current) return;
+      const g=id=>document.getElementById(id).value;
+      current.noReg=g('inp-noReg'); current.orderNo=g('inp-orderNo'); current.judulPekerjaan=g('inp-judulPekerjaan');
+      current.statusProyek=g('inp-statusProyek'); current.kota=g('inp-kota'); current.tanggal=g('inp-tanggal');
+      current.deskripsiUtama=g('inp-deskripsiUtama'); current.totalRAB = Math.max(0, Number(g('inp-totalRAB'))||0);
+      current.bank=g('inp-bank'); current.noRek=g('inp-noRek'); current.atasNama=g('inp-atasNama');
+      current.kodeAdr=g('inp-kodeAdr')||'ADR'; current.noteTransfer=g('inp-noteTransfer');
+      if(current.approvals && current.approvals.penerima && !current.approvals.penerima.signer) current.approvals.penerima.signer = current.atasNama || 'Penerima';
+      updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+
+    function renderTermins(){
+      const wrap=document.getElementById('termin-list-container');
+      if(!current.termins) current.termins=[];
+      wrap.innerHTML = current.termins.map((t,idx)=>`
+        <div class="termin-card ${t.isSelected?'selected':''}">
+          <div class="termin-top">
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#333;cursor:pointer;">
+              <input type="checkbox" ${t.isSelected?'checked':''} onchange="toggleTermin(${idx}, this.checked)" style="width:16px;height:16px;accent-color:#7a1b1b;">
+              Ajukan termin ini
+            </label>
+            <button type="button" class="btn btn-soft btn-sm" style="padding:6px 8px;color:#b42318;border-color:#f0caca;" onclick="removeTermin(${idx})" ${current.termins.length<=1?'disabled':''}><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+          </div>
+          <div class="termin-grid">
+            <div class="field"><label>Label Termin</label><input class="input" type="text" value="${escapeHtml(t.label||'')}" oninput="updateTermin(${idx},'label',this.value)"></div>
+            <div class="field"><label>Persen (%)</label><input class="input" type="number" min="0" max="100" step="0.01" value="${Number(t.persen)||0}" oninput="updateTermin(${idx},'persen',this.value)"></div>
+            <div class="field"><label>Nominal (Rp)</label><div class="money-wrap"><span>Rp</span><input class="input" type="number" min="0" value="${Number(t.nominal)||0}" oninput="updateTermin(${idx},'nominal',this.value)"></div></div>
+          </div>
+          <div class="hint" style="margin-top:8px;">Status: <b>${escapeHtml(t.isSelected ? (t.statusBayar || 'Sekarang') : (t.statusBayar || 'Belum diajukan'))}</b></div>
+        </div>`).join('');
+      if(window.lucide) lucide.createIcons();
+    }
+    function addTerminRow(){
+      if(!current) return;
+      const n=current.termins.length+1;
+      current.termins.push({label:`Termin ${n}`, persen:0, nominal:0, statusBayar:'', isSelected:false});
+      renderTermins(); updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+    function removeTermin(idx){
+      if(!current || current.termins.length<=1) return;
+      current.termins.splice(idx,1); renderTermins(); updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+    function updateTermin(idx, field, value){
+      if(!current) return; const t=current.termins[idx]; if(!t) return;
+      if(field==='label'){ t.label=value; }
+      else if(field==='persen'){ t.persen = Math.max(0, Number(value)||0); t.nominal = Math.round((Number(current.totalRAB)||0) * t.persen / 100); renderTermins(); }
+      else if(field==='nominal'){ t.nominal = Math.max(0, Number(value)||0); const rab=Number(current.totalRAB)||0; t.persen = rab>0 ? +((t.nominal/rab)*100).toFixed(2) : 0; renderTermins(); }
+      updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+    function toggleTermin(idx, checked){
+      if(!current) return; const t=current.termins[idx]; if(!t) return;
+      t.isSelected = !!checked; t.statusBayar = checked ? 'Sekarang' : '';
+      renderTermins(); updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+    function recalculateTerminsFromRAB(){
+      if(!current) return;
+      current.totalRAB = Math.max(0, Number(document.getElementById('inp-totalRAB').value)||0);
+      current.termins.forEach(t=>{ t.nominal = Math.round((Number(current.totalRAB)||0) * (Number(t.persen)||0) / 100); });
+      renderTermins(); updateTotalsUI(); updateMiniPreview(); updateFormStatus();
+    }
+    function updateTotalsUI(){
+      const total=getSelectedTotal(current||{termins:[]});
+      document.getElementById('display-total-rp').textContent = fmtRp(total);
+      document.getElementById('display-terbilang').textContent = terbilang(total);
+    }
+    function updateMiniPreview(){
+      if(!current) return;
+      document.getElementById('mini-noReg').textContent = 'No Reg : ' + (current.noReg || '-');
+      document.getElementById('mini-orderNo').textContent = current.orderNo || '-';
+      document.getElementById('mini-penerima').textContent = current.atasNama || '-';
+      const rek = [current.bank, current.noRek].filter(Boolean).join(' - ');
+      document.getElementById('mini-rekening').textContent = rek || '-';
+      document.getElementById('mini-total').textContent = fmtRp(getSelectedTotal(current));
+    }
+
+    // APPROVALS
+    const APPROVAL_STEPS = [
+      { key:'penerima', label:'Penerima', role:'Yang mengajukan' },
+      { key:'kasir', label:'Kasir', role:'Verifikasi keuangan' },
+      { key:'direktur', label:'Direktur', role:'Persetujuan' },
+      { key:'dirut', label:'Direktur Utama', role:'Otorisasi akhir' },
+    ];
+    function renderApprovals(){
+      const wrap=document.getElementById('approval-steps-container');
+      if(!current) { wrap.innerHTML=''; return; }
+      wrap.innerHTML = APPROVAL_STEPS.map(step=>{
+        const a = (current.approvals && current.approvals[step.key]) || {approved:false,date:'',signer:''};
+        const ok=!!a.approved;
+        return `<div class="approval-item ${ok?'ok':''}">
+          <div class="approval-left">
+            <div class="approval-icon">${ok?'<i data-lucide="check" style="width:16px;height:16px"></i>':'<i data-lucide="clock-3" style="width:16px;height:16px"></i>'}</div>
+            <div>
+              <div class="approval-title">${step.label}</div>
+              <div class="approval-sub">${step.role}${a.signer?(' • '+escapeHtml(a.signer)):''}</div>
+              <div class="approval-meta">${ok ? ('Disetujui: '+escapeHtml(a.date||'-')) : 'Belum diparaf'}</div>
+            </div>
+          </div>
+          <button type="button" class="btn ${ok?'btn-soft':'btn-primary'} btn-sm" onclick="toggleApproval('${step.key}')">${ok?'Batalkan':'Paraf'}</button>
+        </div>`;
+      }).join('');
+      if(window.lucide) lucide.createIcons();
+    }
+    function toggleApproval(key){
+      if(!current) return;
+      const a=current.approvals[key] || (current.approvals[key]={approved:false,date:'',signer:''});
+      a.approved = !a.approved;
+      a.date = a.approved ? todayIndo() : '';
+      if(a.approved && !a.signer){
+        if(key==='penerima') a.signer = current.atasNama || 'Penerima';
+        if(key==='kasir') a.signer = 'Siti Aminah (Kasir)';
+        if(key==='direktur') a.signer = 'Budi Santoso, SE';
+        if(key==='dirut') a.signer = 'Ir. H. Dian Giri Saputra';
+      }
+      renderApprovals(); updateFormStatus();
+    }
+    function resetApprovals(){
+      if(!current) return;
+      if(!confirm('Reset semua paraf persetujuan?')) return;
+      Object.keys(current.approvals||{}).forEach(k=>{ current.approvals[k].approved=false; current.approvals[k].date=''; });
+      renderApprovals(); updateFormStatus();
+    }
+
+    // PREVIEW / DOCUMENT
+    function renderDocument(){
+      if(!current) return;
+      const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent = val; };
+      set('doc-noReg', current.noReg || '-');
+      set('doc-orderNo', current.orderNo || '-');
+      set('doc-deskripsiUtama', current.deskripsiUtama || '-');
+      set('doc-judulPekerjaan', current.judulPekerjaan || '-');
+      set('doc-statusProyek', current.statusProyek || '-');
+      set('doc-noteTransfer', current.noteTransfer || '-');
+      set('doc-atasNama', current.atasNama || '-');
+      set('doc-noRek', (current.bank ? current.bank + ' - ' : '') + (current.noRek || '-'));
+      set('doc-namaPenerimaBawah', current.atasNama || '-');
+      set('doc-kota', current.kota || 'Jakarta');
+      set('doc-tanggal', current.tanggal || '-');
+      set('doc-kodeAdr', current.kodeAdr || 'ADR');
+
+      const total = getSelectedTotal(current);
+      set('doc-jumlahAtas', fmtNum(total));
+      set('doc-totalBawah', fmtNum(total));
+      set('doc-terbilang', terbilang(total));
+
+      // termin rows
+      const rows = (current.termins||[]).map(t=>{
+        const selected = !!t.isSelected;
+        const amt = fmtNum(t.nominal||0);
+        const marker = selected ? '' : '<span style="color:#999;">(tidak diajukan)</span> ';
+        return `<div style="display:flex;justify-content:space-between;gap:12px;${selected?'font-weight:700;':''}"><span>${escapeHtml(t.label||'Termin')} ${marker}(${Number(t.persen)||0}%)</span><span>${selected?amt:('<span style="color:#999;">'+amt+'</span>')}</span></div>`;
+      }).join('');
+      document.getElementById('doc-termin-rows').innerHTML = rows || '<div style="color:#777;">-</div>';
+
+      // approvals
+      const setParaf = (id, key, label) => {
+        const el=document.getElementById(id); if(!el) return;
+        const a=(current.approvals&&current.approvals[key])||{};
+        if(a.approved){
+          el.innerHTML = `<div style="text-align:center;color:#1f7a45;"><div style="font-size:18px;line-height:1;">✓</div><div style="font-size:9px;font-weight:700;margin-top:2px;">${escapeHtml(a.signer||label)}</div><div style="font-size:8px;color:#666;margin-top:2px;">${escapeHtml(a.date||'')}</div></div>`;
+        } else {
+          el.innerHTML = `<div style="text-align:center;color:#bbb;font-size:9px;">( belum )</div>`;
+        }
+      };
+      setParaf('doc-paraf-penerima','penerima','Penerima');
+      setParaf('doc-paraf-kasir','kasir','Kasir');
+      setParaf('doc-paraf-direktur','direktur','Direktur');
+      setParaf('doc-paraf-dirut','dirut','Direktur Utama');
+    }
+
+    // SAVE / DELETE
+    function saveCurrentKasbon(goPreview){
+      if(!current) return;
+      syncFormToState();
+      if(!current.noReg || !current.judulPekerjaan || !current.atasNama){
+        Swal.fire({icon:'warning',title:'Data belum lengkap',text:'Minimal isi No. Registrasi, Judul Pekerjaan, dan Nama Penerima.',confirmButtonColor:'#7a1b1b'});
+        return;
+      }
+      if(getSelectedTotal(current) <= 0){
+        Swal.fire({icon:'warning',title:'Nominal belum valid',text:'Pilih minimal 1 termin dan pastikan nominal lebih dari 0.',confirmButtonColor:'#7a1b1b'});
+        return;
+      }
+      // sync signer penerima default
+      if(current.approvals && current.approvals.penerima && !current.approvals.penerima.signer){
+        current.approvals.penerima.signer = current.atasNama;
+      }
+      document.getElementById('savePayload').value = JSON.stringify(current);
+      // if goPreview, stash a flag in sessionStorage so we can show preview after reload? simpler: save then user can click cetak; but we support "Simpan & Lihat Cetak" by saving then redirecting to preview via query
+      const form = document.getElementById('saveForm');
+      form.action = BASE_URL + '/save' + (goPreview ? '?preview=1' : '');
+      form.submit();
+    }
+    function saveAndPreview(){ saveCurrentKasbon(true); }
+
+    function deleteCurrentKasbon(){
+      if(!current || !current.id){ Swal.fire({icon:'info',title:'Belum tersimpan',text:'Kasbon ini belum disimpan.',confirmButtonColor:'#7a1b1b'}); return; }
+      deleteKasbonById(current.id, current.noReg);
+    }
+    function deleteKasbonById(id, label){
+      if(!id) return;
+      Swal.fire({icon:'warning',title:'Hapus kasbon?',text:`Data kasbon ${label||''} akan dihapus.`,showCancelButton:true,confirmButtonText:'Ya, hapus',cancelButtonText:'Batal',confirmButtonColor:'#b42318'}).then(res=>{
+        if(!res.isConfirmed) return;
+        const f=document.getElementById('deleteForm');
+        f.action = BASE_URL + '/delete/' + encodeURIComponent(id);
+        f.submit();
+      });
+    }
+
+    // SIDEBAR (DGS)
+    function toggleSidebar(){
+      const sb=document.getElementById('sidebar');
+      const ov=document.getElementById('sidebarOverlay');
+      if(sb) sb.classList.toggle('active');
+      if(ov) ov.classList.toggle('active');
+    }
+    function toggleDropdown(el){
+      const item = el.closest('.nav-item.dropdown');
+      if(item) item.classList.toggle('active');
+    }
+
+    // INIT
+    (function init(){
+      renderDashboard();
+      if (QS.get('simpan') === '1') {
+        Swal.fire({icon:'success',title:'Berhasil',text:'Data kasbon berhasil disimpan.',timer:1800,showConfirmButton:false});
+      } else if (QS.get('hapus') === '1') {
+        Swal.fire({icon:'success',title:'Terhapus',text:'Data kasbon berhasil dihapus.',timer:1600,showConfirmButton:false});
+      } else if (QS.get('gagal') === '1') {
+        Swal.fire({icon:'error',title:'Gagal',text:'Terjadi kesalahan saat memproses data kasbon.',confirmButtonColor:'#7a1b1b'});
+      }
+      // if there is ?edit=ID open it
+      const editId = QS.get('edit');
+      if(editId){
+        const found = items.find(x=>x.id===editId);
+        if(found) editKasbon(editId);
+      }
+      // after save+preview, open preview
+      const previewId = QS.get('preview');
+      if(previewId && previewId !== '1'){
+        const found = items.find(x=>x.id===previewId);
+        if(found) previewKasbon(previewId);
+      } else if (previewId === '1' && items.length) {
+        previewKasbon(items[0].id);
+      }
+      if(window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

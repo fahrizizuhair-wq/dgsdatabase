@@ -177,6 +177,7 @@ const PengajuanHarga = require('./models/PengajuanHarga');
 const ProjectPengajuanHarga = require('./models/ProjectPengajuanHarga');
 const ProjectCatatanKeuangan = require('./models/ProjectCatatanKeuangan');
 const TransaksiCatatanKeuangan = require('./models/TransaksiCatatanKeuangan');
+const Kasbon = require('./models/Kasbon');
 const catatanKeuanganConfig = require('./config/catatan-keuangan');
 const Laporan = require('./models/Laporan');
 const StokMasuk = require('./models/StokMasuk');
@@ -6159,6 +6160,136 @@ app.get('/dashboard-guest', async (req, res) => {
 // ============================================================
 //  START SERVER
 // ============================================================
+
+// =====================
+// KASBON ADMIN
+// =====================
+function normalizeKasbonPayload(body) {
+  const src = body || {};
+  const termins = Array.isArray(src.termins) ? src.termins.map((t, i) => ({
+    label: String(t.label || `Termin ${i+1}`).trim(),
+    persen: Number(t.persen) || 0,
+    nominal: Math.max(0, Number(t.nominal) || 0),
+    statusBayar: String(t.statusBayar || '').trim(),
+    isSelected: !!t.isSelected,
+  })) : [];
+  const normApproval = (a, fallbackSigner) => ({
+    approved: !!(a && a.approved),
+    date: String((a && a.date) || '').trim(),
+    signer: String((a && a.signer) || fallbackSigner || '').trim(),
+  });
+  const approvalsSrc = src.approvals || {};
+  return {
+    noReg: String(src.noReg || '').trim(),
+    orderNo: String(src.orderNo || '').trim(),
+    tanggal: String(src.tanggal || '').trim(),
+    kota: String(src.kota || 'Jakarta').trim(),
+    judulPekerjaan: String(src.judulPekerjaan || '').trim(),
+    statusProyek: String(src.statusProyek || '').trim(),
+    deskripsiUtama: String(src.deskripsiUtama || '').trim(),
+    totalRAB: Math.max(0, Number(src.totalRAB) || 0),
+    termins,
+    bank: String(src.bank || '').trim(),
+    atasNama: String(src.atasNama || '').trim(),
+    noRek: String(src.noRek || '').trim(),
+    noteTransfer: String(src.noteTransfer || '').trim(),
+    kodeAdr: String(src.kodeAdr || 'ADR').trim(),
+    approvals: {
+      penerima: normApproval(approvalsSrc.penerima, String(src.atasNama || 'Penerima').trim()),
+      kasir: normApproval(approvalsSrc.kasir, 'Siti Aminah (Kasir)'),
+      direktur: normApproval(approvalsSrc.direktur, 'Budi Santoso, SE'),
+      dirut: normApproval(approvalsSrc.dirut, 'Ir. H. Dian Giri Saputra'),
+    },
+  };
+}
+
+async function renderKasbon(req, res, role) {
+  const isAdmin = role === 'admin';
+  const baseUrl = isAdmin ? '/kasbon-admin' : '/kasbon-user';
+  const items = await Kasbon.find().sort({ createdAt: -1, _id: -1 }).lean();
+  const nama = req.session && req.session.user
+    ? req.session.user.namaLengkap || req.session.user.username || 'User'
+    : req.session.adminUser || 'Admin';
+  res.render('kasbon-admin', {
+    items,
+    baseUrl,
+    role,
+    pageTitle: 'Kasbon - PT. DIAN GIRI SAPUTRA',
+    activePage: 'kasbon',
+    useTailwind: true,
+    user: req.session.user || { username: req.session.adminUser || nama, namaLengkap: nama },
+    adminUser: req.session.adminUser || nama,
+    adminNamaLengkap: req.session.adminNamaLengkap || req.session.adminUser || nama,
+    berhasil: req.query.simpan === '1',
+    hapus: req.query.hapus === '1',
+    gagal: req.query.gagal === '1',
+  });
+}
+
+app.get('/kasbon-admin', isAdminAuthenticated, async (req, res) => {
+  try { await renderKasbon(req, res, 'admin'); }
+  catch (err) { console.error('Gagal memuat kasbon admin:', err); res.status(500).send('Gagal memuat kasbon: ' + err.message); }
+});
+
+app.get('/kasbon-user', isUserAuthenticated, async (req, res) => {
+  try { await renderKasbon(req, res, 'user'); }
+  catch (err) { console.error('Gagal memuat kasbon user:', err); res.status(500).send('Gagal memuat kasbon: ' + err.message); }
+});
+
+async function handleKasbonSave(req, res) {
+  const body = req.body || {};
+  const role = (req.session && req.session.isAdmin) ? 'admin' : 'user';
+  const baseUrl = role === 'admin' ? '/kasbon-admin' : '/kasbon-user';
+  try {
+    let payload = body;
+    if (body.payload) {
+      try { payload = JSON.parse(body.payload); } catch (e) { payload = body; }
+    }
+    const data = normalizeKasbonPayload(payload);
+    data.diinputOleh = getNamaPenginput(req);
+    const id = String((payload && payload.id) || body.id || '').trim();
+    let savedId = '';
+    if (id && mongoose.Types.ObjectId.isValid(id)) {
+      const existing = await Kasbon.findById(id);
+      if (existing) {
+        // preserve existing approvals.signer defaults if missing
+        Object.keys(data.approvals).forEach(k => {
+          if (!data.approvals[k].signer && existing.approvals && existing.approvals[k] && existing.approvals[k].signer) {
+            data.approvals[k].signer = existing.approvals[k].signer;
+          }
+        });
+        await Kasbon.findByIdAndUpdate(id, { $set: data }, { new: true });
+        savedId = id;
+        const extra = req.query.preview === '1' ? ('&preview=' + savedId) : '';
+        return res.redirect(baseUrl + '?simpan=1' + extra);
+      }
+    }
+    const created = await Kasbon.create(data);
+    savedId = String(created._id);
+    const extra = req.query.preview === '1' ? ('&preview=' + savedId) : '';
+    return res.redirect(baseUrl + '?simpan=1' + extra);
+  } catch (err) {
+    console.error('Gagal menyimpan kasbon:', err);
+    return res.redirect(baseUrl + '?gagal=1');
+  }
+}
+async function handleKasbonDelete(req, res) {
+  const role = (req.session && req.session.isAdmin) ? 'admin' : 'user';
+  const baseUrl = role === 'admin' ? '/kasbon-admin' : '/kasbon-user';
+  try {
+    const id = req.params.id;
+    if (mongoose.Types.ObjectId.isValid(id)) await Kasbon.findByIdAndDelete(id);
+    return res.redirect(baseUrl + '?hapus=1');
+  } catch (err) {
+    console.error('Gagal hapus kasbon:', err);
+    return res.redirect(baseUrl + '?gagal=1');
+  }
+}
+app.post('/kasbon-admin/save', isAdminAuthenticated, handleKasbonSave);
+app.post('/kasbon-user/save', isUserAuthenticated, handleKasbonSave);
+app.post('/kasbon-admin/delete/:id', isAdminAuthenticated, handleKasbonDelete);
+app.post('/kasbon-user/delete/:id', isUserAuthenticated, handleKasbonDelete);
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server berjalan di http://0.0.0.0:${PORT}`);
 });

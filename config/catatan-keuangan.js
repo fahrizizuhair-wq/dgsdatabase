@@ -17,7 +17,6 @@
 // ============================================================
 
 const PENGELUARAN = [
-  'Makan & Minum',
   'Transportasi',
   'Belanja',
   'Tagihan',
