@@ -166,18 +166,16 @@
     </header>
 
     <main class="content">
-      <section class="page-hero no-print">
-        <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;">
-          <div>
-            <h2>Pengajuan Kasbon Sementara</h2>
-            <p>Kelola pengajuan kasbon, hitung termin otomatis, pantau paraf persetujuan, dan cetak dokumen resmi dengan tampilan yang konsisten dengan sistem DGS.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn-hero primary" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i>Dashboard</button>
-            <button class="btn-hero ghost" onclick="createNewKasbon()"><i data-lucide="plus-circle" style="width:16px;height:16px"></i>Buat Kasbon Baru</button>
-          </div>
+      <div class="page-head no-print" style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:26px;font-weight:800;color:#2f2f2f;margin:0 0 4px 0;">Kasbon</h2>
+          <p style="font-size:13px;color:#777;margin:0;">Kelola pengajuan kasbon sementara, termin, paraf, dan cetak dokumen.</p>
         </div>
-      </section>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-soft" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i>Dashboard</button>
+          <button class="btn btn-primary" onclick="createNewKasbon()"><i data-lucide="plus-circle" style="width:16px;height:16px"></i>Buat Kasbon Baru</button>
+        </div>
+      </div>
 
       <!-- DASHBOARD -->
       <section id="view-dashboard">
@@ -493,11 +491,24 @@
       const cair=items.filter(i=>computeStatus(i)==='Cair').length;
       const proses=items.filter(i=>{const s=computeStatus(i); return s!=='Cair' && s!=='Draft';}).length;
       const nominal=items.filter(i=>computeStatus(i)==='Cair').reduce((s,i)=>s+getSelectedTotal(i),0);
-      document.getElementById('kpi-container').innerHTML = `
-        <div class="kpi-card"><div class="kpi-label"><span>Total Kasbon</span><i data-lucide="files" style="width:16px;height:16px;color:#7a1b1b"></i></div><div class="kpi-value">${total}</div><div class="kpi-sub">Seluruh pengajuan tersimpan</div></div>
-        <div class="kpi-card"><div class="kpi-label"><span>Disetujui / Cair</span><i data-lucide="check-circle-2" style="width:16px;height:16px;color:#1f7a45"></i></div><div class="kpi-value" style="color:#1f7a45;">${cair}</div><div class="kpi-sub">Sudah lengkap paraf</div></div>
-        <div class="kpi-card"><div class="kpi-label"><span>Dalam Proses</span><i data-lucide="clock-3" style="width:16px;height:16px;color:#a16207"></i></div><div class="kpi-value" style="color:#a16207;">${proses}</div><div class="kpi-sub">Menunggu persetujuan</div></div>
-        <div class="kpi-card"><div class="kpi-label"><span>Nominal Cair</span><i data-lucide="wallet" style="width:16px;height:16px;color:#7a1b1b"></i></div><div class="kpi-value small" style="color:#7a1b1b;">${fmtRp(nominal)}</div><div class="kpi-sub">Akumulasi kasbon cair</div></div>`;
+      const card = (label, value, sub, icon, color, bg) => `
+        <div class="kpi-card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="kpi-label" style="margin-bottom:10px;"><span>${label}</span></div>
+              <div class="kpi-value ${String(value).length>12?'small':''}" style="color:${color};margin-top:0;">${value}</div>
+              <div class="kpi-sub">${sub}</div>
+            </div>
+            <div style="width:42px;height:42px;border-radius:12px;background:${bg};color:${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i data-lucide="${icon}" style="width:20px;height:20px"></i>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('kpi-container').innerHTML =
+        card('Total Kasbon', total, 'Seluruh pengajuan tersimpan', 'files', '#7a1b1b', '#f8f1f1') +
+        card('Disetujui / Cair', cair, 'Sudah lengkap paraf', 'check-circle-2', '#1f7a45', '#ecfdf3') +
+        card('Dalam Proses', proses, 'Menunggu persetujuan', 'clock-3', '#a16207', '#fff8e7') +
+        card('Nominal Cair', fmtRp(nominal), 'Akumulasi kasbon cair', 'wallet', '#7a1b1b', '#f8f1f1');
     }
 
     function renderDashboard(){
