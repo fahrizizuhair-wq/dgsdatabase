@@ -179,6 +179,43 @@ const ProjectCatatanKeuangan = require('./models/ProjectCatatanKeuangan');
 const TransaksiCatatanKeuangan = require('./models/TransaksiCatatanKeuangan');
 const Kasbon = require('./models/Kasbon');
 const catatanKeuanganConfig = require('./config/catatan-keuangan');
+const CatatanKeuanganKategori = require('./models/CatatanKeuanganKategori');
+
+const CK_PALETTE_WARNA = ['#0ea5e9','#f97316','#14b8a6','#ec4899','#6366f1','#a855f7','#84cc16','#06b6d4','#d97706','#64748b'];
+function ckWarnaOtomatis(nama, dipakai) {
+  let hash = 0; const str = String(nama||'');
+  for (let i=0;i<str.length;i++) hash = ((hash<<5)-hash) + str.charCodeAt(i);
+  let idx = Math.abs(hash) % CK_PALETTE_WARNA.length;
+  for (let i=0;i<CK_PALETTE_WARNA.length;i++) {
+    const c = CK_PALETTE_WARNA[(idx+i)%CK_PALETTE_WARNA.length];
+    if (!dipakai.has(c)) { dipakai.add(c); return c; }
+  }
+  return '#64748b';
+}
+async function getKategoriCatatanKeuangan() {
+  const base = catatanKeuanganConfig.KATEGORI.map(k => ({ ...k }));
+  const dipakai = new Set(base.map(k => k.warna).filter(Boolean));
+  let custom = [];
+  try { custom = await CatatanKeuanganKategori.find().sort({ createdAt: 1, nama: 1 }).lean(); } catch (e) { custom = []; }
+  custom.forEach(item => {
+    const nama = String(item.nama || '').trim();
+    const jenis = ['expense','income','both'].includes(item.jenis) ? item.jenis : 'expense';
+    if (!nama) return;
+    if (base.find(k => k.nama.toLowerCase() === nama.toLowerCase())) return;
+    base.push({ nama, jenis, warna: ckWarnaOtomatis(nama, dipakai), ikon: 'circle' });
+  });
+  return base;
+}
+function daftarKategoriCK(list, jenis) {
+  if (jenis !== 'income' && jenis !== 'expense') return list.slice();
+  return list.filter(item => item.jenis === jenis || item.jenis === 'both');
+}
+function validasiKategoriCK(list, nama, jenis) {
+  const meta = list.find(item => item.nama === String(nama || ''));
+  if (!meta) return catatanKeuanganConfig.KATEGORI_DEFAULT;
+  if (meta.jenis === 'both' || meta.jenis === jenis) return meta.nama;
+  return catatanKeuanganConfig.KATEGORI_DEFAULT;
+}
 const Laporan = require('./models/Laporan');
 const StokMasuk = require('./models/StokMasuk');
 const StokKeluar = require('./models/StokKeluar');
