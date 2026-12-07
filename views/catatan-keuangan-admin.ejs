@@ -495,7 +495,10 @@
                   </div>
                 </div>
                 <div class="ck-field">
-                  <label for="ck-category">Kategori</label>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <label for="ck-category" style="margin:0;">Kategori</label>
+                    <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" style="padding:4px 8px;font-size:11px;" onclick="bukaKategoriModal()">+ Tambah</button>
+                  </div>
                   <select id="ck-category" name="category" class="ck-input" required>
                     <option value="" disabled selected>Pilih Kategori</option>
                     <% kategoriUntukCK('expense').forEach(function (kategori) { %>
@@ -711,7 +714,10 @@
               <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Atur Budget Per Kategori</h3>
               <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Isi budget pengeluaran per kategori untuk project ini. Kosongkan atau 0 jika tidak ada budget.</p>
             </div>
-            <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupBudgetModal()" style="padding:8px 10px;">Tutup</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="bukaKategoriModal()" style="padding:8px 10px;">+ Kategori</button>
+              <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupBudgetModal()" style="padding:8px 10px;">Tutup</button>
+            </div>
           </div>
           <div class="ck-modal-body" style="max-height:60vh;overflow:auto;">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
@@ -739,6 +745,42 @@
       </div>
     </div>
 
+    <div id="ck-kategori-modal" class="ck-modal" onclick="if(event.target===this) tutupKategoriModal()">
+      <div class="ck-modal-card" style="max-width:520px;">
+        <form action="<%= baseUrl %>/kategori/add" method="POST">
+          <input type="hidden" name="projectId" value="<%= projectCK ? String(projectCK._id) : '' %>" />
+          <div class="ck-modal-head">
+            <div>
+              <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Tambah Kategori</h3>
+              <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Kategori baru akan langsung tersedia di form dan budget.</p>
+            </div>
+            <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupKategoriModal()" style="padding:8px 10px;">Tutup</button>
+          </div>
+          <div class="ck-modal-body">
+            <div class="ck-field" style="margin-bottom:12px;">
+              <label for="ck-kategori-nama">Nama Kategori</label>
+              <input type="text" id="ck-kategori-nama" name="nama" class="ck-input" required placeholder="Contoh: Bensin, Tol, Parkir" />
+            </div>
+            <div class="ck-field">
+              <label for="ck-kategori-jenis">Jenis</label>
+              <select id="ck-kategori-jenis" name="jenis" class="ck-input">
+                <option value="expense" selected>Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+                <option value="both">Keduanya</option>
+              </select>
+            </div>
+          </div>
+          <div class="ck-modal-footer">
+            <button type="button" class="ck-btn ck-btn-neutral cursor-pointer" onclick="tutupKategoriModal()">Batal</button>
+            <button type="submit" class="ck-btn ck-btn-primary cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              Simpan Kategori
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script>
       var CK_DATA = <%- jsonUntukScriptCK(dataCK) %>;
       var CK_PROJECT = <%- jsonUntukScriptCK(projectCK ? {
@@ -754,6 +796,8 @@
       var CK_HAPUS = <%- JSON.stringify(Boolean(typeof hapus !== 'undefined' && hapus)) %>;
       var CK_GAGAL = <%- JSON.stringify(Boolean(typeof gagal !== 'undefined' && gagal)) %>;
       var CK_BUDGET_SAVED = <%- JSON.stringify(Boolean(typeof budgetSaved !== 'undefined' && budgetSaved)) %>;
+      var CK_KATEGORI_SAVED = <%- JSON.stringify(Boolean(typeof kategoriSaved !== 'undefined' && kategoriSaved)) %>;
+      var CK_KATEGORI_ERROR = <%- JSON.stringify(typeof kategoriError !== 'undefined' ? kategoriError : '') %>;
 
       var filterCK = 'all';
       var cariCK = '';
@@ -1039,6 +1083,20 @@
         document.body.style.overflow = '';
       }
 
+      function bukaKategoriModal() {
+        var modal = document.getElementById('ck-kategori-modal');
+        if (!modal) return;
+        modal.classList.add('terbuka');
+        document.body.style.overflow = 'hidden';
+        initIconsCK();
+      }
+      function tutupKategoriModal() {
+        var modal = document.getElementById('ck-kategori-modal');
+        if (!modal) return;
+        modal.classList.remove('terbuka');
+        document.body.style.overflow = '';
+      }
+
       function renderBudgetCK() {
         var body = document.getElementById('ck-budget-body');
         if (!body) return;
@@ -1299,6 +1357,8 @@
         if (CK_EDIT) tampilToastCK('Transaksi berhasil diubah.', false);
         if (CK_HAPUS) tampilToastCK('Data transaksi berhasil diperbarui.', false);
         if (CK_BUDGET_SAVED) tampilToastCK('Budget per kategori berhasil disimpan.', false);
+        if (CK_KATEGORI_SAVED) tampilToastCK('Kategori baru berhasil ditambahkan.', false);
+        if (CK_KATEGORI_ERROR) tampilToastCK(CK_KATEGORI_ERROR, true);
         if (CK_GAGAL) tampilToastCK('Gagal menyimpan data. Periksa kembali input Anda.', true);
       });
 
@@ -1307,9 +1367,11 @@
         var modalProject = document.getElementById('ck-project-modal');
         var modalEdit = document.getElementById('ck-edit-modal');
         var modalBudget = document.getElementById('ck-budget-modal');
+        var modalKat = document.getElementById('ck-kategori-modal');
         if (modalProject && modalProject.classList.contains('terbuka')) tutupProjectModal();
         if (modalEdit && modalEdit.classList.contains('terbuka')) tutupEditModal();
         if (modalBudget && modalBudget.classList.contains('terbuka')) tutupBudgetModal();
+        if (modalKat && modalKat.classList.contains('terbuka')) tutupKategoriModal();
       });
     </script>
   </body>

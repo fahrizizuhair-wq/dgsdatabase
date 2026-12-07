@@ -2620,10 +2620,10 @@ async function renderCatatanKeuangan(req, res, role, idProject) {
       projectAktif,
       baseUrl,
       role,
-      kategoriList: KATEGORI_CATATAN_KEUANGAN,
+      kategoriList: await getKategoriCatatanKeuangan(),
       kategoriDefault: catatanKeuanganConfig.KATEGORI_DEFAULT,
       budgetKategori,
-      pageTitle: 'Catatan Keuangan — PT. DIAN GIRI SAPUTRA',
+      pageTitle: 'Catatan Keuangan - PT. DIAN GIRI SAPUTRA',
       useTailwind: true,
       user: req.session.user || { username: req.session.adminUser || nama, namaLengkap: nama },
       adminUser: req.session.adminUser || nama,
@@ -2632,6 +2632,8 @@ async function renderCatatanKeuangan(req, res, role, idProject) {
       hapus: req.query.hapus === '1',
       gagal: req.query.gagal === '1',
       budgetSaved: req.query.budget === '1',
+      kategoriSaved: req.query.kategoriSaved === '1',
+      kategoriError: req.query.kategoriError ? String(req.query.kategoriError) : '',
     });
   } catch (err) {
     console.error('Gagal memuat catatan keuangan:', err);
@@ -2677,7 +2679,8 @@ app.post('/catatan-keuangan/budget/save', isUserAuthenticated, async (req, res) 
 
     const budgetKategori = {};
     const source = (body.budget && typeof body.budget === 'object') ? body.budget : {};
-    catatanKeuanganConfig.daftarKategori('expense').forEach((k) => {
+    const kategoriList = await getKategoriCatatanKeuangan();
+    daftarKategoriCK(kategoriList, 'expense').forEach((k) => {
       const raw = source[k.nama];
       const num = Math.max(0, Number(String(raw ?? '').replace(/[^0-9.-]/g, '')) || 0);
       if (num > 0) budgetKategori[k.nama] = num;
@@ -2689,6 +2692,28 @@ app.post('/catatan-keuangan/budget/save', isUserAuthenticated, async (req, res) 
   } catch (err) {
     console.error('Gagal menyimpan budget catatan keuangan:', err);
     return res.redirect(`${urlProject}?gagal=1`);
+  }
+});
+
+app.post('/catatan-keuangan/kategori/add', isUserAuthenticated, async (req, res) => {
+  try {
+    const baseUrl = getBaseUrlCatatanKeuangan(req);
+    const nama = String(req.body.nama || '').trim();
+    const jenis = ['expense', 'income', 'both'].includes(String(req.body.jenis || '')) ? String(req.body.jenis) : 'expense';
+    const projectId = String(req.body.projectId || '').trim();
+    const redirectBase = (projectId && mongoose.Types.ObjectId.isValid(projectId)) ? (baseUrl + '/project/' + projectId) : baseUrl;
+    if (!nama) return res.redirect(redirectBase + '?kategoriError=' + encodeURIComponent('Nama kategori wajib diisi.'));
+    // prevent duplicate with config or db (case-insensitive)
+    const merged = await getKategoriCatatanKeuangan();
+    const exists = merged.find(k => k.nama.toLowerCase() === nama.toLowerCase());
+    if (exists) return res.redirect(redirectBase + '?kategoriError=' + encodeURIComponent('Kategori sudah ada.'));
+    await CatatanKeuanganKategori.create({ nama, jenis });
+    return res.redirect(redirectBase + '?kategoriSaved=1');
+  } catch (err) {
+    console.error('Gagal menambah kategori catatan keuangan:', err);
+    const baseUrl = getBaseUrlCatatanKeuangan(req);
+    if (err && err.code === 11000) return res.redirect(baseUrl + '?kategoriError=' + encodeURIComponent('Kategori sudah ada.'));
+    return res.redirect(baseUrl + '?kategoriError=' + encodeURIComponent('Gagal menambah kategori.'));
   }
 });
 
@@ -2707,7 +2732,8 @@ app.post('/catatan-keuangan/transaksi/add', isUserAuthenticated, async (req, res
     const deskripsi = String(body.deskripsi || '').trim();
     const amount = Number(body.amount) || 0;
     const type = String(body.type || 'expense') === 'income' ? 'income' : 'expense';
-    const category = catatanKeuanganConfig.validasiKategori(body.category, type);
+    const kategoriListCK = await getKategoriCatatanKeuangan();
+    const category = validasiKategoriCK(kategoriListCK, body.category, type);
     const tanggal = body.tanggal ? new Date(body.tanggal) : new Date();
 
     if (!deskripsi || amount <= 0 || isNaN(tanggal.getTime())) {
@@ -2754,7 +2780,8 @@ app.post('/catatan-keuangan/transaksi/edit', isUserAuthenticated, async (req, re
     const deskripsi = String(body.deskripsi || '').trim();
     const amount = Number(body.amount) || 0;
     const type = String(body.type || 'expense') === 'income' ? 'income' : 'expense';
-    const category = catatanKeuanganConfig.validasiKategori(body.category, type);
+    const kategoriListCK = await getKategoriCatatanKeuangan();
+    const category = validasiKategoriCK(kategoriListCK, body.category, type);
     const tanggal = body.tanggal ? new Date(body.tanggal) : new Date(transaksiLama.tanggal);
 
     if (!deskripsi || amount <= 0 || isNaN(tanggal.getTime())) {
@@ -6210,10 +6237,10 @@ function normalizeKasbonPayload(body) {
     statusBayar: String(t.statusBayar || '').trim(),
     isSelected: !!t.isSelected,
   })) : [];
-  const normApproval = (a, fallbackSigner) => ({
+  const normApproval = (a) => ({
     approved: !!(a && a.approved),
     date: String((a && a.date) || '').trim(),
-    signer: String((a && a.signer) || fallbackSigner || '').trim(),
+    signer: String((a && a.signer) || '').trim(),
   });
   const approvalsSrc = src.approvals || {};
   return {
@@ -6232,10 +6259,10 @@ function normalizeKasbonPayload(body) {
     noteTransfer: String(src.noteTransfer || '').trim(),
     kodeAdr: String(src.kodeAdr || 'ADR').trim(),
     approvals: {
-      penerima: normApproval(approvalsSrc.penerima, String(src.atasNama || 'Penerima').trim()),
-      kasir: normApproval(approvalsSrc.kasir, 'Siti Aminah (Kasir)'),
-      direktur: normApproval(approvalsSrc.direktur, 'Budi Santoso, SE'),
-      dirut: normApproval(approvalsSrc.dirut, 'Ir. H. Dian Giri Saputra'),
+      penerima: normApproval(approvalsSrc.penerima),
+      kasir: normApproval(approvalsSrc.kasir),
+      direktur: normApproval(approvalsSrc.direktur),
+      dirut: normApproval(approvalsSrc.dirut),
     },
   };
 }

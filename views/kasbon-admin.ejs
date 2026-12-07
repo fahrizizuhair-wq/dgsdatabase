@@ -534,7 +534,7 @@
         isSelected: !!t.isSelected,
       })) : [];
       const ap = it.approvals || {};
-      const normAp = (a, fallback) => ({ approved: !!(a&&a.approved), date: (a&&a.date)||'', signer: (a&&a.signer)||fallback||'' });
+      const normAp = (a) => ({ approved: !!(a&&a.approved), date: (a&&a.date)||'', signer: (a&&a.signer)||'' });
       return {
         id: String(it._id || it.id || ''),
         noReg: it.noReg || '', orderNo: it.orderNo || '', tanggal: it.tanggal || '', kota: it.kota || 'Jakarta',
@@ -543,7 +543,7 @@
         termins: termins.length ? termins : defaultTermins(Number(it.totalRAB)||0),
         bank: it.bank || '', atasNama: it.atasNama || '', noRek: it.noRek || '', noteTransfer: it.noteTransfer || '', kodeAdr: it.kodeAdr || 'ADR',
         approvals: {
-          penerima: normAp(ap.penerima, it.atasNama || 'Penerima'),
+          penerima: normAp(ap.penerima),
           kasir: normAp(ap.kasir, ''),
           direktur: normAp(ap.direktur, ''),
           dirut: normAp(ap.dirut, ''),
@@ -824,12 +824,7 @@
       const a=current.approvals[key] || (current.approvals[key]={approved:false,date:'',signer:''});
       a.approved = !a.approved;
       a.date = a.approved ? todayIndo() : '';
-      if(a.approved && !a.signer){
-        if(key==='penerima') a.signer = current.atasNama || 'Penerima';
-        if(key==='kasir') a.signer = '';
-        if(key==='direktur') a.signer = '';
-        if(key==='dirut') a.signer = '';
-      }
+      if(!a.approved) a.signer = '';
       renderApprovals(); updateFormStatus();
     }
     function resetApprovals(){
