@@ -6300,10 +6300,10 @@ app.get('/kasbon-user', isUserAuthenticated, async (req, res) => {
   catch (err) { console.error('Gagal memuat kasbon user:', err); res.status(500).send('Gagal memuat kasbon: ' + err.message); }
 });
 
-async function handleKasbonSave(req, res) {
+async function handleKasbonSave(req, res, forcedBaseUrl) {
   const body = req.body || {};
   const role = (req.session && req.session.isAdmin) ? 'admin' : 'user';
-  const baseUrl = role === 'admin' ? '/kasbon-admin' : '/kasbon-user';
+  const baseUrl = forcedBaseUrl || (role === 'admin' ? '/kasbon-admin' : '/kasbon-user');
   try {
     let payload = body;
     if (body.payload) {
@@ -6337,9 +6337,9 @@ async function handleKasbonSave(req, res) {
     return res.redirect(baseUrl + '?gagal=1');
   }
 }
-async function handleKasbonDelete(req, res) {
+async function handleKasbonDelete(req, res, forcedBaseUrl) {
   const role = (req.session && req.session.isAdmin) ? 'admin' : 'user';
-  const baseUrl = role === 'admin' ? '/kasbon-admin' : '/kasbon-user';
+  const baseUrl = forcedBaseUrl || (role === 'admin' ? '/kasbon-admin' : '/kasbon-user');
   try {
     const id = req.params.id;
     if (mongoose.Types.ObjectId.isValid(id)) await Kasbon.findByIdAndDelete(id);
@@ -6349,10 +6349,10 @@ async function handleKasbonDelete(req, res) {
     return res.redirect(baseUrl + '?gagal=1');
   }
 }
-app.post('/kasbon-admin/save', isAdminAuthenticated, handleKasbonSave);
-app.post('/kasbon-user/save', isUserAuthenticated, handleKasbonSave);
-app.post('/kasbon-admin/delete/:id', isAdminAuthenticated, handleKasbonDelete);
-app.post('/kasbon-user/delete/:id', isUserAuthenticated, handleKasbonDelete);
+app.post('/kasbon-admin/save', isUserAuthenticated, (req, res) => handleKasbonSave(req, res, (req.session && req.session.isAdmin) ? '/kasbon-admin' : '/kasbon-user'));
+app.post('/kasbon-user/save', isUserAuthenticated, (req, res) => handleKasbonSave(req, res, '/kasbon-user'));
+app.post('/kasbon-admin/delete/:id', isUserAuthenticated, (req, res) => handleKasbonDelete(req, res, (req.session && req.session.isAdmin) ? '/kasbon-admin' : '/kasbon-user'));
+app.post('/kasbon-user/delete/:id', isUserAuthenticated, (req, res) => handleKasbonDelete(req, res, '/kasbon-user'));
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server berjalan di http://0.0.0.0:${PORT}`);

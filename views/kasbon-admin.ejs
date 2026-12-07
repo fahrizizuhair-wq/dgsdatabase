@@ -520,7 +520,7 @@
 
   <script type="application/json" id="kasbon-seed"><%- JSON.stringify(items || []).replace(/</g, '\\u003c') %></script>
   <script>
-    const BASE_URL = <%- JSON.stringify(baseUrl || '/kasbon-admin') %>;
+    const BASE_URL = <%- JSON.stringify(baseUrl || (role === 'admin' ? '/kasbon-admin' : '/kasbon-user')) %>;
     const QS = new URLSearchParams(location.search);
     const SERVER_ITEMS = JSON.parse(document.getElementById('kasbon-seed').textContent || '[]');
 
