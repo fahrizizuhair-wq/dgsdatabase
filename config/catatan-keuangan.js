@@ -22,12 +22,16 @@ const PENGELUARAN = [
   'Tagihan',
   'Tol',
   'Parkir',
-  'Bensin',
+  'Bensin Mobil',
+  'Bensin Motor',
   'Pelunasan',
   'DP',
   'Biaya Meals',
   'Ongkir',
   'Biaya Produksi',
+  'Biaya Oprasional',
+  
+
   
   // 'Biaya Produksi',  <-- contoh penambahan kategori
 ];
