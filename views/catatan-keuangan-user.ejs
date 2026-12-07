@@ -493,7 +493,16 @@
                   <label for="ck-amount">Jumlah (Rp)</label>
                   <div class="ck-amount-wrap">
                     <span>Rp</span>
-                    <input type="number" id="ck-amount" name="amount" class="ck-input" min="1" step="any" required placeholder="0" />
+                    <input
+                      type="text"
+                      id="ck-amount"
+                      class="ck-input"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      required
+                      placeholder="0"
+                    />
+                    <input type="hidden" id="ck-amount-raw" name="amount" value="" />
                   </div>
                 </div>
                 <div class="ck-field">
@@ -679,6 +688,47 @@
     <% } %>
 
     <script>
+      (function () {
+        const inputDisplay = document.getElementById('ck-amount');
+        const inputRaw = document.getElementById('ck-amount-raw');
+        if (!inputDisplay || !inputRaw) return;
+
+        function bersihkanDanFormatAmount(nilai) {
+          const digits = String(nilai || '').replace(/\D/g, '');
+          if (!digits) return { tampil: '', raw: '' };
+
+          const angkaBersih = digits.replace(/^0+(?=\d)/, '');
+          const tampilFormatted = Number(angkaBersih).toLocaleString('id-ID');
+          return { tampil: tampilFormatted, raw: angkaBersih };
+        }
+
+        function sinkronAmount() {
+          const hasil = bersihkanDanFormatAmount(inputDisplay.value);
+          inputDisplay.value = hasil.tampil;
+          inputRaw.value = hasil.raw;
+        }
+
+        inputDisplay.addEventListener('input', sinkronAmount);
+
+        const formInduk = inputDisplay.closest('form');
+        if (formInduk) {
+          formInduk.addEventListener('submit', function (e) {
+            sinkronAmount();
+            const nilaiAngka = Number(inputRaw.value || 0);
+            if (!nilaiAngka || nilaiAngka < 1) {
+              e.preventDefault();
+              alert('Jumlah (Rp) wajib diisi minimal 1.');
+              inputDisplay.focus();
+            }
+          });
+        }
+
+        // Expose helper kalau ada fitur "Input Cepat" yang mengisi nominal lewat JS
+        window.setNilaiAmountCK = function (nominal) {
+          inputDisplay.value = String(nominal ?? '');
+          sinkronAmount();
+        };
+      })();
       var CK_DATA = <%- jsonUntukScriptCK(dataCK) %>;
       var CK_PROJECT = <%- jsonUntukScriptCK(projectCK ? {
         id: String(projectCK._id),
