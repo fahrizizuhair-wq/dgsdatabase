@@ -82,6 +82,12 @@ const paymentRequestSchema = new mongoose.Schema(
       },
     ],
 
+    // Nama penandatangan (input manual karena bisa berubah)
+    approvedByNama: { type: String, default: '', trim: true },
+    approvedByJabatan: { type: String, default: '', trim: true },
+    mengetahuiNama: { type: String, default: '', trim: true },
+    mengetahuiJabatan: { type: String, default: '', trim: true },
+
     // Field lama tetap dipertahankan supaya data/route lama tidak rusak.
     catatan: { type: String, default: '' },
     diinputOleh: { type: String, default: '' },

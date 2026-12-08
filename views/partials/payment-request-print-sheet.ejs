@@ -374,13 +374,13 @@
       </tr>
       <tr>
         <td class="nama"><span style="text-decoration: underline"><%= teksPR(namaPemohonCetak) %></span></td>
-        <td class="nama"><span style="text-decoration: underline">Dani Kurniawan</span></td>
-        <td class="nama"><span style="text-decoration: underline">Nila Akbaria</span></td>
+        <td class="nama"><span style="text-decoration: underline"><%= teksPR(pengajuan && pengajuan.approvedByNama, '-') %></span></td>
+        <td class="nama"><span style="text-decoration: underline"><%= teksPR(pengajuan && pengajuan.mengetahuiNama, '-') %></span></td>
       </tr>
       <tr>
         <td>Admin</td>
-        <td>Koordinator<br>Tim Pengadaan</td>
-        <td>Direktur</td>
+        <td><%= teksPR(pengajuan && pengajuan.approvedByJabatan, '') %></td>
+        <td><%= teksPR(pengajuan && pengajuan.mengetahuiJabatan, '') %></td>
       </tr>
     </tbody>
   </table>

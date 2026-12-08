@@ -191,6 +191,24 @@
               <input type="file" name="fileLaporan" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.doc,.docx" />
             </label>
           </div>
+          <div class="field-grid" style="margin-top:14px;">
+            <label class="field">
+              <span>Approved by (Nama)</span>
+              <input type="text" name="approvedByNama" placeholder="Nama penyetuju" />
+            </label>
+            <label class="field">
+              <span>Jabatan Approved by</span>
+              <input type="text" name="approvedByJabatan" placeholder="Contoh: Kordinator Tim Pengadaan" />
+            </label>
+            <label class="field">
+              <span>Mengetahui (Nama)</span>
+              <input type="text" name="mengetahuiNama" placeholder="Nama yang mengetahui" />
+            </label>
+            <label class="field">
+              <span>Jabatan Mengetahui</span>
+              <input type="text" name="mengetahuiJabatan" placeholder="Contoh: Direktur" />
+            </label>
+          </div>
           <div class="confirm-row">
             <span>Jakarta, <%= hariIni %></span>
             <span>Diajukan oleh: <%= user && user.namaLengkap ? user.namaLengkap : 'User' %></span>

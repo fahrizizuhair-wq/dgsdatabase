@@ -204,15 +204,15 @@
           <div>
             <p class="font-semibold text-slate-700 mb-16">Approved by,</p>
             <div class="w-24 mx-auto border-t border-slate-800 mx-3 pt-1">
-              <p class="font-bold text-slate-900">Dani Kurniawan</p>
-              <p class="text-[10px] text-slate-500">Kordinator Tim Pengadaan</p>
+              <p class="font-bold text-slate-900"><%= (prDetail && prDetail.approvedByNama) ? prDetail.approvedByNama : '-' %></p>
+              <p class="text-[10px] text-slate-500"><%= (prDetail && prDetail.approvedByJabatan) ? prDetail.approvedByJabatan : '' %></p>
             </div>
           </div>
           <div>
             <p class="font-semibold text-slate-700 mb-16">Mengetahui,</p>
             <div class="w-24 mx-auto border-t border-slate-800 mx-3 pt-1">
-              <p class="font-bold text-slate-900">Nila Akbaria</p>
-              <p class="text-[10px] text-slate-500">Direktur</p>
+              <p class="font-bold text-slate-900"><%= (prDetail && prDetail.mengetahuiNama) ? prDetail.mengetahuiNama : '-' %></p>
+              <p class="text-[10px] text-slate-500"><%= (prDetail && prDetail.mengetahuiJabatan) ? prDetail.mengetahuiJabatan : '' %></p>
             </div>
           </div>
         </div>
