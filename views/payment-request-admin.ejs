@@ -198,6 +198,25 @@
               <textarea id="inp-attachments" rows="3" placeholder="Masukan daftar lampiran" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-maroon-800"></textarea>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Approved by (Nama)</label>
+                <input type="text" id="inp-approvedByNama" placeholder="Nama penyetuju" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-maroon-800" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan Approved by</label>
+                <input type="text" id="inp-approvedByJabatan" placeholder="Contoh: Kordinator Tim Pengadaan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-maroon-800" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mengetahui (Nama)</label>
+                <input type="text" id="inp-mengetahuiNama" placeholder="Nama yang mengetahui" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-maroon-800" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan Mengetahui</label>
+                <input type="text" id="inp-mengetahuiJabatan" placeholder="Contoh: Direktur" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-maroon-800" />
+              </div>
+            </div>
+
             <div class="p-5 rounded-2xl bg-gradient-to-r from-maroon-800 to-maroon-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
               <div>
                 <span class="text-[11px] uppercase tracking-wider text-maroon-200 font-bold block">Total Pengajuan Keseluruhan</span>
@@ -420,6 +439,10 @@
           lokasi: String((doc && doc.lokasi) || '-'),
           detail: String((doc && (doc.detailPekerjaan || doc.deskripsi)) || '-'),
           status: statusKey(doc && doc.statusApproval),
+          approvedByNama: String((doc && doc.approvedByNama) || ''),
+          approvedByJabatan: String((doc && doc.approvedByJabatan) || ''),
+          mengetahuiNama: String((doc && doc.mengetahuiNama) || ''),
+          mengetahuiJabatan: String((doc && doc.mengetahuiJabatan) || ''),
           attachments: attachments,
           recipients: recipients,
         };
@@ -602,6 +625,10 @@
         document.getElementById('inp-lokasi').value = pr.lokasi === '-' ? '' : pr.lokasi;
         document.getElementById('inp-detail').value = pr.detail === '-' ? '' : pr.detail;
         document.getElementById('inp-attachments').value = (pr.attachments || []).map(function (a) { return '- ' + a; }).join('\n');
+        var _abn = document.getElementById('inp-approvedByNama'); if(_abn) _abn.value = pr.approvedByNama || '';
+        var _abj = document.getElementById('inp-approvedByJabatan'); if(_abj) _abj.value = pr.approvedByJabatan || '';
+        var _mkn = document.getElementById('inp-mengetahuiNama'); if(_mkn) _mkn.value = pr.mengetahuiNama || '';
+        var _mkj = document.getElementById('inp-mengetahuiJabatan'); if(_mkj) _mkj.value = pr.mengetahuiJabatan || '';
         var container = document.getElementById('form-recipients-container');
         container.innerHTML = '';
         pr.recipients.forEach(function (rec) { addRecipientBlock(rec); });
@@ -639,6 +666,12 @@
               '<span class="text-[11px] font-bold text-slate-700">Rincian Item Pembayaran:</span>' +
               '<button type="button" onclick="addItemRowToBlock(this)" class="text-[11px] font-bold text-maroon-800 hover:underline cursor-pointer">+ Tambah Baris Item</button>' +
             '</div>' +
+            '<div class="hidden sm:grid sm:grid-cols-12 gap-2 px-1 text-[10px] font-bold text-slate-500 uppercase tracking-wide">' +
+              '<div class="sm:col-span-6">Deskripsi Item</div>' +
+              '<div class="sm:col-span-2 text-center">Qty</div>' +
+              '<div class="sm:col-span-3 text-right">Harga (Rp)</div>' +
+              '<div class="sm:col-span-1"></div>' +
+            '</div>' +
             '<div class="rec-items-list space-y-2"></div>' +
             '<div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
               '<span class="italic text-slate-600 rec-subtotal-terbilang">Nol Rupiah</span>' +
@@ -659,10 +692,10 @@
         var row = document.createElement('div');
         row.className = 'item-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
         row.innerHTML = '' +
-          '<div class="sm:col-span-6"><input type="text" required value="' + escapeHtml(item.desc || '') + '" placeholder="Deskripsi item / biaya..." class="item-desc w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-maroon-800" /></div>' +
-          '<div class="sm:col-span-2"><input type="number" min="1" required value="' + escapeHtml(item.qty == null ? 1 : item.qty) + '" oninput="recalcFormLiveTotal()" placeholder="Qty" class="item-qty w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center focus:outline-none focus:border-maroon-800" /></div>' +
-          '<div class="sm:col-span-3"><input type="number" min="0" step="500" required value="' + escapeHtml(item.price == null ? 0 : item.price) + '" oninput="recalcFormLiveTotal()" placeholder="Harga Satuan" class="item-price w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-right focus:outline-none focus:border-maroon-800" /></div>' +
-          '<div class="sm:col-span-1 flex justify-end gap-1">' +
+          '<div class="sm:col-span-6"><label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-1">Deskripsi Item</label><input type="text" required value="' + escapeHtml(item.desc || '') + '" placeholder="Deskripsi item / biaya..." class="item-desc w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-maroon-800" /></div>' +
+          '<div class="sm:col-span-2"><label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-1 text-center">Qty</label><input type="number" min="1" required value="' + escapeHtml(item.qty == null ? 1 : item.qty) + '" oninput="recalcFormLiveTotal()" placeholder="Qty" class="item-qty w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-center focus:outline-none focus:border-maroon-800" /></div>' +
+          '<div class="sm:col-span-3"><label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-1 text-right">Harga (Rp)</label><input type="number" min="0" step="500" required value="' + escapeHtml(item.price == null ? 0 : item.price) + '" oninput="recalcFormLiveTotal()" placeholder="Harga satuan" class="item-price w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-right focus:outline-none focus:border-maroon-800" /></div>' +
+          '<div class="sm:col-span-1 flex justify-end gap-1 items-end pb-0 sm:pb-0">' +
             '<button type="button" onclick="duplikatItemRowFromBlock(this)" class="p-1 text-slate-400 hover:text-blue-600 cursor-pointer" title="Duplikat item"><i data-lucide="copy" class="w-3 h-3"></i></button>' +
             '<button type="button" onclick="removeItemRowFromBlock(this)" class="p-1 text-slate-400 hover:text-rose-600 cursor-pointer" title="Hapus baris"><i data-lucide="trash-2" class="w-3 h-3"></i></button>' +
           '</div>';
@@ -762,6 +795,10 @@
         fd.append('pemohon', PR_NAMA_PEMOHON);
         fd.append('kategori', 'Payment Request');
         fd.append('urgensi', 'Normal');
+        fd.append('approvedByNama', (document.getElementById('inp-approvedByNama')||{}).value ? document.getElementById('inp-approvedByNama').value.trim() : '');
+        fd.append('approvedByJabatan', (document.getElementById('inp-approvedByJabatan')||{}).value ? document.getElementById('inp-approvedByJabatan').value.trim() : '');
+        fd.append('mengetahuiNama', (document.getElementById('inp-mengetahuiNama')||{}).value ? document.getElementById('inp-mengetahuiNama').value.trim() : '');
+        fd.append('mengetahuiJabatan', (document.getElementById('inp-mengetahuiJabatan')||{}).value ? document.getElementById('inp-mengetahuiJabatan').value.trim() : '');
 
         var allRecipients = Array.prototype.map.call(document.querySelectorAll('.rec-block'), function (block, i) {
           var items = Array.prototype.map.call(block.querySelectorAll('.item-row'), function (row) {
