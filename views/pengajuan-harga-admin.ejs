@@ -245,27 +245,28 @@
 
       /* Toggle on/off */
       .ph-switch-wrap {
-        display: flex; align-items: center; justify-content: space-between; gap: 14px;
-        padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc;
+        display: flex; align-items: flex-start; justify-content: flex-start; gap: 14px;
+        padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc;
       }
-      .ph-switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+      .ph-switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
       .ph-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
       .ph-switch-track {
-        width: 48px; height: 27px; border-radius: 999px; background: #cbd5e1;
+        width: 48px; height: 28px; border-radius: 999px; background: #cbd5e1;
         position: relative; transition: background .25s ease, box-shadow .25s ease;
         box-shadow: inset 0 1px 3px rgba(0,0,0,.15);
       }
       .ph-switch-dot {
-        position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
+        position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
         background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.28); transition: transform .25s ease;
       }
       .ph-switch input:checked + .ph-switch-track {
-        background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.16), inset 0 1px 3px rgba(0,0,0,.12);
+        background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,.14), inset 0 1px 3px rgba(0,0,0,.12);
       }
-      .ph-switch input:checked + .ph-switch-track .ph-switch-dot { transform: translateX(21px); }
-      .ph-switch input:focus-visible + .ph-switch-track { outline: 3px solid rgba(34,197,94,.35); outline-offset: 2px; }
-      .ph-switch-teks { display: block; font-size: 12px; font-weight: 700; color: #334155; }
-      .ph-switch-keterangan { display: block; margin-top: 2px; font-size: 10.5px; color: #94a3b8; }
+      .ph-switch input:checked + .ph-switch-track .ph-switch-dot { transform: translateX(20px); }
+      .ph-switch input:focus-visible + .ph-switch-track { outline: 3px solid rgba(22,163,74,.28); outline-offset: 2px; }
+      .ph-switch-copy { min-width: 0; }
+      .ph-switch-teks { display: block; font-size: 12px; font-weight: 700; color: #334155; line-height: 1.4; }
+      .ph-switch-keterangan { display: block; margin-top: 3px; font-size: 11px; color: #64748b; line-height: 1.5; }
       .ph-include-note {
         display: none; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 12px;
         border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0;
@@ -826,14 +827,14 @@
                 </div>
                 <div class="ph-field ph-col-span-2">
                   <div class="ph-switch-wrap">
-                    <div>
-                      <span class="ph-switch-teks">Termasuk Include All in Harga Produksi</span>
-                      <span class="ph-switch-keterangan">Aktifkan jika harga produksi sudah mencakup seluruh biaya tambahan.</span>
-                    </div>
                     <label class="ph-switch" title="Aktif / Nonaktif">
                       <input type="checkbox" id="ph-include" name="includeAllIn" onchange="saatIncludeBerubah()" />
                       <span class="ph-switch-track"><span class="ph-switch-dot"></span></span>
                     </label>
+                    <div class="ph-switch-copy">
+                      <span class="ph-switch-teks">Termasuk Include All in Harga Produksi</span>
+                      <span class="ph-switch-keterangan">Aktifkan jika harga produksi sudah mencakup seluruh biaya tambahan.</span>
+                    </div>
                   </div>
                   <div id="ph-include-note" class="ph-include-note">
                     <i data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i>

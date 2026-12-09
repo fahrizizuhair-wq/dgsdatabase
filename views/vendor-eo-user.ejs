@@ -866,10 +866,20 @@
 
     #vendorTable th,
     #vendorTable td {
-      padding: 12px 15px;
+      padding: 12px 12px;
       text-align: left;
       white-space: nowrap;
       /* Mencegah teks terpotong ke bawah */
+    }
+    /* Rapikan jarak Nama Vendor - Kategori */
+    #vendorTable th:nth-child(2),
+    #vendorTable td:nth-child(2) {
+      padding-right: 6px;
+    }
+    #vendorTable th:nth-child(3),
+    #vendorTable td:nth-child(3) {
+      padding-left: 6px;
+      padding-right: 10px;
     }
 
     /* --- CSS TAMBAHAN UNTUK FILTER SLIDE-OUT --- */
@@ -884,39 +894,52 @@
 
     .btn-filter-icon {
       background: #ffffff;
-      border: 1px solid #dde1e5;
-      padding: 10px 16px;
-      border-radius: 8px;
+      border: 1px solid #d7dde3;
+      padding: 0 16px;
+      min-height: 42px;
+      border-radius: 10px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      color: #333;
-      transition: background 0.2s;
+      font-weight: 700;
+      font-size: 13px;
+      color: #374151;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      white-space: nowrap;
     }
 
     .btn-filter-icon:hover {
-      background: #f1f3f5;
+      background: #f8fafc;
+      border-color: #bfc8d2;
+      color: #7a1b1b;
+    }
+
+    .btn-filter-icon svg {
+      flex-shrink: 0;
+      display: block;
     }
 
     .filter-container {
       position: relative !important;
-      display: inline-block !important;
+      display: inline-flex !important;
+      align-items: center;
+      flex-shrink: 0;
     }
 
     .filter-panel-right {
       display: none;
       position: absolute !important;
       right: 0 !important;
-      top: calc(100% + 8px) !important;
+      top: calc(100% + 10px) !important;
       background: #ffffff !important;
       border: 1px solid #e5e7eb !important;
-      border-radius: 12px !important;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
-      padding: 20px !important;
-      width: 300px !important;
+      border-radius: 14px !important;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+      padding: 18px !important;
+      width: 320px !important;
       max-width: calc(100vw - 48px) !important;
       z-index: 9999 !important;
     }
@@ -925,16 +948,8 @@
       .filter-panel-right {
         left: 0 !important;
         right: auto !important;
+        width: min(320px, calc(100vw - 48px)) !important;
       }
-    }
-
-    .filter-panel-right.active {
-      max-height: 350px;
-      opacity: 1;
-      padding: 20px;
-      border: 1px solid #dde1e5;
-      margin-bottom: 25px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
     }
 
     .filter-form-grid {
