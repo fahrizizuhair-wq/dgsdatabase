@@ -60,6 +60,7 @@
           <span>Dashboard Utama</span>
         </a>
       </li>
+
       <li class="nav-item dropdown <%= _masterActive ? 'active' : '' %>">
         <a href="javascript:void(0)" class="dropdown-toggle" onclick="toggleDropdown(this)">
           <div class="dropdown-toggle-left">
@@ -69,32 +70,35 @@
             <path d="M20 20a2 2 0 002-2V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2z"/></svg>
             <span>Master Data</span>
           </div>
-          <span class="arrow">&#9662;</span>
+          <span class="arrow">▾</span>
         </a>
         <ul class="dropdown-menu">
-          <li>
-            <a href="/user">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
-              stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users preview-icon"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-              <path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
-              <span>Data Vendor Pengadaan</span>
-            </a>
-          </li>
-          <li>
-            <a href="/data-bahan-kain">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
-              stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shirt preview-icon"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
-              <span>Data Vendor Kain</span>
-            </a>
-          </li>
-          <li>
-            <a href="/vendor-eo-user">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days preview-icon"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
-              <span>Data Vendor Event</span>
-            </a>
-          </li>
+          <div class="dropdown-menu-inner">
+            <li>
+              <a href="/user">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
+                stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users preview-icon"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>Data Vendor Pengadaan</span>
+              </a>
+            </li>
+            <li>
+              <a href="/data-bahan-kain">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
+                stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shirt preview-icon"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+                <span>Data Vendor Kain</span>
+              </a>
+            </li>
+            <li>
+              <a href="/vendor-eo-user">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days preview-icon"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+                <span>Data Vendor Event</span>
+              </a>
+            </li>
+          </div>
         </ul>
       </li>
+
       <li class="nav-item <%= _active === 'harga-dasar' ? 'active' : '' %>">
         <a href="/harga-dasar-user">
           <svg
@@ -111,6 +115,7 @@
           <span>Harga Sampel</span>
         </a>
       </li>
+
       <li class="nav-item <%= _active === 'pengajuan-harga' ? 'active' : '' %>">
         <a href="/pengajuan-harga-user">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" 
@@ -122,6 +127,7 @@
           <span>Pengajuan Harga</span>
         </a>
       </li>
+
       <li class="nav-item <%= _active === 'catatan-keuangan' ? 'active' : '' %>">
         <a href="/catatan-keuangan-user">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
@@ -143,6 +149,7 @@
           <span>Kasbon</span>
         </a>
       </li>
+
       <li class="nav-item dropdown <%= _stokActive ? 'active' : '' %>">
         <a href="javascript:void(0)" class="dropdown-toggle" onclick="toggleDropdown(this)">
           <div class="dropdown-toggle-left">
@@ -162,10 +169,11 @@
             </svg>
             <span>Stok & Barang</span>
           </div>
-          <span class="arrow">&#9662;</span>
+          <span class="arrow">▾</span>
         </a>
         <ul class="dropdown-menu">
-          <li>
+          <div class="dropdown-menu-inner">
+            <li>
               <a href="/stok-masuk-user">
                 <svg xmlns="http://www.w3.org/2000/svg" 
                 width="24" height="24" 
@@ -212,6 +220,7 @@
                 d="M9 12h.01"/><rect x="14" y="13" width="8" height="8" rx="1"/></svg>
                 <span>Kelola Gudang</span></a>
             </li>
+          </div>
         </ul>
       </li>
 
@@ -235,36 +244,38 @@
             </svg>
             <span>Laporan</span>
           </div>
-          <span class="arrow">&#9662;</span>
+          <span class="arrow">▾</span>
         </a>
         <ul class="dropdown-menu">
-          <li>
-            <a href="/laporan-user">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-              <span>Data Laporan</span>
-            </a>
-          </li>
-          <li>
-            <a href="/lpj-user">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-              <span>LPJ</span>
-            </a>
-          </li>
-          <li>
-            <a href="/surat-jalan-user">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-              <span>Surat Jalan</span>
-            </a>
-          </li>
+          <div class="dropdown-menu-inner">
+            <li>
+              <a href="/laporan-user">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Data Laporan</span>
+              </a>
+            </li>
+            <li>
+              <a href="/lpj-user">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>LPJ</span>
+              </a>
+            </li>
+            <li>
+              <a href="/surat-jalan-user">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Surat Jalan</span>
+              </a>
+            </li>
+          </div>
         </ul>
       </li>
 
