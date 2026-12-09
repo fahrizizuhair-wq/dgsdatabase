@@ -134,7 +134,7 @@
       }
       @media (max-width: 1100px) { .ph-project-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 700px) { .ph-project-form-grid { grid-template-columns: 1fr; } }
-      .ph-field label, .ph-field > label:not(.ph-switch) {
+      .ph-field label:not(.ph-switch) {
         display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; color: #475569;
       }
       .ph-field .ph-hint { display: block; margin-top: 5px; font-size: 10.5px; color: #94a3b8; }
@@ -245,27 +245,67 @@
 
       /* Toggle on/off */
       .ph-switch-wrap {
-        display: flex; align-items: flex-start; justify-content: flex-start; gap: 14px;
-        padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc;
+        display: flex; align-items: center; justify-content: flex-start; gap: 16px;
+        padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc;
+        transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
       }
-      .ph-switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
-      .ph-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+      .ph-switch-wrap:hover { border-color: #cbd5e1; background: #f1f5f9; }
+      .ph-switch-wrap:has(input:checked) {
+        background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        border-color: #86efac; box-shadow: 0 6px 18px rgba(22,163,74,.10);
+      }
+      .ph-switch {
+        position: relative; display: inline-block; flex-shrink: 0; width: 62px; height: 32px;
+        margin: 0 !important; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none;
+      }
+      .ph-switch input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
       .ph-switch-track {
-        width: 48px; height: 28px; border-radius: 999px; background: #cbd5e1;
-        position: relative; transition: background .25s ease, box-shadow .25s ease;
-        box-shadow: inset 0 1px 3px rgba(0,0,0,.15);
+        position: absolute; inset: 0; display: block; border-radius: 999px; overflow: hidden;
+        background: linear-gradient(180deg, #cbd5e1 0%, #b4c0d0 100%);
+        box-shadow: inset 0 2px 5px rgba(15,23,42,.22);
+        transition: background .3s ease, box-shadow .3s ease;
       }
-      .ph-switch-dot {
-        position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-        background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.28); transition: transform .25s ease;
+      /* Teks status di dalam track */
+      .ph-switch-track::before {
+        content: 'OFF'; position: absolute; top: 50%; right: 11px; transform: translateY(-50%);
+        font-size: 9.5px; font-weight: 800; letter-spacing: .08em; line-height: 1;
+        color: rgba(255,255,255,.95); text-shadow: 0 1px 1px rgba(0,0,0,.18);
+        transition: all .3s ease;
       }
       .ph-switch input:checked + .ph-switch-track {
-        background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,.14), inset 0 1px 3px rgba(0,0,0,.12);
+        background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,.22), 0 0 0 4px rgba(22,163,74,.16);
       }
-      .ph-switch input:checked + .ph-switch-track .ph-switch-dot { transform: translateX(20px); }
-      .ph-switch input:focus-visible + .ph-switch-track { outline: 3px solid rgba(22,163,74,.28); outline-offset: 2px; }
+      .ph-switch input:checked + .ph-switch-track::before { content: 'ON'; right: auto; left: 12px; }
+      /* Bulatan (thumb) */
+      .ph-switch-dot {
+        position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+        box-shadow: 0 2px 6px rgba(15,23,42,.30), 0 0 0 1px rgba(15,23,42,.05);
+        transition: transform .32s cubic-bezier(.34,1.56,.64,1), width .2s ease;
+      }
+      /* Ikon: titik abu saat OFF */
+      .ph-switch-dot::before {
+        content: ''; position: absolute; width: 8px; height: 8px; border-radius: 50%;
+        background: #94a3b8; transition: transform .25s ease, opacity .2s ease;
+      }
+      /* Ikon: centang hijau saat ON */
+      .ph-switch-dot::after {
+        content: ''; position: absolute; width: 6px; height: 11px; margin-top: -2px;
+        border: solid #16a34a; border-width: 0 2.6px 2.6px 0; border-radius: 1px;
+        transform: rotate(45deg) scale(0); opacity: 0; transition: transform .25s ease, opacity .2s ease;
+      }
+      .ph-switch input:checked + .ph-switch-track .ph-switch-dot { transform: translateX(30px); }
+      .ph-switch input:checked + .ph-switch-track .ph-switch-dot::before { transform: scale(0); opacity: 0; }
+      .ph-switch input:checked + .ph-switch-track .ph-switch-dot::after { transform: rotate(45deg) scale(1); opacity: 1; }
+      /* Efek ditekan */
+      .ph-switch:active .ph-switch-dot { width: 31px; }
+      .ph-switch:active input:checked + .ph-switch-track .ph-switch-dot { transform: translateX(25px); }
+      .ph-switch input:focus-visible + .ph-switch-track { outline: 3px solid rgba(22,163,74,.35); outline-offset: 3px; }
       .ph-switch-copy { min-width: 0; }
-      .ph-switch-teks { display: block; font-size: 12px; font-weight: 700; color: #334155; line-height: 1.4; }
+      .ph-switch-teks { display: block; font-size: 12.5px; font-weight: 700; color: #334155; line-height: 1.4; transition: color .3s ease; }
+      .ph-switch-wrap:has(input:checked) .ph-switch-teks { color: #166534; }
       .ph-switch-keterangan { display: block; margin-top: 3px; font-size: 11px; color: #64748b; line-height: 1.5; }
       .ph-include-note {
         display: none; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 12px;
