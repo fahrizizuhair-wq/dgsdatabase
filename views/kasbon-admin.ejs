@@ -349,10 +349,16 @@
                 </div>
                 <div class="kb-fields">
                   <div class="kb-field"><label>No. Registrasi</label><input id="inp-noReg" class="kb-input" type="text" oninput="syncFormToState()"></div>
-                  <div class="kb-field"><label>Order No.</label><input id="inp-orderNo" class="kb-input" type="text" oninput="syncFormToState()"></div>
+                  <div class="kb-field"><label>Order No.</label><input id="inp-orderNo" class="kb-input" type="text" oninput="syncFormToState()"></div> 
                   <div class="kb-field full"><label>Judul Pekerjaan / Proyek</label><input id="inp-judulPekerjaan" class="kb-input" type="text" oninput="syncFormToState()"></div>
                   <div class="kb-field"><label>Status Proyek</label><input id="inp-statusProyek" class="kb-input" type="text" oninput="syncFormToState()" placeholder="Pemenang / SPK Diterima"></div>
-                  <div class="kb-field"><label>Kota &amp; Tanggal</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="inp-kota" class="kb-input" type="text" placeholder="Kota" oninput="syncFormToState()"><input id="inp-tanggal" class="kb-input" type="date" placeholder="04 Desember 2026" oninput="syncFormToState()"></div></div>
+                  <div class="kb-field">
+                    <label>Kota & Tanggal</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                      <input id="inp-kota" class="kb-input" type="text" placeholder="Kota" oninput="syncFormToState()">
+                      <input id="inp-tanggal" class="kb-input" type="date" onchange="syncFormToState()" oninput="syncFormToState()">
+                    </div>
+                  </div>
                   <div class="kb-field full"><label>Deskripsi Utama Kasbon</label><input id="inp-deskripsiUtama" class="kb-input" type="text" oninput="syncFormToState()"></div>
                 </div>
               </div>
