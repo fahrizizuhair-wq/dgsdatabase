@@ -50,7 +50,7 @@ const META_KATEGORI = {
   'Anggaran Kasbon': { warna: '#33a849', ikon: 'banknote' },
   'Pencairan Kembali': { warna: '#e8df37', ikon: 'rotate-ccw' },
   'Makan & Minum': { warna: 'rgb(120, 114, 146)', ikon: 'utensils' },
-  Transportasi: { warna: '#c23e3e', ikon: 'car' },
+  Transportasi: { warna: '#803232', ikon: 'car' },
   Belanja: { warna: '#d32f2f', ikon: 'shopping-bag' },
   Tagihan: { warna: 'rgb(172, 35, 35)', ikon: 'receipt' },
   'Gaji/Pendapatan': { warna: '#346939', ikon: 'wallet' },
