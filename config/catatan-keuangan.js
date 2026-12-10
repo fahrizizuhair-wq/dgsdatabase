@@ -49,12 +49,12 @@ const BERSAMA = [
 const META_KATEGORI = {
   'Anggaran Kasbon': { warna: '#33a849', ikon: 'banknote' },
   'Pencairan Kembali': { warna: '#e8df37', ikon: 'rotate-ccw' },
-  'Makan & Minum': { warna: 'rgb(91, 77, 161)', ikon: 'utensils' },
-  Transportasi: { warna: '#bb1717', ikon: 'car' },
-  Belanja: { warna: '#2b8745', ikon: 'shopping-bag' },
-  Tagihan: { warna: 'rgb(206, 56, 56)', ikon: 'receipt' },
+  'Makan & Minum': { warna: 'rgb(120, 114, 146)', ikon: 'utensils' },
+  Transportasi: { warna: '#c23e3e', ikon: 'car' },
+  Belanja: { warna: '#d32f2f', ikon: 'shopping-bag' },
+  Tagihan: { warna: 'rgb(172, 35, 35)', ikon: 'receipt' },
   'Gaji/Pendapatan': { warna: '#346939', ikon: 'wallet' },
-  Lainnya: { warna: '#56595e', ikon: 'ellipsis' },
+  Lainnya: { warna: '#4e4e4e', ikon: 'ellipsis' },
 };
 
 const KATEGORI_DEFAULT = 'Lainnya';
