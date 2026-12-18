@@ -367,11 +367,15 @@
                 <div class="kb-section-title">
                   <div class="kb-section-left">
                     <span class="kb-section-number">2</span>
-                    <div><strong>Rincian Termin &amp; Nominal</strong><small>Semua angka diisi manual. Centang termin yang diajukan sekarang.</small></div>
+                    <div><strong>Rincian Termin &amp; Nominal</strong><small>Isi persen termin, nominal dihitung otomatis dari persen × RAB. Centang termin yang diajukan sekarang.</small></div>
                   </div>
                 </div>
                 <div class="kb-termin-head">
-                  <div class="kb-field" style="min-width:220px;flex:1;max-width:320px;"><label>Total Nilai RAB / Kontrak (Rp)</label><input id="inp-totalRAB" class="kb-input" type="text" inputmode="numeric" placeholder="0" oninput="formatMoneyInput(this);syncFormToState()"></div>
+                  <div class="kb-field" style="min-width:220px;flex:1;max-width:320px;">
+                    <label>Total Nilai RAB / Kontrak (Rp)</label>
+                    <input id="inp-totalRAB" class="kb-input" type="text" inputmode="numeric" placeholder="0" oninput="formatMoneyInput(this);syncFormToState()">
+                    <small class="kb-hint">Nominal termin = persen × RAB.</small>
+                  </div>
                   <button type="button" class="kb-btn kb-btn-ghost kb-btn-sm" onclick="addTerminRow()"><i data-lucide="plus" style="width:14px;height:14px"></i>Tambah Termin</button>
                 </div>
                 <div id="termin-list-container"></div>
@@ -526,29 +530,48 @@
     const QS = new URLSearchParams(location.search);
     const SERVER_ITEMS = JSON.parse(document.getElementById('kasbon-seed').textContent || '[]');
 
+    function hitungNominalTermin(totalRAB, persen, nominalLama){
+      const rab = Math.max(0, Number(totalRAB) || 0);
+      const p = Math.max(0, Number(persen) || 0);
+      const nLama = Math.max(0, Number(nominalLama) || 0);
+      if (rab > 0) {
+        if (p > 0) return { persen: p, nominal: Math.round(rab * p / 100) };
+        if (nLama > 0) {
+          const pTurunan = Math.round((nLama / rab) * 10000) / 100;
+          return { persen: pTurunan, nominal: Math.round(rab * pTurunan / 100) };
+        }
+        return { persen: 0, nominal: 0 };
+      }
+      // Tanpa RAB: pertahankan nominal lama (data lama) agar tidak hilang
+      return { persen: p, nominal: nLama };
+    }
     function normItem(x){
       const it = x || {};
-      const termins = Array.isArray(it.termins) ? it.termins.map((t,i)=>({
-        label: t.label || ('Termin ' + (i+1)),
-        persen: Number(t.persen)||0,
-        nominal: Math.max(0, Number(t.nominal)||0),
-        statusBayar: t.statusBayar || '',
-        isSelected: !!t.isSelected,
-      })) : [];
+      const totalRAB = Number(it.totalRAB)||0;
+      const termins = Array.isArray(it.termins) ? it.termins.map((t,i)=>{
+        const hitung = hitungNominalTermin(totalRAB, t.persen, t.nominal);
+        return {
+          label: t.label || ('Termin ' + (i+1)),
+          persen: hitung.persen,
+          nominal: hitung.nominal,
+          statusBayar: t.statusBayar || '',
+          isSelected: !!t.isSelected,
+        };
+      }) : [];
       const ap = it.approvals || {};
       const normAp = (a) => ({ approved: !!(a&&a.approved), date: (a&&a.date)||'', signer: (a&&a.signer)||'' });
       return {
         id: String(it._id || it.id || ''),
         noReg: it.noReg || '', orderNo: it.orderNo || '', tanggal: it.tanggal || '', kota: it.kota || 'Jakarta',
         judulPekerjaan: it.judulPekerjaan || '', statusProyek: it.statusProyek || '', deskripsiUtama: it.deskripsiUtama || '',
-        totalRAB: Number(it.totalRAB)||0,
-        termins: termins.length ? termins : defaultTermins(Number(it.totalRAB)||0),
+        totalRAB,
+        termins: termins.length ? termins : defaultTermins(totalRAB),
         bank: it.bank || '', atasNama: it.atasNama || '', noRek: it.noRek || '', noteTransfer: it.noteTransfer || '', kodeAdr: it.kodeAdr || 'ADR',
         approvals: {
           penerima: normAp(ap.penerima),
-          kasir: normAp(ap.kasir, ''),
-          direktur: normAp(ap.direktur, ''),
-          dirut: normAp(ap.dirut, ''),
+          kasir: normAp(ap.kasir),
+          direktur: normAp(ap.direktur),
+          dirut: normAp(ap.dirut),
         },
       };
     }
@@ -717,15 +740,31 @@
       const m=map[status]||map.Draft; badge.className='kb-badge '+m[0]; badge.innerHTML='<span class="dot"></span>'+m[1];
     }
 
-    function syncFormToState(){
+    function recalcTerminsFromRAB(){
+      if(!current || !Array.isArray(current.termins)) return;
+      current.termins.forEach(t => {
+        const hitung = hitungNominalTermin(current.totalRAB, t.persen, 0);
+        t.persen = hitung.persen;
+        t.nominal = hitung.nominal;
+      });
+    }
+    function syncFormToState(opts){
       if(!current) return;
       const g=id=>document.getElementById(id).value;
       current.noReg=g('inp-noReg'); current.orderNo=g('inp-orderNo'); current.judulPekerjaan=g('inp-judulPekerjaan');
       current.statusProyek=g('inp-statusProyek'); current.kota=g('inp-kota'); current.tanggal=g('inp-tanggal');
-      current.deskripsiUtama=g('inp-deskripsiUtama'); current.totalRAB = parseMoney(g('inp-totalRAB'));
+      current.deskripsiUtama=g('inp-deskripsiUtama');
+      const rabBaru = parseMoney(g('inp-totalRAB'));
+      const rabBerubah = rabBaru !== (Number(current.totalRAB)||0);
+      current.totalRAB = rabBaru;
       current.bank=g('inp-bank'); current.noRek=g('inp-noRek'); current.atasNama=g('inp-atasNama');
       current.kodeAdr=g('inp-kodeAdr')||'ADR'; current.noteTransfer=g('inp-noteTransfer');
       if(current.approvals && current.approvals.penerima && !current.approvals.penerima.signer) current.approvals.penerima.signer = current.atasNama || 'Penerima';
+      // Jika RAB berubah, nominal termin dihitung ulang otomatis (persen x RAB)
+      if (rabBerubah && !(opts && opts.skipRecalc)) {
+        recalcTerminsFromRAB();
+        renderTermins();
+      }
       updateTotalsUI(); updateMiniPreview(); updateFormStatus();
     }
 
@@ -747,7 +786,11 @@
           <div class="termin-grid">
             <div class="kb-field"><label>Label Termin</label><input class="kb-input" type="text" value="${escapeHtml(t.label||'')}" oninput="updateTermin(${idx},'label',this.value)"></div>
             <div class="kb-field"><label>Persen (%)</label><input class="kb-input" type="number" min="0" max="100" step="0.01" placeholder="0" value="${t.persen?Number(t.persen):''}" oninput="updateTermin(${idx},'persen',this.value)"></div>
-            <div class="kb-field"><label>Nominal (Rp)</label><div class="money-wrap"><span>Rp</span><input class="kb-input" type="text" inputmode="numeric" placeholder="0" value="${t.nominal?fmtDot(t.nominal):''}" oninput="updateTermin(${idx},'nominal',formatMoneyInput(this))"></div></div>
+            <div class="kb-field">
+              <label>Nominal (Rp)</label>
+              <div class="money-wrap"><span>Rp</span><input id="termin-nominal-${idx}" class="kb-input" type="text" inputmode="numeric" placeholder="0" value="${t.nominal?fmtDot(t.nominal):''}" readonly tabindex="-1" style="background:#f8fafc;color:#475569;cursor:not-allowed;" aria-readonly="true"></div>
+              <small class="kb-hint">Otomatis: persen × RAB</small>
+            </div>
           </div>
           <div class="kb-field" style="margin-top:12px;"><label>Keterangan di cetak (opsional)</label><input class="kb-input" type="text" placeholder="contoh: sudah bayar tgl 26/11/2026" value="${escapeHtml(ket)}" oninput="updateTermin(${idx},'statusBayar',this.value)"></div>
         </div>`;
@@ -766,11 +809,25 @@
     }
     function updateTermin(idx, field, value){
       if(!current) return; const t=current.termins[idx]; if(!t) return;
-      // semua angka manual: tidak ada perhitungan otomatis antar persen / nominal / total RAB
       if(field==='label') t.label=value;
       else if(field==='statusBayar') t.statusBayar=value;
-      else if(field==='persen') t.persen=Math.max(0, Number(String(value).replace(',','.'))||0);
-      else if(field==='nominal') t.nominal=parseMoney(value);
+      else if(field==='persen') {
+        t.persen=Math.max(0, Number(String(value).replace(',','.'))||0);
+        // Nominal dihitung otomatis: persen x RAB
+        t.nominal = (current.totalRAB > 0 && t.persen > 0)
+          ? Math.round((Number(current.totalRAB)||0) * t.persen / 100)
+          : 0;
+        const nominalEl = document.getElementById('termin-nominal-' + idx);
+        if (nominalEl) nominalEl.value = t.nominal ? fmtDot(t.nominal) : '';
+      }
+      else if(field==='nominal') {
+        // Nominal tidak diisi manual; paksa tetap hasil hitungan otomatis.
+        t.nominal = (current.totalRAB > 0 && t.persen > 0)
+          ? Math.round((Number(current.totalRAB)||0) * t.persen / 100)
+          : 0;
+        const nominalEl = document.getElementById('termin-nominal-' + idx);
+        if (nominalEl) nominalEl.value = t.nominal ? fmtDot(t.nominal) : '';
+      }
       updateTotalsUI(); updateMiniPreview(); updateFormStatus();
     }
     function toggleTermin(idx, checked){

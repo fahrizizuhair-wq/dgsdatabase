@@ -2252,13 +2252,32 @@ function normalizeFotoUrls(foto) {
 // =====================
 function normalizeKasbonPayload(body) {
   const src = body || {};
-  const termins = Array.isArray(src.termins) ? src.termins.map((t, i) => ({
-    label: String(t.label || `Termin ${i+1}`).trim(),
-    persen: Number(t.persen) || 0,
-    nominal: Math.max(0, Number(t.nominal) || 0),
-    statusBayar: String(t.statusBayar || '').trim(),
-    isSelected: !!t.isSelected,
-  })) : [];
+  const totalRAB = Math.max(0, Number(src.totalRAB) || 0);
+  const termins = Array.isArray(src.termins) ? src.termins.map((t, i) => {
+    let persen = Number(t.persen) || 0;
+    let nominalManual = Math.max(0, Number(t.nominal) || 0);
+    let nominal = 0;
+    if (totalRAB > 0) {
+      if (persen > 0) {
+        // Nominal dihitung otomatis dari persen x RAB (nominal manual diabaikan)
+        nominal = Math.round(totalRAB * persen / 100);
+      } else if (nominalManual > 0) {
+        // Data lama: nominal ada tapi persen kosong -> turunkan persen agar konsisten
+        persen = Math.round((nominalManual / totalRAB) * 10000) / 100;
+        nominal = Math.round(totalRAB * persen / 100);
+      }
+    } else {
+      // Tanpa RAB tidak bisa hitung persen x RAB; pertahankan nominal lama agar data tidak hilang
+      nominal = nominalManual;
+    }
+    return {
+      label: String(t.label || `Termin ${i+1}`).trim(),
+      persen,
+      nominal,
+      statusBayar: String(t.statusBayar || '').trim(),
+      isSelected: !!t.isSelected,
+    };
+  }) : [];
   const normApproval = (a) => ({
     approved: !!(a && a.approved),
     date: String((a && a.date) || '').trim(),
@@ -2273,7 +2292,7 @@ function normalizeKasbonPayload(body) {
     judulPekerjaan: String(src.judulPekerjaan || '').trim(),
     statusProyek: String(src.statusProyek || '').trim(),
     deskripsiUtama: String(src.deskripsiUtama || '').trim(),
-    totalRAB: Math.max(0, Number(src.totalRAB) || 0),
+    totalRAB,
     termins,
     bank: String(src.bank || '').trim(),
     atasNama: String(src.atasNama || '').trim(),
