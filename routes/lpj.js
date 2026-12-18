@@ -130,7 +130,7 @@ app.get('/lpj/detail/:id', async (req, res) => {
       totalRincian: rincian.length,
       totalNota: vaultItems.length,
       activeTab,
-      role: req.session.isAdmin ? 'admin' : req.session.isUser ? 'user' : 'guest',
+      role: peranHalaman(req),
       lpjBasePath: req.session && req.session.isAdmin ? '/lpj-admin' : '/lpj-user',
       adminUser: req.session.adminUser,
       user: req.session.user,

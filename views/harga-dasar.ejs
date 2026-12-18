@@ -917,6 +917,8 @@
   <script src="/js/animate-numbers.js" defer></script>
 </head>
   <body>
+    <% var ruteKembaliHarga = (typeof baseUrl !== 'undefined' && baseUrl) ? baseUrl : '/harga-dasar'; %>
+    <% if (typeof projectAktif !== 'undefined' && projectAktif && projectAktif._id) { ruteKembaliHarga += '/project/' + projectAktif._id; } %>
     <%- include('partials/sidebar-admin', { activePage: 'harga-dasar' }) %>
 
     <main class="main-content">
@@ -1372,7 +1374,7 @@
               <td style="text-align: center">
                 <div class="action-buttons">
                   <a
-                    href="/harga-dasar/detail/<%= item._id %>"
+                    href="/harga-dasar/detail/<%= item._id %>?back=<%= encodeURIComponent(ruteKembaliHarga) %>"
                     style="
                       padding: 6px 12px;
                       background-color: #007bff;

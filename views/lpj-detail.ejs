@@ -934,7 +934,7 @@
       <!-- HEADER DETAIL KEGIATAN -->
       <div class="detail-header-card">
         <div class="detail-title-area">
-          <a href="/lpj-user" class="back-link">← Kembali Daftar LPJ</a>
+          <a href="<%= typeof lpjBasePath !== 'undefined' && lpjBasePath ? lpjBasePath : '/lpj-user' %>" class="back-link">← Kembali Daftar LPJ</a>
           <h2><%= lpj.namaKegiatan %></h2>
           <div class="detail-meta-badges">
             <span><%= lpj.kategori %></span>

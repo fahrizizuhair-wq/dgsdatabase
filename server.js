@@ -283,12 +283,59 @@ const ADMIN_PREFIX_PATHS = [
   '/lpj-admin',
   '/stok-gudang-admin',
   '/data-kain-admin',
+  '/vendor-eo-admin',
+  '/kasbon-admin',
+  '/pengajuan-harga',
+  '/catatan-keuangan',
 ];
+
+// Endpoint POST di bawah prefix admin yang memang dipakai bersama oleh user.
+// (Form user lama mempost ke /pengajuan-harga/* dan /catatan-keuangan/*.)
+const SHARED_POST_PATHS = new Set([
+  '/pengajuan-harga/project/add',
+  '/pengajuan-harga/project/edit/:id',
+  '/pengajuan-harga/project/delete/:id',
+  '/pengajuan-harga/simpan',
+  '/pengajuan-harga/duplikat',
+  '/pengajuan-harga/edit',
+  '/pengajuan-harga/hapus',
+  '/catatan-keuangan/project/add',
+  '/catatan-keuangan/budget/save',
+  '/catatan-keuangan/transaksi/add',
+  '/catatan-keuangan/transaksi/edit',
+  '/catatan-keuangan/transaksi/delete',
+  '/catatan-keuangan/transaksi/kosongkan',
+  '/catatan-keuangan/kategori/add',
+]);
 
 const PUBLIC_IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg', '.ico']);
 
 function matchesPath(requestPath, prefix) {
   return requestPath === prefix || requestPath.startsWith(prefix + '/');
+}
+
+
+// Sumber kebenaran peran: sesi login. Jangan pernah menebak dari halaman.
+function peranDariSesi(req) {
+  if (req && req.session && req.session.isAdmin) return 'admin';
+  if (req && req.session && req.session.isUser) return 'user';
+  return 'guest';
+}
+
+// Peran yang melekat pada URL. Dipakai supaya halaman user tetap user walau
+// session menyimpan isAdmin (atau sebaliknya), sehingga sidebar/redirect tidak berpindah peran.
+function peranDariPath(requestPath) {
+  const p = String(requestPath || '').split('?')[0].toLowerCase();
+  const seg = p.split('/')[1] || '';
+  if (seg.endsWith('-admin') || ADMIN_PREFIX_PATHS.some((prefix) => matchesPath(p, prefix))) return 'admin';
+  if (seg.endsWith('-user') || p.startsWith('/guest')) return 'user';
+  if (p === '/admin' || p.startsWith('/admin/')) return 'admin';
+  if (p === '/user' || p.startsWith('/user/')) return 'user';
+  return '';
+}
+
+function peranHalaman(req) {
+  return peranDariPath(req && (req.path || req.originalUrl)) || peranDariSesi(req);
 }
 
 function isPublicPath(requestPath) {
@@ -304,8 +351,62 @@ function isPublicPath(requestPath) {
   return false;
 }
 
-function requiredRole(requestPath) {
-  return ADMIN_PREFIX_PATHS.some((prefix) => matchesPath(requestPath, prefix)) ? 'admin' : 'authenticated';
+function requiredRole(requestPath, method) {
+  const p = String(requestPath || '').toLowerCase();
+  const m = String(method || 'GET').toUpperCase();
+  if (m !== 'GET' && SHARED_POST_PATHS.has(p)) return 'authenticated';
+  return ADMIN_PREFIX_PATHS.some((prefix) => matchesPath(p, prefix)) ? 'admin' : 'authenticated';
+}
+
+// Kembali ke halaman asal dengan aman:
+// 1. ?back= / ?kembali= (dari link detail)  2. referer same-origin & peran sama
+// 3. fallback berdasarkan peran halaman. Referer lintas peran ditolak supaya
+//    user tidak tiba-tiba di halaman admin (atau sebaliknya).
+function backUrlAman(req, fallback) {
+  const pathSekarang = String((req && req.path) || String((req && req.originalUrl) || '/').split('?')[0] || '/').toLowerCase();
+  const peranSekarang = peranHalaman(req) || peranDariSesi(req);
+  const fallbackAman =
+    typeof fallback === 'string' && fallback.startsWith('/') && !fallback.startsWith('//')
+      ? fallback
+      : peranSekarang === 'admin'
+        ? '/dashboard-admin'
+        : '/dashboard';
+
+  const host = String(req && req.get && req.get('host') ? req.get('host') : 'localhost');
+  const origin = `${(req && req.protocol) || 'http'}://${host}`;
+  const kandidat = [];
+
+  if (req && req.query && (req.query.back || req.query.kembali)) {
+    kandidat.push(String(req.query.back || req.query.kembali).trim());
+  }
+  const referer = String((req && req.headers && (req.headers.referer || req.headers.referrer)) || '');
+  if (referer) {
+    try {
+      const diUrai = new URL(referer, origin);
+      if (diUrai.origin === origin) kandidat.push(diUrai.pathname + diUrai.search);
+    } catch (e) {
+      // referer tidak valid -> abaikan
+    }
+  }
+
+  for (const nilai of kandidat) {
+    if (!nilai) continue;
+    let url;
+    try {
+      url = new URL(nilai, origin);
+    } catch (e) {
+      continue;
+    }
+    if (url.origin !== origin) continue;
+    const target = String(url.pathname || '/');
+    if (!target.startsWith('/') || target.startsWith('//')) continue;
+    if (target === pathSekarang || target === '/' || target === '/login' || target === '/logout') continue;
+    const peranTarget = peranDariPath(target);
+    if (peranTarget && peranTarget !== peranSekarang) continue;
+    return target + (url.search || '');
+  }
+
+  return fallbackAman;
 }
 
 function wantsJson(req) {
@@ -327,10 +428,15 @@ app.use((req, res, next) => {
     Expires: '0',
   });
 
+  if (req.session) {
+    const peranSesi = peranDariSesi(req);
+    if (req.session.role !== peranSesi) req.session.role = peranSesi;
+    req.peranSesi = peranSesi;
+  }
   const sessionData = req.session || {};
   const isAdmin = Boolean(sessionData.isAdmin);
   const isAuthenticated = Boolean(sessionData.isUser || sessionData.isAdmin);
-  const role = requiredRole(requestPath);
+  const role = requiredRole(requestPath, req.method);
   const allowed = role === 'admin' ? isAdmin : isAuthenticated;
 
   if (allowed) return next();
@@ -754,9 +860,11 @@ async function cariAkunByRole(username, role) {
 // ============================================================
 
 function dasarUrlHargaDasar(req) {
-  if (req.session && req.session.isAdmin) return '/harga-dasar';
-  if (req.session && req.session.isGuest) return '/guest/harga-dasar';
-  return '/harga-dasar-user';
+  const p = String((req && req.path) || String((req && req.originalUrl) || '').split('?')[0] || '').toLowerCase();
+  if (/^\/guest\/harga-dasar(?:\/|$)/.test(p) || (req && req.session && req.session.isGuest)) return '/guest/harga-dasar';
+  if (/^\/harga-dasar-user(?:\/|$)/.test(p)) return '/harga-dasar-user';
+  if (/^\/harga-dasar(?:\/|$)/.test(p)) return '/harga-dasar';
+  return peranDariSesi(req) === 'admin' ? '/harga-dasar' : '/harga-dasar-user';
 }
 
 function urlProjectHargaDasar(req, idProject) {
@@ -1003,11 +1111,18 @@ function dasarUrlPengajuanHarga(req, role) {
 }
 
 function peranPengajuanHarga(req) {
-  // Untuk POST, halaman asal request menentukan rute tujuannya.
+  const path = String((req && req.path) || String((req && req.originalUrl) || '').split('?')[0] || '').toLowerCase();
+  // GET: URL halaman adalah sumber kebenaran (tidak terpengaruh sesi/admin).
+  if (/^\/pengajuan-harga-user(?:\/|$)/.test(path)) return 'user';
+  if (String((req && req.method) || 'GET').toUpperCase() === 'GET' && /^\/pengajuan-harga(?:\/|$)/.test(path)) {
+    return 'admin';
+  }
+  // POST: form user historical mempost ke endpoint /pengajuan-harga/*, jadi
+  // halaman asal (referer) yang menentukan tujuan redirect.
   const referer = String((req.headers && (req.headers.referer || req.headers.referrer)) || '');
   if (/\/pengajuan-harga-user(?:\/|\?|$)/.test(referer)) return 'user';
   if (/\/pengajuan-harga(?:\/|\?|$)/.test(referer)) return 'admin';
-  return req.session && req.session.isAdmin ? 'admin' : 'user';
+  return peranDariSesi(req) === 'admin' && !path.includes('user') ? 'admin' : 'user';
 }
 
 function urlProjectPengajuanHarga(req, idProject, role) {
@@ -2327,6 +2442,11 @@ const routeContext = {
   get isPublicPath() { return isPublicPath; },
   get requiredRole() { return requiredRole; },
   get wantsJson() { return wantsJson; },
+  get peranDariSesi() { return peranDariSesi; },
+  get peranDariPath() { return peranDariPath; },
+  get peranHalaman() { return peranHalaman; },
+  get backUrlAman() { return backUrlAman; },
+  get SHARED_POST_PATHS() { return SHARED_POST_PATHS; },
   get daftarArrayPR() { return daftarArrayPR; },
   get terbilangPR() { return terbilangPR; },
   get dataCetakPR() { return dataCetakPR; },

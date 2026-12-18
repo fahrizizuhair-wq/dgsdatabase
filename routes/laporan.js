@@ -25,7 +25,7 @@ app.get('/laporan', async (req, res) => {
     res.render('laporan', {
       listLaporan,
       totalLaporan,
-      role: req.session.role || 'admin',
+      role: peranHalaman(req),
       selectedJenis,
     });
   } catch (err) {
@@ -117,7 +117,7 @@ app.get('/laporan-user', async (req, res) => {
     res.render('laporan-user', {
       listLaporan,
       totalLaporan,
-      role: req.session.role || 'user',
+      role: peranHalaman(req),
       selectedJenis,
     });
   } catch (err) {

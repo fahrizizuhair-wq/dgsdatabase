@@ -162,7 +162,7 @@ app.get('/vendor-eo-user', isUserAuthenticated, async (req, res) => {
       totalKota: filterKotaList.length,
       nextIdVendor,
       user: req.session.user || {},
-      role: req.session.role || 'user',
+      role: peranHalaman(req),
     });
   } catch (err) {
     console.error('Gagal memuat vendor EO user:', err);

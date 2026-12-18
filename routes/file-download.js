@@ -178,7 +178,10 @@ app.get('/payment-request/detail/:id', async (req, res) => {
       pengajuan,
       infoAnggaranPR,
       dataCetak: dataCetakPR(pengajuan, infoAnggaranPR),
-      role: req.session.isAdmin ? 'admin' : 'user',
+      role: (function () {
+        const q = String((req.query && req.query.peran) || '').toLowerCase();
+        return q === 'user' || q === 'admin' ? q : peranDariSesi(req);
+      })(),
       user: req.session.user || {
         username: req.session.adminUser || 'User',
         namaLengkap: req.session.adminUser || 'User',

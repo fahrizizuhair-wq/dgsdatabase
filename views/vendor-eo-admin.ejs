@@ -1162,7 +1162,51 @@
       }
   
     }
-  </style>
+  
+    /* Nama vendor panjang turun ke bawah; Kategori tetap dekat dan lebar kolom stabil. */
+    @media (min-width: 769px) {
+      #vendorTable {
+        table-layout: fixed;
+        width: 100%;
+        min-width: 1020px;
+      }
+      #vendorTable th,
+      #vendorTable td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        vertical-align: top;
+      }
+      #vendorTable th:nth-child(1),
+      #vendorTable td:nth-child(1) { width: 90px; }
+      #vendorTable th:nth-child(2),
+      #vendorTable td:nth-child(2) {
+        width: 280px;
+        padding-right: 6px;
+      }
+      #vendorTable td:nth-child(2) > div {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      #vendorTable th:nth-child(3),
+      #vendorTable td:nth-child(3) {
+        width: 150px;
+        padding-left: 6px;
+        padding-right: 10px;
+      }
+      #vendorTable th:nth-child(4),
+      #vendorTable td:nth-child(4) { width: 130px; }
+      #vendorTable th:nth-child(5),
+      #vendorTable td:nth-child(5) { width: 150px; }
+      #vendorTable th:nth-child(6),
+      #vendorTable td:nth-child(6) { width: 150px; }
+      #vendorTable th:nth-child(7),
+      #vendorTable td:nth-child(7) { width: 110px; text-align: center; }
+    }
+
+</style>
   <link rel="stylesheet" href="/css/system-banner.css" />
 
   <link rel="stylesheet" href="/css/global-background.css" />

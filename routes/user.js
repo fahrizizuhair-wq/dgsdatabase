@@ -53,7 +53,7 @@ app.get('/user', async (req, res) => {
       kategori,
       status,
       wilayah,
-      role: req.session.role,
+      role: peranDariSesi(req),
     });
   } catch (err) {
     console.error('Gagal memuat data user:', err);

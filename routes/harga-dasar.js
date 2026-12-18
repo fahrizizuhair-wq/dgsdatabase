@@ -64,7 +64,7 @@ app.get('/harga-dasar/detail/:id', async (req, res) => {
     if (!barang) {
       return res.status(404).send('Data harga dasar tidak ditemukan.');
     }
-    const backUrl = req.headers.referer || (barang.projectId ? `/harga-dasar/project/${barang.projectId}` : '/harga-dasar');
+    const backUrl = backUrlAman(req, barang.projectId ? `/harga-dasar/project/${barang.projectId}` : '/harga-dasar');
     res.render('harga-dasar-detail', { barang, backUrl });
   } catch (err) {
     console.error('Error detail harga dasar:', err);
@@ -357,7 +357,7 @@ app.get('/harga-dasar-user/detail/:id', async (req, res) => {
     if (!barang) {
       return res.status(404).send('Data harga dasar tidak ditemukan.');
     }
-    const backUrl = req.headers.referer || (barang.projectId ? `/harga-dasar-user/project/${barang.projectId}` : '/harga-dasar-user');
+    const backUrl = backUrlAman(req, barang.projectId ? `/harga-dasar-user/project/${barang.projectId}` : '/harga-dasar-user');
     res.render('harga-dasar-detail', { barang, backUrl });
   } catch (err) {
     console.error('Error detail harga dasar:', err);

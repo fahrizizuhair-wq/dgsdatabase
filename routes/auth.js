@@ -67,6 +67,7 @@ app.post('/login-admin', async (req, res) => {
 
     if (isMatch) {
       req.session.isAdmin = true;
+      req.session.role = 'admin';
       req.session.isUser = false;
       req.session.adminUser = admin.username;
       req.session.adminNamaLengkap = admin.namaLengkap || admin.username;
@@ -126,6 +127,7 @@ app.post('/login-user', async (req, res) => {
 
     if (isMatch) {
       req.session.isUser = true;
+      req.session.role = 'user';
       req.session.isAdmin = false;
       req.session.user = {
         id: user._id,
@@ -350,6 +352,7 @@ app.post('/login', async (req, res) => {
         if (!isMatch && password === user.password) isMatch = true;
         if (isMatch) {
           req.session.isUser = true;
+          req.session.role = 'user';
           req.session.isAdmin = false;
           req.session.user = { id: user._id, username: user.username, namaLengkap: user.namaLengkap || user.username };
           return req.session.save(() => res.redirect('/dashboard'));
@@ -365,6 +368,7 @@ app.post('/login', async (req, res) => {
       if (!isMatch && password === admin.password) isMatch = true;
       if (isMatch) {
         req.session.isAdmin = true;
+        req.session.role = 'admin';
         req.session.isUser = false;
         req.session.adminUser = admin.username;
         req.session.adminNamaLengkap = admin.namaLengkap || admin.username;

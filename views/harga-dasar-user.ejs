@@ -890,6 +890,8 @@
   <script src="/js/animate-numbers.js" defer></script>
 </head>
   <body>
+    <% var ruteKembaliHarga = (typeof baseUrl !== 'undefined' && baseUrl) ? baseUrl : '/harga-dasar-user'; %>
+    <% if (typeof projectAktif !== 'undefined' && projectAktif && projectAktif._id) { ruteKembaliHarga += '/project/' + projectAktif._id; } %>
     <%- include('partials/sidebar-user', { activePage: 'harga-dasar' }) %>
 
     <main class="main-content">
@@ -1333,7 +1335,7 @@
             <% items.forEach(function(item) { %>
             <tr
               class="item-row"
-              onclick="window.location.href = '/harga-dasar-user/detail/<%= item._id %>'"
+              onclick="window.location.href = '/harga-dasar-user/detail/<%= item._id %>?back=' + encodeURIComponent('<%= ruteKembaliHarga %>')"
               title="Klik untuk melihat detail item"
             >
               <td><%= item.tanggal ? new Date(item.tanggal).toLocaleDateString('id-ID') : '-' %></td>

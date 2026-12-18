@@ -593,7 +593,7 @@
       function openPRDetail(id) {
         var pr = prList.find(function (item) { return item.id === id || item._id === id; });
         var docId = (pr && (pr._id || pr.id)) || id;
-        window.location.href = '/payment-request/detail/' + encodeURIComponent(docId);
+        window.location.href = '/payment-request/detail/' + encodeURIComponent(docId) + '?peran=admin';
       }
 
       function openCreateForm() {
@@ -873,7 +873,7 @@
           if (idx >= 0) prList[idx] = tersimpan; else prList.unshift(tersimpan);
           renderPRList();
           var docId = tersimpan._id || tersimpan.id;
-          window.location.href = '/payment-request/detail/' + encodeURIComponent(docId);
+          window.location.href = '/payment-request/detail/' + encodeURIComponent(docId) + '?peran=admin';
         } catch (err) {
           showToast('Gagal menyimpan: ' + escapeHtml(err.message || 'terjadi kesalahan'), 'error');
         } finally {

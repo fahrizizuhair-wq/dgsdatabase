@@ -270,7 +270,7 @@ app.get('/katalog-vendor/:vendorId', async (req, res) => {
 
     const isFromAdmin =
       req.query.from === 'admin' || (req.headers.referer && req.headers.referer.includes('/data-kain-admin'));
-    const backUrl = isFromAdmin ? '/data-kain-admin' : '/data-bahan-kain';
+    const backUrl = backUrlAman(req, isFromAdmin ? '/data-kain-admin' : '/data-bahan-kain');
 
     res.render('katalog-vendor', { vendor, backUrl });
   } catch (err) {

@@ -59,7 +59,7 @@ app.get('/stok-masuk/detail/:id', isUserAuthenticated, async (req, res) => {
     if (!item) {
       return res.status(404).send('Data stok masuk tidak ditemukan.');
     }
-    const backUrl = req.query.back || req.headers.referer || '/stok-masuk';
+    const backUrl = backUrlAman(req, '/stok-masuk');
     res.render('stok-masuk-detail', { item, backUrl });
   } catch (err) {
     console.error('Gagal memuat detail stok masuk:', err);
@@ -165,7 +165,7 @@ app.get('/stok-keluar/detail/:id', isUserAuthenticated, async (req, res) => {
     if (!item) {
       return res.status(404).send('Data stok keluar tidak ditemukan.');
     }
-    const backUrl = req.query.back || req.headers.referer || '/stok-keluar';
+    const backUrl = backUrlAman(req, '/stok-keluar');
     res.render('stok-keluar-detail', { item, backUrl });
   } catch (err) {
     console.error('Gagal memuat detail stok keluar:', err);
@@ -334,7 +334,7 @@ app.get('/stok-masuk-user/detail/:id', isUserAuthenticated, async (req, res) => 
     if (!item) {
       return res.status(404).send('Data stok masuk tidak ditemukan.');
     }
-    const backUrl = req.query.back || req.headers.referer || '/stok-masuk-user';
+    const backUrl = backUrlAman(req, '/stok-masuk-user');
     res.render('stok-masuk-detail', { item, backUrl });
   } catch (err) {
     console.error('Gagal memuat detail stok masuk:', err);
@@ -396,7 +396,7 @@ app.get('/stok-keluar-user/detail/:id', isUserAuthenticated, async (req, res) =>
     if (!item) {
       return res.status(404).send('Data stok keluar tidak ditemukan.');
     }
-    const backUrl = req.query.back || req.headers.referer || '/stok-keluar-user';
+    const backUrl = backUrlAman(req, '/stok-keluar-user');
     res.render('stok-keluar-detail', { item, backUrl });
   } catch (err) {
     console.error('Gagal memuat detail stok keluar:', err);

@@ -26,3 +26,27 @@ html {
     scroll-behavior: auto;
   }
 }
+
+
+/* ============================================================
+   SIDEBAR DROPDOWN — saat tertutup benar-benar 0 tinggi.
+   Mencegah "Master Data" dan "Harga Sampel" tampak berjarak.
+   ============================================================ */
+.nav-item.dropdown:not(.active) .dropdown-menu {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  background-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+}
+.nav-item.dropdown.active .dropdown-menu {
+  margin-top: 4px !important;
+  background-color: rgba(50, 10, 10, 0.45) !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+.dropdown-menu-inner {
+  overflow: hidden;
+}
