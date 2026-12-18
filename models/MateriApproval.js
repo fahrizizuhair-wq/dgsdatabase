@@ -25,6 +25,7 @@ const materiApprovalSchema = new mongoose.Schema(
     diinputOleh: { type: String, default: '' },
     fileUrl: { type: String, default: '' },
     fileName: { type: String, default: '' },
+    foto: [{ url: { type: String, default: '' }, name: { type: String, default: '' } }],
     items: [
       {
         no: Number,

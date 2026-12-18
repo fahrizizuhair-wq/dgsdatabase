@@ -1091,7 +1091,13 @@
           padding: 14px 18px;
         }
       }
-    </style>
+  
+    /* Ratakan card statistik agar sejajar dengan tabel */
+    .card-grid.card-grid-approval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;margin-bottom:20px;}
+    .card-grid.card-grid-approval .stat-card{height:100%;margin:0;}
+    @media (max-width: 1100px){.card-grid.card-grid-approval{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width: 700px){.card-grid.card-grid-approval{grid-template-columns:1fr;}}
+  </style>
     <link rel="stylesheet" href="/css/stat-cards.css" />
     <link rel="stylesheet" href="/css/sidebar.css" />
 
@@ -1549,6 +1555,7 @@
                 <!-- nominal disembunyikan -->
                 <th>Urgensi</th>
                 <th>Status Approval</th>
+                <th style="text-align:center;">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -1648,6 +1655,12 @@
                     <span><%= materi.statusApproval || 'Menunggu' %></span>
                   </span>
                 </td>
+                <td data-label="Aksi" style="text-align:center;">
+                  <button type="button" class="btn-review-user" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleKlikReviewUser(this)" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid #dbe3ee;background:#fff;color:#7a1b1b;font-size:12px;font-weight:700;cursor:pointer;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    Evaluasi
+                  </button>
+                </td>
               </tr>
               <% }); %>
               <tr id="barisTidakCocok" style="display: none">
@@ -1684,7 +1697,75 @@
           </span>
         </div>
       </section>
-    </main>
+    
+  <!-- Modal Evaluasi (Read-only, seperti admin tapi tanpa tombol setujui/tolak) -->
+  <div class="modal" id="modalEvaluasiUser" onclick="if (event.target === this) tutupModalEvaluasiUser();" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1200;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(15,23,42,.2);">
+      <div style="padding:18px 22px;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:42px;height:42px;border-radius:10px;background:#fef2f2;color:#7a1b1b;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          </div>
+          <div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <span id="uValNomor" style="font-size:18px;font-weight:800;color:#0f172a;">-</span>
+              <span id="uValKategori" style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#475569;">-</span>
+            </div>
+            <div id="uValSub" style="margin-top:4px;font-size:12px;color:#64748b;">-</div>
+          </div>
+        </div>
+        <button type="button" onclick="tutupModalEvaluasiUser()" style="border:none;background:#f8fafc;color:#475569;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:18px;">?</button>
+      </div>
+      <div style="padding:18px 22px;">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 16px;border:1px solid #eef2f7;border-radius:12px;background:#fcfcfd;margin-bottom:18px;">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.04em;">VENDOR TARGET</div>
+            <div id="uValVendor" style="margin-top:6px;font-size:14px;font-weight:700;color:#0f172a;">-</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.04em;">TINGKAT URGENSI</div>
+            <div style="margin-top:6px;"><span id="uValUrgensi" style="display:inline-block;padding:4px 12px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:700;">-</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.04em;">JUMLAH FOTO</div>
+            <div id="uValFotoStatus" style="margin-top:6px;font-size:13px;font-weight:700;color:#475569;">-</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:#0f172a;">Spesifikasi Material / Barang</div>
+        <div style="border:1px solid #eef2f7;border-radius:12px;overflow:hidden;margin-bottom:18px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr><th style="text-align:left;padding:10px 14px;background:#fafafa;font-size:11px;color:#64748b;border-bottom:1px solid #eef2f7;">SPESIFIKASI</th></tr></thead>
+            <tbody id="uTbodySpek"></tbody>
+          </table>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div style="border:1px solid #eef2f7;border-radius:12px;padding:14px;">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:8px;">Deskripsi / Catatan:</div>
+            <div id="uValCatatan" style="font-size:12px;color:#64748b;line-height:1.7;font-style:italic;">-</div>
+          </div>
+          <div style="border:1px solid #eef2f7;border-radius:12px;padding:14px;">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:8px;">Foto Material:</div>
+            <div id="uFotoWrap" style="display:none;">
+              <div style="position:relative;border:1px solid #e5e7eb;border-radius:12px;background:#f8fafc;overflow:hidden;">
+                <img id="uFotoPreview" src="" alt="Foto material" style="width:100%;max-height:320px;object-fit:contain;display:block;background:#f8fafc;" />
+                <button type="button" id="uFotoPrev" onclick="geserFotoUser(-1)" style="display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;border-radius:999px;background:rgba(15,23,42,.55);color:#fff;cursor:pointer;font-size:20px;line-height:1;">&#8249;</button>
+                <button type="button" id="uFotoNext" onclick="geserFotoUser(1)" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;border-radius:999px;background:rgba(15,23,42,.55);color:#fff;cursor:pointer;font-size:20px;line-height:1;">&#8250;</button>
+              </div>
+              <div id="uFotoCounter" style="margin-top:8px;font-size:12px;color:#64748b;text-align:center;"></div>
+            </div>
+            <div id="uFotoEmpty" style="font-size:12px;color:#94a3b8;font-style:italic;">Tidak ada foto.</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:14px 22px;border-top:1px solid #eef2f7;display:flex;justify-content:flex-end;">
+        <button type="button" onclick="tutupModalEvaluasiUser()" style="padding:9px 16px;border-radius:8px;border:1px solid #dbe3ee;background:#fff;color:#334155;font-weight:700;cursor:pointer;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</main>
 
     <div class="modal" id="modalDraft" onclick="if (event.target === this) closeModal();">
       <div class="modal-content">
@@ -1841,8 +1922,8 @@
               </div>
               <div class="form-group full">
                 <label>Upload Foto Material</label>
-                <input type="file" name="fileLaporan" accept="image/*" />
-                <small style="display:block;margin-top:6px;color:#64748b;font-size:11.5px;">Format gambar (JPG/PNG/WebP). Foto akan ditampilkan pada review admin.</small>
+                <input type="file" name="fotoMaterial" accept="image/*" multiple />
+                <small style="display:block;margin-top:6px;color:#64748b;font-size:11.5px;">Bisa pilih lebih dari 1 foto (JPG/PNG/WebP). Foto akan ditampilkan pada popup review.</small>
               </div>
             </div>
             <p class="form-hint" style="margin-top: 12px"
@@ -2044,5 +2125,106 @@
         }
       });
     </script>
-  </body>
+  
+  <script>
+    window.__userReviewFotos = [];
+    window.__userReviewFotoIndex = 0;
+    function handleKlikReviewUser(button) {
+      try {
+        const rawData = button.getAttribute('data-materi');
+        const materi = JSON.parse(decodeURIComponent(rawData));
+        bukaModalEvaluasiUser(materi);
+      } catch (err) {
+        console.error('Gagal membuka evaluasi:', err);
+        alert('Terjadi kesalahan saat membuka data pengajuan.');
+      }
+    }
+    function bukaModalEvaluasiUser(materi) {
+      const tanggalObj = materi.tanggalPengajuan ? new Date(materi.tanggalPengajuan) : new Date();
+      const tglValid = !isNaN(tanggalObj.getTime()) ? tanggalObj : new Date();
+      const kategoriTeks = String(materi.kategori || '').toUpperCase();
+      let prefiks = 'PR';
+      if (kategoriTeks.includes('PURCHASE ORDER') || /\bPO\b/.test(kategoriTeks)) prefiks = 'PO';
+      if (kategoriTeks.includes('PERTANGGUNGJAWABAN') || kategoriTeks.includes('LPJ')) prefiks = 'LPJ';
+      const dd = String(tglValid.getDate()).padStart(2, '0');
+      const mm = String(tglValid.getMonth() + 1).padStart(2, '0');
+      document.getElementById('uValNomor').textContent = `${prefiks}-${tglValid.getFullYear()}-${dd}${mm}`;
+      document.getElementById('uValKategori').textContent = String(materi.kategori || 'Purchase Requisition').replace(/\s*\([^)]*\)/g, '').trim();
+      const tglStr = (!isNaN(tglValid.getTime())) ? tglValid.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) : '-';
+      document.getElementById('uValSub').textContent = `Nama Pekerjaan: ${materi.unitKerja || '-'} | ${tglStr}`;
+      document.getElementById('uValVendor').textContent = materi.vendor || '-';
+      const urg = (materi.urgensi || 'Normal').trim();
+      const urgEl = document.getElementById('uValUrgensi');
+      urgEl.textContent = urg;
+      if (urg.toLowerCase() === 'critical' || urg.toLowerCase() === 'kritis') { urgEl.style.background='#fee2e2'; urgEl.style.color='#dc2626'; }
+      else if (urg.toLowerCase() === 'high' || urg.toLowerCase() === 'tinggi') { urgEl.style.background='#fef3c7'; urgEl.style.color='#d97706'; }
+      else { urgEl.style.background='#f1f5f9'; urgEl.style.color='#475569'; }
+
+      const tbody = document.getElementById('uTbodySpek');
+      tbody.innerHTML = '';
+      const items = Array.isArray(materi.items) && materi.items.length ? materi.items : [{ diskripsi: materi.namaMaterial || '-' }];
+      items.forEach(function(item){
+        const nama = item.diskripsi || item.nama || item.namaBarang || item.material || '-';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:13px;color:#0f172a;white-space:pre-wrap;line-height:1.6;">${String(nama).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      const deskripsi = (materi.deskripsi || materi.catatan || '').trim();
+      document.getElementById('uValCatatan').textContent = deskripsi ? `"${deskripsi}"` : 'Tidak ada deskripsi tambahan.';
+
+      let fotos = [];
+      if (Array.isArray(materi.foto) && materi.foto.length > 0) {
+        fotos = materi.foto.map(function(f){ return { url: f.url || f.fileUrl || '', name: f.name || f.fileName || 'Foto material' }; }).filter(function(f){ return !!f.url; });
+      }
+      if (fotos.length === 0 && materi.fileUrl) {
+        fotos = [{ url: materi.fileUrl, name: materi.fileName || 'Foto material' }];
+      }
+      window.__userReviewFotos = fotos;
+      window.__userReviewFotoIndex = 0;
+      renderFotoUser();
+      document.getElementById('uValFotoStatus').textContent = fotos.length ? (fotos.length + ' foto') : 'Tidak ada foto';
+      document.getElementById('modalEvaluasiUser').style.display = 'flex';
+    }
+    function renderFotoUser() {
+      const fotos = window.__userReviewFotos || [];
+      const idx = window.__userReviewFotoIndex || 0;
+      const wrap = document.getElementById('uFotoWrap');
+      const img = document.getElementById('uFotoPreview');
+      const empty = document.getElementById('uFotoEmpty');
+      const counter = document.getElementById('uFotoCounter');
+      const prev = document.getElementById('uFotoPrev');
+      const next = document.getElementById('uFotoNext');
+      if (!wrap || !img) return;
+      if (!fotos.length) {
+        wrap.style.display = 'none'; img.removeAttribute('src');
+        if (empty) empty.style.display = 'block';
+        if (counter) counter.textContent = '';
+        if (prev) prev.style.display = 'none';
+        if (next) next.style.display = 'none';
+        return;
+      }
+      const safeIdx = ((idx % fotos.length) + fotos.length) % fotos.length;
+      window.__userReviewFotoIndex = safeIdx;
+      img.src = fotos[safeIdx].url;
+      img.alt = fotos[safeIdx].name || 'Foto material';
+      wrap.style.display = 'block';
+      if (empty) empty.style.display = 'none';
+      if (counter) counter.textContent = (safeIdx + 1) + ' / ' + fotos.length;
+      const showNav = fotos.length > 1;
+      if (prev) prev.style.display = showNav ? 'block' : 'none';
+      if (next) next.style.display = showNav ? 'block' : 'none';
+    }
+    function geserFotoUser(arah) {
+      const fotos = window.__userReviewFotos || [];
+      if (!fotos.length) return;
+      window.__userReviewFotoIndex = ((window.__userReviewFotoIndex || 0) + arah + fotos.length) % fotos.length;
+      renderFotoUser();
+    }
+    function tutupModalEvaluasiUser() {
+      document.getElementById('modalEvaluasiUser').style.display = 'none';
+    }
+  </script>
+
+</body>
 </html>

@@ -702,6 +702,12 @@
       gap: 7px;
       font-family: inherit;
     }
+
+    /* Ratakan card statistik agar sejajar dengan tabel */
+    .card-grid.card-grid-approval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;margin-bottom:20px;}
+    .card-grid.card-grid-approval .stat-card{height:100%;margin:0;}
+    @media (max-width: 1100px){.card-grid.card-grid-approval{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width: 700px){.card-grid.card-grid-approval{grid-template-columns:1fr;}}
   </style>
 
   <link rel="stylesheet" href="/css/stat-cards.css" />
@@ -1085,15 +1091,15 @@
         </div>
         <div class="rev-info-box">
           <div class="rev-box-title">Foto Material:</div>
-          <div id="valFotoWrap" style="display:none;margin-bottom:10px;">
-            <img id="valFotoPreview" src="" alt="Foto material" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid #e5e7eb;background:#f8fafc;" />
-          </div>
-          <div class="rev-file-item">
-            <div class="rev-file-left">
-              <span class="rev-file-name" id="valNamaBerkas">Tidak ada foto</span>
+          <div id="valFotoWrap" style="display:none;">
+            <div style="position:relative;border:1px solid #e5e7eb;border-radius:12px;background:#f8fafc;overflow:hidden;">
+              <img id="valFotoPreview" src="" alt="Foto material" style="width:100%;max-height:320px;object-fit:contain;display:block;background:#f8fafc;" />
+              <button type="button" id="fotoPrevBtn" onclick="geserFotoReview(-1)" aria-label="Foto sebelumnya" style="display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;border-radius:999px;background:rgba(15,23,42,.55);color:#fff;cursor:pointer;font-size:20px;line-height:1;">&#8249;</button>
+              <button type="button" id="fotoNextBtn" onclick="geserFotoReview(1)" aria-label="Foto berikutnya" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;border-radius:999px;background:rgba(15,23,42,.55);color:#fff;cursor:pointer;font-size:20px;line-height:1;">&#8250;</button>
             </div>
-            <a href="#" class="rev-file-download-link" id="linkUnduhBerkas" style="display: none;" target="_blank">Unduh</a>
+            <div id="valFotoCounter" style="margin-top:8px;font-size:12px;color:#64748b;text-align:center;"></div>
           </div>
+          <div id="valFotoEmpty" style="font-size:12px;color:#94a3b8;font-style:italic;">Tidak ada foto.</div>
         </div>
       </div>
 
@@ -1193,44 +1199,59 @@
       const deskripsi = (materi.deskripsi || materi.catatan || '').trim();
       document.getElementById('valCatatanPemohon').textContent = deskripsi ? `"${deskripsi}"` : 'Tidak ada deskripsi tambahan.';
 
-      const fileUrl = materi.fileUrl || '';
-      let fileName = materi.fileName || '';
-      if (!fileName && fileUrl) {
-        try { fileName = decodeURIComponent(String(fileUrl).split('/').pop() || ''); }
-        catch (e) { fileName = String(fileUrl).split('/').pop() || ''; }
+      // Foto (mendukung banyak foto, fallback ke fileUrl/fileName lama)
+      let fotos = [];
+      if (Array.isArray(materi.foto) && materi.foto.length > 0) {
+        fotos = materi.foto.map(function(f){ return { url: f.url || f.fileUrl || '', name: f.name || f.fileName || 'Foto material' }; }).filter(function(f){ return !!f.url; });
       }
-      const labelBerkas = document.getElementById('valNamaBerkas');
-      const linkUnduh = document.getElementById('linkUnduhBerkas');
-      const fotoWrap = document.getElementById('valFotoWrap');
-      const fotoImg = document.getElementById('valFotoPreview');
+      if (fotos.length === 0 && materi.fileUrl) {
+        fotos = [{ url: materi.fileUrl, name: materi.fileName || 'Foto material' }];
+      }
+      window.__reviewFotos = fotos;
+      window.__reviewFotoIndex = 0;
+      renderFotoReview();
       const fotoStatus = document.getElementById('valFotoStatus');
-      const isImage = /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(fileName || fileUrl || '');
-
-      if (fileUrl && materi._id) {
-        labelBerkas.textContent = fileName || 'Foto Material';
-        linkUnduh.href = `/materi-approval/download/${materi._id}`;
-        linkUnduh.setAttribute('download', fileName || 'foto');
-        linkUnduh.style.display = 'inline-block';
-        if (fotoStatus) fotoStatus.textContent = 'Ada foto';
-        if (fotoWrap && fotoImg) {
-          if (isImage) {
-            fotoImg.src = fileUrl;
-            fotoImg.alt = fileName || 'Foto material';
-            fotoWrap.style.display = 'block';
-          } else {
-            fotoImg.removeAttribute('src');
-            fotoWrap.style.display = 'none';
-          }
-        }
-      } else {
-        labelBerkas.textContent = 'Tidak ada foto pendukung';
-        linkUnduh.href = '#'; linkUnduh.removeAttribute('download');
-        linkUnduh.style.display = 'none';
-        if (fotoStatus) fotoStatus.textContent = 'Tidak ada foto';
-        if (fotoWrap && fotoImg) { fotoImg.removeAttribute('src'); fotoWrap.style.display = 'none'; }
-      }
+      if (fotoStatus) fotoStatus.textContent = fotos.length ? (fotos.length + ' foto') : 'Tidak ada foto';
 
       document.getElementById('modalReview').classList.add('open');
+    }
+
+    function renderFotoReview() {
+      const fotos = window.__reviewFotos || [];
+      const idx = window.__reviewFotoIndex || 0;
+      const wrap = document.getElementById('valFotoWrap');
+      const img = document.getElementById('valFotoPreview');
+      const empty = document.getElementById('valFotoEmpty');
+      const counter = document.getElementById('valFotoCounter');
+      const prev = document.getElementById('fotoPrevBtn');
+      const next = document.getElementById('fotoNextBtn');
+      if (!wrap || !img) return;
+      if (!fotos.length) {
+        wrap.style.display = 'none';
+        img.removeAttribute('src');
+        if (empty) empty.style.display = 'block';
+        if (counter) counter.textContent = '';
+        if (prev) prev.style.display = 'none';
+        if (next) next.style.display = 'none';
+        return;
+      }
+      const safeIdx = ((idx % fotos.length) + fotos.length) % fotos.length;
+      window.__reviewFotoIndex = safeIdx;
+      img.src = fotos[safeIdx].url;
+      img.alt = fotos[safeIdx].name || 'Foto material';
+      wrap.style.display = 'block';
+      if (empty) empty.style.display = 'none';
+      if (counter) counter.textContent = (safeIdx + 1) + ' / ' + fotos.length + (fotos[safeIdx].name ? ' - ' + fotos[safeIdx].name : '');
+      const showNav = fotos.length > 1;
+      if (prev) prev.style.display = showNav ? 'block' : 'none';
+      if (next) next.style.display = showNav ? 'block' : 'none';
+    }
+
+    function geserFotoReview(arah) {
+      const fotos = window.__reviewFotos || [];
+      if (!fotos.length) return;
+      window.__reviewFotoIndex = ((window.__reviewFotoIndex || 0) + arah + fotos.length) % fotos.length;
+      renderFotoReview();
     }
 
     function tutupModalReview() {

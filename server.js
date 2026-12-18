@@ -4790,7 +4790,7 @@ app.get('/materi-approval-user', isUserAuthenticated, async (req, res) => {
   }
 });
 
-app.post('/materi-approval-user/add', isUserAuthenticated, upload.single('fileLaporan'), async (req, res) => {
+app.post('/materi-approval-user/add', isUserAuthenticated, upload.array('fotoMaterial', 10), async (req, res) => {
   try {
     await syncReqFilesToGridFS(req);
 
@@ -4851,9 +4851,15 @@ app.post('/materi-approval-user/add', isUserAuthenticated, upload.single('fileLa
       items: parsedItems,
     });
 
-    if (req.file) {
-      draft.fileUrl = '/uploads/' + req.file.filename;
-      draft.fileName = namaBerkasAsli(req.file.originalname);
+    const fotoFiles = Array.isArray(req.files) ? req.files : (req.file ? [req.file] : []);
+    if (fotoFiles.length > 0) {
+      draft.foto = fotoFiles.map((f) => ({
+        url: '/uploads/' + f.filename,
+        name: namaBerkasAsli(f.originalname),
+      }));
+      // backward compat
+      draft.fileUrl = draft.foto[0].url;
+      draft.fileName = draft.foto[0].name;
     }
 
     await draft.save();
