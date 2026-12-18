@@ -688,7 +688,7 @@
                   </span>
                 </td>
                 <td style="text-align: center">
-                  <a href="/katalog-vendor/<%= vendor.vendorId %>" class="btn-catalog">Katalog</a>
+                  <a href="/katalog-vendor/<%= encodeURIComponent(vendor.idVendor || vendor.vendorId) %>?id=<%= vendor._id %>" class="btn-catalog" title="Katalog <%= vendor.idVendor %>">Katalog</a>
                 </td>
               </tr>
               <% }); %>

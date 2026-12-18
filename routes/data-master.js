@@ -5,6 +5,33 @@
 // ============================================================
 module.exports = function (ctx) {
   with (ctx) {
+
+const escapeReKatalog = (nilai) => String(nilai || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// ID vendor dibuat dari angka terbesar yang sudah dipakai, bukan dari jumlah data,
+// supaya tidak duplikat setelah ada penghapusan.
+async function idVendorBerikutnya() {
+  const semua = await DataBahanKain.find({}, { idVendor: 1 }).lean();
+  let maks = 0;
+  (semua || []).forEach((d) => {
+    const m = /^VND-(\d+)$/i.exec(String(d.idVendor || '').trim());
+    if (m) maks = Math.max(maks, parseInt(m[1], 10) || 0);
+  });
+  return 'VND-' + String(maks + 1).padStart(3, '0');
+}
+
+// Cari katalog berdasarkan ID vendor (VND-xxx), bukan berdasarkan nama/slug.
+// Fallback ke vendorId hanya untuk link lama yang masih tersimpan.
+async function cariVendorBahanKain(kunci) {
+  const k = String(kunci || '').trim();
+  if (!k) return null;
+  let v = await DataBahanKain.findOne({
+    idVendor: { $regex: '^' + escapeReKatalog(k) + '$', $options: 'i' },
+  }).sort({ _id: -1 });
+  if (!v) v = await DataBahanKain.findOne({ vendorId: k }).sort({ _id: -1 });
+  return v;
+}
+
 app.get('/export-vendor-excel', async (req, res) => {
   try {
     const dataVendor = await Vendor.find({});
@@ -136,18 +163,7 @@ app.get('/data-bahan-kain', async (req, res) => {
     // Ambil semua data vendor untuk tabel
     const listVendor = await DataBahanKain.find().sort({ _id: -1 });
 
-    // Cari vendor terakhir untuk menentukan ID otomatis selanjutnya
-    const lastVendor = await DataBahanKain.findOne().sort({ _id: -1 });
-    let nextId = 'VND-001';
-
-    if (lastVendor && lastVendor.idVendor) {
-      // Ambil angka dari string misal 'VND-015' mengambil 15
-      const lastNum = parseInt(lastVendor.idVendor.replace('VND-', ''), 10);
-      if (!isNaN(lastNum)) {
-        const nextNum = lastNum + 1;
-        nextId = `VND-${String(nextNum).padStart(3, '0')}`;
-      }
-    }
+    const nextId = await idVendorBerikutnya();
 
     res.render('data-bahan-kain', {
       vendors: listVendor,
@@ -169,15 +185,7 @@ app.post('/data-bahan-kain/add', uploadMultiple, async (req, res) => {
       return res.status(400).send('Nama vendor wajib diisi!');
     }
 
-    const lastVendor = await DataBahanKain.findOne().sort({ _id: -1 });
-    let idVendor = 'VND-001';
-
-    if (lastVendor && lastVendor.idVendor) {
-      const lastNum = parseInt(lastVendor.idVendor.replace('VND-', ''), 10);
-      if (!isNaN(lastNum)) {
-        idVendor = `VND-${String(lastNum + 1).padStart(3, '0')}`;
-      }
-    }
+    const idVendor = await idVendorBerikutnya();
 
     // Fallback aman untuk slug vendorId jika hanya diisi simbol (misal: '-')
     let vendorId = namaVendor
@@ -251,7 +259,11 @@ app.delete('/data-bahan-kain/delete/:id', async (req, res) => {
 
 app.get('/katalog-vendor/:vendorId', async (req, res) => {
   try {
-    const vendor = await DataBahanKain.findOne({ vendorId: req.params.vendorId });
+    // Jika link membawa _id, pakai itu agar benar-benar dokumen yang diklik
+    // (tetap aman kalau suatu hari ada idVendor yang kembar).
+    const idDokumen = String(req.query.id || '').trim();
+    let vendor = /^[a-f0-9]{24}$/i.test(idDokumen) ? await DataBahanKain.findById(idDokumen) : null;
+    if (!vendor) vendor = await cariVendorBahanKain(req.params.vendorId);
     if (!vendor) {
       return res.status(404).send('Vendor tidak ditemukan.');
     }
@@ -273,7 +285,7 @@ app.get('/data-kain-admin', async (req, res) => {
     const count = await DataBahanKain.countDocuments();
     const kategoriUnik = await DataBahanKain.distinct('kategoriSupply');
     const totalKategori = kategoriUnik.length;
-    const nextIdVendor = 'VND-' + String(count + 1).padStart(3, '0');
+    const nextIdVendor = await idVendorBerikutnya();
 
     res.render('data-kain-admin', { vendors, nextIdVendor, totalKategori });
   } catch (err) {
@@ -291,15 +303,7 @@ app.post('/data-kain-admin/add', uploadMultiple, async (req, res) => {
       return res.status(400).send('Nama vendor wajib diisi!');
     }
 
-    const lastVendor = await DataBahanKain.findOne().sort({ _id: -1 });
-    let idVendor = 'VND-001';
-
-    if (lastVendor && lastVendor.idVendor) {
-      const lastNum = parseInt(lastVendor.idVendor.replace('VND-', ''), 10);
-      if (!isNaN(lastNum)) {
-        idVendor = `VND-${String(lastNum + 1).padStart(3, '0')}`;
-      }
-    }
+    const idVendor = await idVendorBerikutnya();
 
     // Fallback aman untuk slug vendorId jika hanya diisi simbol (misal: '-')
     let vendorId = namaVendor

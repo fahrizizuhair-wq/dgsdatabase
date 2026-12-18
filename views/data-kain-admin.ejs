@@ -706,7 +706,7 @@
                   </span>
                 </td>
                 <td style="text-align: center; display: flex; gap: 6px; justify-content: center">
-                  <a href="/katalog-vendor/<%= vendor.vendorId %>?from=admin" class="btn-catalog">Katalog</a>
+                  <a href="/katalog-vendor/<%= encodeURIComponent(vendor.idVendor || vendor.vendorId) %>?id=<%= vendor._id %>&amp;from=admin" class="btn-catalog" title="Katalog <%= vendor.idVendor %>">Katalog</a>
                   <button
                     type="button"
                     class="btn-edit"
