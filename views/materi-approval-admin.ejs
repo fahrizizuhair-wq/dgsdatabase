@@ -800,21 +800,6 @@
         </div>
       </div>
 
-      <div class="stat-card card-blue">
-        <div class="card-header">
-          <span class="card-title">Total Nominal Pengajuan</span>
-          <div class="icon-wrapper icon-blue">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path><circle cx="17" cy="15" r="1"></circle></svg>
-          </div>
-        </div>
-        <div class="card-body">
-          <span class="card-value" style="font-size: 1.55rem">Rp <%= (typeof totalNominal !== 'undefined' ? totalNominal : 0).toLocaleString('id-ID') %></span>
-        </div>
-        <div class="card-footer">
-          <span class="text-blue">Akumulasi dari <%= typeof totalMateri !== 'undefined' ? totalMateri : 0 %> Dokumen</span>
-          <span>Terdistribusi safe</span>
-        </div>
-      </div>
 
       <div class="stat-card card-green">
         <div class="card-header">
@@ -911,7 +896,7 @@
               <th>Nama Pekerjaan</th>
               <th>Vendor</th>
               <th>Nama Barang</th>
-              <th class="col-nominal">Total Nominal</th>
+              <!-- nominal disembunyikan -->
               <th>Urgensi</th>
               <th>Status Approval</th>
               <th>Aksi Evaluasi</th>
@@ -984,7 +969,7 @@
                     </div>
                   </div>
                 </td>
-                <td class="cell-nominal" data-label="Total Nominal">Rp <%= (Number(materi.totalNominal) || 0).toLocaleString('id-ID') %></td>
+                <!-- nominal disembunyikan -->
                 <td data-label="Urgensi">
                   <span class="badge <%= kelasUrgensi %>"><span class="badge-dot"></span><%= materi.urgensi || 'Normal' %></span>
                 </td>
@@ -1072,8 +1057,8 @@
           <div><span class="urgensi-badge-pill" id="valUrgensiBadge">-</span></div>
         </div>
         <div class="summary-col right">
-          <div class="summary-col-label">TOTAL ANGGARAN PENGAJUAN</div>
-          <div class="summary-val-nominal" id="valTotalAnggaran">Rp 0</div>
+          <div class="summary-col-label">FOTO / BERKAS</div>
+          <div class="summary-val-nominal" id="valFotoStatus" style="font-size:13px;color:#475569;">-</div>
         </div>
       </div>
 
@@ -1085,10 +1070,7 @@
         <table class="table-rincian-mat">
           <thead>
             <tr>
-              <th style="text-align: left">MATERIAL & SPESIFIKASI</th>
-              <th style="text-align: center">VOLUME (QTY)</th>
-              <th style="text-align: right">HARGA SATUAN (IDR)</th>
-              <th style="text-align: right">SUBTOTAL</th>
+              <th style="text-align: left">SPESIFIKASI MATERIAL / BARANG</th>
             </tr>
           </thead>
           <tbody id="tbodyRincianMaterial">
@@ -1102,10 +1084,13 @@
           <div class="rev-box-body-quote" id="valCatatanPemohon">Tidak ada catatan.</div>
         </div>
         <div class="rev-info-box">
-          <div class="rev-box-title">Lampiran Berkas Pendukung:</div>
+          <div class="rev-box-title">Foto Material:</div>
+          <div id="valFotoWrap" style="display:none;margin-bottom:10px;">
+            <img id="valFotoPreview" src="" alt="Foto material" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid #e5e7eb;background:#f8fafc;" />
+          </div>
           <div class="rev-file-item">
             <div class="rev-file-left">
-              <span class="rev-file-name" id="valNamaBerkas">Tidak ada berkas</span>
+              <span class="rev-file-name" id="valNamaBerkas">Tidak ada foto</span>
             </div>
             <a href="#" class="rev-file-download-link" id="linkUnduhBerkas" style="display: none;" target="_blank">Unduh</a>
           </div>
@@ -1188,38 +1173,20 @@
         badgeUrg.style.background = '#f1f5f9'; badgeUrg.style.color = '#475569';
       }
 
-      const nominal = Number(materi.totalNominal) || 0;
-      document.getElementById('valTotalAnggaran').textContent = 'Rp ' + nominal.toLocaleString('id-ID');
-
       const tbody = document.getElementById('tbodyRincianMaterial');
       tbody.innerHTML = '';
 
       if (Array.isArray(materi.items) && materi.items.length > 0) {
         materi.items.forEach(item => {
           const nama = item.diskripsi || item.nama || item.namaBarang || item.material || '-';
-          const qty = (item.jumlah !== undefined && item.jumlah !== null && item.jumlah !== '') ? item.jumlah : (item.qty || 1);
-          const satuan = item.satuan ? ` ${item.satuan}` : '';
-          const harga = Number(item.hargaSatuan) || Number(item.harga) || 0;
-          const subtotal = Number(item.subtotal) || (Number(qty) * harga);
-
           const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td><strong>${nama}</strong></td>
-            <td style="text-align: center;">${(Number(qty) || 0).toLocaleString('id-ID')}${satuan}</td>
-            <td style="text-align: right;">Rp ${harga.toLocaleString('id-ID')}</td>
-            <td style="text-align: right; font-weight: 700;">Rp ${subtotal.toLocaleString('id-ID')}</td>
-          `;
+          tr.innerHTML = `<td><div style="white-space:pre-wrap;line-height:1.6;">${String(nama).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div></td>`;
           tbody.appendChild(tr);
         });
       } else {
         const namaMat = materi.namaMaterial || '-';
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${namaMat}</strong></td>
-          <td style="text-align: center;">1 Paket</td>
-          <td style="text-align: right;">Rp ${nominal.toLocaleString('id-ID')}</td>
-          <td style="text-align: right; font-weight: 700;">Rp ${nominal.toLocaleString('id-ID')}</td>
-        `;
+        tr.innerHTML = `<td><div style="white-space:pre-wrap;line-height:1.6;">${String(namaMat).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div></td>`;
         tbody.appendChild(tr);
       }
 
@@ -1229,21 +1196,38 @@
       const fileUrl = materi.fileUrl || '';
       let fileName = materi.fileName || '';
       if (!fileName && fileUrl) {
-        try { fileName = decodeURIComponent(String(fileUrl).split('/').pop() || ''); } 
+        try { fileName = decodeURIComponent(String(fileUrl).split('/').pop() || ''); }
         catch (e) { fileName = String(fileUrl).split('/').pop() || ''; }
       }
       const labelBerkas = document.getElementById('valNamaBerkas');
       const linkUnduh = document.getElementById('linkUnduhBerkas');
+      const fotoWrap = document.getElementById('valFotoWrap');
+      const fotoImg = document.getElementById('valFotoPreview');
+      const fotoStatus = document.getElementById('valFotoStatus');
+      const isImage = /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(fileName || fileUrl || '');
 
       if (fileUrl && materi._id) {
-        labelBerkas.textContent = fileName || 'Berkas Pendukung';
+        labelBerkas.textContent = fileName || 'Foto Material';
         linkUnduh.href = `/materi-approval/download/${materi._id}`;
-        linkUnduh.setAttribute('download', fileName || 'berkas');
+        linkUnduh.setAttribute('download', fileName || 'foto');
         linkUnduh.style.display = 'inline-block';
+        if (fotoStatus) fotoStatus.textContent = 'Ada foto';
+        if (fotoWrap && fotoImg) {
+          if (isImage) {
+            fotoImg.src = fileUrl;
+            fotoImg.alt = fileName || 'Foto material';
+            fotoWrap.style.display = 'block';
+          } else {
+            fotoImg.removeAttribute('src');
+            fotoWrap.style.display = 'none';
+          }
+        }
       } else {
-        labelBerkas.textContent = 'Tidak ada berkas pendukung';
+        labelBerkas.textContent = 'Tidak ada foto pendukung';
         linkUnduh.href = '#'; linkUnduh.removeAttribute('download');
         linkUnduh.style.display = 'none';
+        if (fotoStatus) fotoStatus.textContent = 'Tidak ada foto';
+        if (fotoWrap && fotoImg) { fotoImg.removeAttribute('src'); fotoWrap.style.display = 'none'; }
       }
 
       document.getElementById('modalReview').classList.add('open');

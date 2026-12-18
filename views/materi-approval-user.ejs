@@ -1426,36 +1426,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-blue">
-          <div class="card-header">
-            <span class="card-title">Total Nominal Pengajuan</span>
-            <div class="icon-wrapper icon-blue">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="2" y="6" width="20" height="14" rx="2"></rect>
-                <path d="M2 10h20"></path>
-                <circle cx="17" cy="15" r="1"></circle>
-              </svg>
-            </div>
-          </div>
-          <div class="card-body">
-            <span class="card-value" style="font-size: 1.55rem"
-              >Rp <%= (typeof totalNominal !== 'undefined' ? totalNominal : 0).toLocaleString('id-ID') %></span
-            >
-          </div>
-          <div class="card-footer">
-            <span class="text-blue">
-              Akumulasi Dari <%= typeof totalMateri !== 'undefined' ? totalMateri : 0 %> Dokumen</span
-            >
-            <span>Terdistribusi safe</span>
-          </div>
-        </div>
+
 
         <div class="stat-card card-green">
           <div class="card-header">
@@ -1575,7 +1546,7 @@
                 <th>Nama Pekerjaan</th>
                 <th>Vendor / Supplier</th>
                 <th>Nama Barang</th>
-                <th class="col-nominal">Total Nominal</th>
+                <!-- nominal disembunyikan -->
                 <th>Urgensi</th>
                 <th>Status Approval</th>
               </tr>
@@ -1649,7 +1620,7 @@
                     <div style="font-size: 14px; font-weight: 500; color: #1e293b"> <%= namaBarangTampil %> </div>
                   </div>
                 </td>
-                <td class="cell-nominal" data-label="Total Nominal">Rp<%= (Number(materi.totalNominal) || 0).toLocaleString('id-ID') %></td>
+                <!-- nominal disembunyikan -->
                 <td data-label="Urgensi"
                   ><span class="badge <%= kelasUrgensi %>"
                     ><span class="badge-dot"></span><%= materi.urgensi || 'Normal' %></span>
@@ -1786,7 +1757,7 @@
                   </button>
                 </div>
                 <small style="display: block; margin-bottom: 8px; color: #64748b; font-size: 11.5px">
-                  Input rincian material / barang, volume (jumlah), satuan, dan harga satuan acuan pengajuan.
+                  Input spesifikasi material / barang yang diajukan.
                 </small>
 
                 <div class="items-table-wrapper">
@@ -1795,7 +1766,7 @@
                       class="item-head"
                       style="
                         display: grid;
-                        grid-template-columns: 2fr 100px 120px 1.5fr 1.5fr 82px;
+                        grid-template-columns: 1fr 82px;
                         gap: 10px;
                         align-items: center;
                         font-weight: 600;
@@ -1804,11 +1775,7 @@
                         margin-bottom: 8px;
                       "
                     >
-                      <span>Diskripsi / Material & Spesifikasi</span>
-                      <span style="text-align: center">Jumlah</span>
-                      <span>Satuan</span>
-                      <span style="text-align: right">Harga Satuan (Rp)</span>
-                      <span style="text-align: right">Subtotal (Rp)</span>
+                      <span>Spesifikasi Material / Barang</span>
                       <span></span>
                     </div>
                     <div id="itemContainer">
@@ -1816,7 +1783,7 @@
                         class="item-row"
                         style="
                           display: grid;
-                          grid-template-columns: 2fr 100px 120px 1.5fr 1.5fr 82px;
+                          grid-template-columns: 1fr 82px;
                           gap: 10px;
                           align-items: center;
                           margin-bottom: 8px;
@@ -1825,61 +1792,13 @@
                         <textarea
                           data-field="diskripsi"
                           name="items[0][diskripsi]"
-                          placeholder="Nama barang / spesifikasi material..."
-                          rows="1"
+                          placeholder="Tulis spesifikasi material/barang..."
+                          rows="2"
                           required
-                          style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical"
+                          style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical"
                         ></textarea>
-                        <input
-                          type="number"
-                          min="1"
-                          step="any"
-                          data-field="jumlah"
-                          name="items[0][jumlah]"
-                          placeholder="Jml"
-                          value="1"
-                          required
-                          oninput="hitungSubtotalItem(this)"
-                          style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center"
-                        />
-                        <input
-                          type="text"
-                          data-field="satuan"
-                          name="items[0][satuan]"
-                          placeholder="Cth: Batang"
-                          required
-                          style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px"
-                        />
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          data-field="hargaSatuan"
-                          name="items[0][hargaSatuan]"
-                          placeholder="0"
-                          required
-                          oninput="hitungSubtotalItem(this)"
-                          style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: right"
-                        />
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          data-field="subtotal"
-                          name="items[0][subtotal]"
-                          placeholder="0"
-                          readonly
-                          class="input-subtotal"
-                          style="
-                            padding: 8px 12px;
-                            border: 1px solid #cbd5e1;
-                            border-radius: 6px;
-                            background: #f1f5f9;
-                            text-align: right;
-                          "
-                        />
                         <div class="item-actions">
-                          <button type="button" class="btn-duplikat-item" onclick="duplikatItemRow(this)" title="Duplikat barang">
+                          <button type="button" class="btn-duplikat-item" onclick="duplikatItemRow(this)" title="Duplikat baris">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -1909,13 +1828,6 @@
                     </div>
                   </div>
                 </div>
-
-                <!-- Bar Ringkasan Total Anggaran Otomatis -->
-                <div class="total-bar-container">
-                  <span class="total-bar-title">Total Anggaran Pengajuan (Otomatis):</span>
-                  <span class="total-bar-value" id="tampilanTotalAnggaran">Rp 0</span>
-                  <input type="hidden" id="inputTotalNominal" name="totalNominal" value="0" />
-                </div>
               </div>
 
               <div class="form-group full">
@@ -1924,12 +1836,13 @@
                   id="inputDeskripsi"
                   name="deskripsi"
                   rows="2"
-                  placeholder="Catatan mendesak, alasan pembelian, atau instruksi lainnya..."
+                  placeholder="Catatan tambahan atau instruksi lainnya..."
                 ></textarea>
               </div>
               <div class="form-group full">
-                <label>Unggah Berkas / Dokumen Pendukung (PDF)</label>
-                <input type="file" name="fileLaporan" accept="application/pdf" />
+                <label>Upload Foto Material</label>
+                <input type="file" name="fileLaporan" accept="image/*" />
+                <small style="display:block;margin-top:6px;color:#64748b;font-size:11.5px;">Format gambar (JPG/PNG/WebP). Foto akan ditampilkan pada review admin.</small>
               </div>
             </div>
             <p class="form-hint" style="margin-top: 12px"
@@ -1983,21 +1896,15 @@
       // Fungsi untuk Baris Barang Dinamis (Urutan kolom disesuaikan dengan baris pertama)
       function addItemRow() {
         const container = document.getElementById('itemContainer');
-        const rows = container.getElementsByClassName('item-row');
-        const rowCount = rows.length;
-
+        const rowCount = container.getElementsByClassName('item-row').length;
         const newRow = document.createElement('div');
         newRow.className = 'item-row';
         newRow.style.cssText =
-          'display: grid; grid-template-columns: 2fr 100px 120px 1.5fr 1.5fr 82px; gap: 10px; align-items: center; margin-bottom: 8px;';
+          'display: grid; grid-template-columns: 1fr 82px; gap: 10px; align-items: center; margin-bottom: 8px;';
         newRow.innerHTML = `
-        <textarea data-field="diskripsi" name="items[${rowCount}][diskripsi]" placeholder="Nama barang / spesifikasi material..." rows="1" required style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical;"></textarea>  
-        <input type="number" min="1" step="any" data-field="jumlah" name="items[${rowCount}][jumlah]" placeholder="Jml" value="1" required oninput="hitungSubtotalItem(this)">
-        <input type="text" data-field="satuan" name="items[${rowCount}][satuan]" placeholder="Cth: Batang" required>
-        <input type="number" min="0" step="any" data-field="hargaSatuan" name="items[${rowCount}][hargaSatuan]" placeholder="0" required oninput="hitungSubtotalItem(this)">
-        <input type="number" min="0" step="any" data-field="subtotal" name="items[${rowCount}][subtotal]" placeholder="0" readonly class="input-subtotal">
+        <textarea data-field="diskripsi" name="items[${rowCount}][diskripsi]" placeholder="Tulis spesifikasi material/barang..." rows="2" required style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical;"></textarea>
         <div class="item-actions">
-          <button type="button" class="btn-duplikat-item" onclick="duplikatItemRow(this)" title="Duplikat barang">
+          <button type="button" class="btn-duplikat-item" onclick="duplikatItemRow(this)" title="Duplikat baris">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -2014,7 +1921,6 @@
         </div>
       `;
         container.appendChild(newRow);
-        hitungTotalSemuaBarang();
       }
 
       function duplikatItemRow(btn) {
@@ -2028,7 +1934,6 @@
         });
         baris.parentNode.insertBefore(salinan, baris.nextSibling);
         reindexRows();
-        hitungTotalSemuaBarang();
         const diskripsi = salinan.querySelector('[data-field="diskripsi"]');
         if (diskripsi) diskripsi.focus();
       }
@@ -2038,9 +1943,8 @@
         if (container.getElementsByClassName('item-row').length > 1) {
           btn.closest('.item-row').remove();
           reindexRows();
-          hitungTotalSemuaBarang();
         } else {
-          alert('Minimal harus ada 1 baris item barang.');
+          alert('Minimal harus ada 1 baris spesifikasi.');
         }
       }
 
@@ -2049,12 +1953,7 @@
         const rows = container.getElementsByClassName('item-row');
         for (let i = 0; i < rows.length; i++) {
           const row = rows[i];
-          const noInput = row.querySelector('[data-field="no"]');
-          if (noInput) {
-            noInput.value = i + 1;
-            noInput.name = `items[${i}][no]`;
-          }
-          ['diskripsi', 'jumlah', 'satuan', 'hargaSatuan', 'subtotal'].forEach((field) => {
+          ['diskripsi'].forEach((field) => {
             const el = row.querySelector(`[data-field="${field}"]`);
             if (el) {
               el.name = `items[${i}][${field}]`;
@@ -2063,42 +1962,8 @@
         }
       }
 
-      function hitungSubtotalItem(el) {
-        const row = el.closest('.item-row');
-        if (!row) return;
-        const inputJumlah = row.querySelector('[data-field="jumlah"]');
-        const inputHarga = row.querySelector('[data-field="hargaSatuan"]');
-        const inputSubtotal = row.querySelector('[data-field="subtotal"]');
-
-        const qty = parseFloat(inputJumlah ? inputJumlah.value : 0) || 0;
-        const harga = parseFloat(inputHarga ? inputHarga.value : 0) || 0;
-        const subtotal = Math.round(qty * harga);
-
-        if (inputSubtotal) {
-          inputSubtotal.value = subtotal;
-        }
-        hitungTotalSemuaBarang();
-      }
-
-      function hitungTotalSemuaBarang() {
-        const container = document.getElementById('itemContainer');
-        if (!container) return;
-        const subtotalInputs = container.querySelectorAll('[data-field="subtotal"]');
-        let grandTotal = 0;
-        subtotalInputs.forEach((input) => {
-          grandTotal += parseFloat(input.value) || 0;
-        });
-
-        const totalDisplay = document.getElementById('tampilanTotalAnggaran');
-        const totalHidden = document.getElementById('inputTotalNominal');
-
-        if (totalDisplay) {
-          totalDisplay.textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
-        }
-        if (totalHidden) {
-          totalHidden.value = grandTotal;
-        }
-      }
+      function hitungSubtotalItem() {}
+      function hitungTotalSemuaBarang() {}
 
       let statusFilterAktif = '';
 
