@@ -14,11 +14,13 @@
     .head { display: flex; justify-content: space-between; align-items: center; padding: 4mm 5mm; height: 28mm; border-bottom: 1.5px solid #000; }
     .head img:first-child { height: 17mm; }
     .head img:last-child { height: 21mm; }
-    .to { padding: 2mm 5mm 9mm 12mm; min-height: 75mm; }
+    .to { padding: 2mm 5mm 3mm 12mm; }
     .title { text-decoration: underline; }
     .detail { padding-left: 21mm; white-space: pre-line; }
     .item { border-top: 4px double #000; border-bottom: 4px double #000; min-height: 25mm; padding: 4mm 8mm; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre-line; }
-    .from { padding: 3mm 2mm 7mm 40mm; text-align: right; }
+    .desc { padding: 2mm 5mm 4mm 12mm; border-bottom: 1.5px solid #000; }
+    .desc-text { margin-top: 3mm; white-space: pre-line; }
+    .from { padding: 2mm 2mm 3mm 40mm; text-align: right; }
     .addr { margin-top: 2mm; }
     @page { size: A4 landscape; margin: 8mm; }
     @media print {
@@ -48,7 +50,12 @@
       <% if (item.noTelepon) { %><div class="detail">(<%= item.noTelepon %>)</div><% } %>
     </div>
 
-    <div class="item"><%= item.deskripsi || item.namaProject || '-' %></div>
+    <div class="item"><%= item.namaProject || '-' %></div>
+
+    <div class="desc">
+      <div>Deskripsi:</div>
+      <div class="desc-text"><%= item.deskripsi || '-' %></div>
+    </div>
 
     <div class="from">
       <div class="title">Pengirim:</div>
