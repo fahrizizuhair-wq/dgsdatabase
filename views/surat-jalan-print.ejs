@@ -273,6 +273,7 @@
         width: 294.1pt;
         height: 52.3pt;
       }
+      .letterhead-fit { object-fit: contain; object-position: left center; }
 
       .chk {
         position: absolute;
@@ -434,8 +435,23 @@
   <body>
     <div class="page-wrap">
       <div class="page">
-        <!-- KOP / LETTERHEAD -->
-        <img class="letterhead" src="/images/surat-jalan-header.png" alt="Kop Surat PT Dian Giri Saputra" />
+        <!-- KOP / LETTERHEAD: mengikuti nama perusahaan yang dipilih pada form -->
+        <%
+        const ptUpperCetak = String(suratJalan.namaPerusahaan || '').toUpperCase();
+        let kopSurat = '/images/surat-jalan-header.png';
+        let kopSuratAlt = 'Kop Surat PT Dian Giri Saputra';
+        if (ptUpperCetak.includes('PRASASTI')) {
+          kopSurat = '/images/surat-jalan-header-prasasti.jpg';
+          kopSuratAlt = 'Kop Surat PT Prasasti Nusalestari';
+        } else if (ptUpperCetak.includes('INSAN')) {
+          kopSurat = '/images/surat-jalan-header-insan-giri.jpg';
+          kopSuratAlt = 'Kop Surat PT Insan Giri Maharta';
+        } else if (ptUpperCetak.includes('PUSPITA')) {
+          kopSurat = '/images/surat-jalan-header-puspita.png';
+          kopSuratAlt = 'Kop Surat PT Puspita Jaya Giri';
+        }
+        %>
+        <img class="letterhead letterhead-fit" src="<%= kopSurat %>" alt="<%= kopSuratAlt %>" />
 
         <!-- CHECKBOX JENIS PENGIRIMAN -->
         <div class="chk" style="left: 424.35pt; top: 73.75pt">

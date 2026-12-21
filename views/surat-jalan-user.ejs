@@ -1056,12 +1056,16 @@
             </div>
             <div class="form-group full-width">
               <label>Nama Perusahaan</label>
-              <select name="namaPerusahaan" id="inputNamaPerusahaan">
+              <select name="namaPerusahaan" id="inputNamaPerusahaan" onchange="updateCompanyLogoPreview()">
                 <option value="PT.DIAN GIRI SAPUTRA">PT.DIAN GIRI SAPUTRA</option>
                 <option value="PT.PRASASTI NUSALESTARI">PT.PRASASTI NUSALESTARI</option>
                 <option value="PT.PUSPITA JAYA GIRI">PT.PUSPITA JAYA GIRI</option>
                 <option value="PT.INSAN GIRI MAHARTA">PT.INSAN GIRI MAHARTA</option>
               </select>
+              <div style="margin-top:10px;padding:8px 10px;border:1px dashed #e2e8f0;border-radius:10px;background:#fcfcfd;">
+                <img id="companyLogoPreview" src="/images/surat-jalan-header.png" alt="Pratinjau kop surat" style="display:block;width:100%;max-width:260px;height:auto;max-height:56px;object-fit:contain;object-position:left center;">
+                <small style="display:block;margin-top:4px;color:#94a3b8;font-size:10px;">Pratinjau kop surat sesuai perusahaan yang dipilih.</small>
+              </div>
             </div>
             <div class="form-group">
               <label>Kepada Yth</label>
@@ -1252,10 +1256,23 @@
     <script>
       const SURAT_JALAN_DATA = <%- JSON.stringify((typeof suratJalans !== 'undefined' && suratJalans) ? suratJalans : []).replace(/</g, '\\u003c') %>;
 
+      function updateCompanyLogoPreview() {
+        const select = document.getElementById('inputNamaPerusahaan');
+        const img = document.getElementById('companyLogoPreview');
+        if (!select || !img) return;
+        const nama = String(select.value || '').toUpperCase();
+        let src = '/images/surat-jalan-header.png';
+        if (nama.includes('PRASASTI')) src = '/images/surat-jalan-header-prasasti.jpg';
+        else if (nama.includes('INSAN')) src = '/images/surat-jalan-header-insan-giri.jpg';
+        else if (nama.includes('PUSPITA')) src = '/images/surat-jalan-header-puspita.png';
+        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      }
+
       function setSelectValue(select, value) {
         if (!select) return;
         if (value === undefined || value === null || value === '') {
           select.selectedIndex = 0;
+          if (select.id === 'inputNamaPerusahaan') updateCompanyLogoPreview();
           return;
         }
         const ada = Array.prototype.some.call(select.options, function (opt) {
@@ -1268,6 +1285,7 @@
           select.appendChild(opt);
         }
         select.value = value;
+        if (select.id === 'inputNamaPerusahaan') updateCompanyLogoPreview();
       }
 
       function tanggalUntukInput(nilai) {
