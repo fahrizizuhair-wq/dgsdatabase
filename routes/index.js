@@ -14,6 +14,7 @@ module.exports = function (ctx) {
   require('./stok')(ctx);
   require('./laporan')(ctx);
   require('./surat-jalan')(ctx);
+  require('./label')(ctx);
   require('./materi-approval')(ctx);
   require('./payment-request')(ctx);
   require('./user')(ctx);

@@ -1,0 +1,315 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head', { pageTitle: 'Label Pengiriman - ' + ((typeof role !== 'undefined' && role === 'admin') ? 'Admin' : 'User'), useTailwind: true }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/payment-request.css" />
+  <link rel="stylesheet" href="/css/stat-cards.css" />
+  <style>
+    .hidden { display: none !important; }
+    .lb-main { max-width: 1280px !important; }
+    .lb-panel { background: rgba(255,255,255,.97); border:1px solid rgba(226,232,240,.95); border-radius:18px; box-shadow:0 10px 30px rgba(15,23,42,.07); overflow:hidden; margin-bottom:20px; }
+    .lb-panel-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid #f1f5f9; }
+    .lb-panel-head h2 { font-size:16px; font-weight:700; color:#0f172a; margin:0; }
+    .lb-panel-head p { font-size:11px; color:#64748b; margin:2px 0 0; }
+    .lb-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #f1f5f9; background:#fcfcfd; }
+    .lb-toolbar-left { display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex:1; }
+    .lb-search { position:relative; min-width:240px; flex:1; max-width:420px; }
+    .lb-search .sicon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; width:16px; height:16px; }
+    .lb-search .lb-input { padding-left:36px; }
+    .lb-input { width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; font-size:13px; color:#1e293b; outline:none; transition:border-color .2s, box-shadow .2s; font-family:inherit; }
+    .lb-input:focus { border-color:#7a1b1b; box-shadow:0 0 0 3px rgba(122,27,27,.08); }
+    .lb-input::placeholder { color:#94a3b8; }
+    textarea.lb-input { min-height: 90px; resize: vertical; }
+    .lb-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 14px; border-radius:10px; border:1px solid transparent; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; transition:all .2s ease; white-space:nowrap; }
+    .lb-btn-sm { padding:7px 10px; font-size:11.5px; border-radius:9px; }
+    .lb-btn-primary { background:#7a1b1b; color:#fff; box-shadow:0 6px 16px rgba(122,27,27,.2); }
+    .lb-btn-primary:hover { background:#5e1414; }
+    .lb-btn-ghost { background:#fff; color:#7a1b1b; border-color:#f2d7d7; }
+    .lb-btn-ghost:hover { background:#7a1b1b; color:#fff; }
+    .lb-btn-neutral { background:#f8fafc; color:#475569; border-color:#e2e8f0; }
+    .lb-btn-neutral:hover { background:#f1f5f9; }
+    .lb-btn-danger { background:#fff; color:#e11d48; border-color:#fecdd3; }
+    .lb-btn-danger:hover { background:#fff1f2; }
+    .lb-table-wrap { width:100%; overflow-x:auto; }
+    .lb-table { width:100%; min-width:980px; border-collapse:collapse; }
+    .lb-table thead th { padding:12px 14px; background:#fafbff; border-bottom:1px solid #f4d7d7; color:#2d2d2d; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; text-align:left; white-space:nowrap; }
+    .lb-table tbody td { padding:13px 14px; border-bottom:1px solid #f1f5f9; font-size:12.5px; color:#334155; vertical-align:top; }
+    .lb-table tbody tr:hover { background:#fffafa; }
+    .lb-empty { padding:48px 20px !important; text-align:center !important; color:#94a3b8 !important; font-size:13px !important; }
+    .lb-aksi-wrap { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap; }
+    .lb-action-btn { width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#64748b; cursor:pointer; transition:all .18s ease; }
+    .lb-action-btn svg { width:14px; height:14px; }
+    .lb-action-btn:hover { background:#f8fafc; border-color:#cbd5e1; color:#7a1b1b; }
+    .lb-action-btn.lb-cetak:hover { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+    .lb-action-btn.lb-hapus:hover { background:#fff1f2; border-color:#fecdd3; color:#e11d48; }
+
+    /* Modal */
+    .lb-modal-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:20px; }
+    .lb-modal-overlay.active { display:flex; }
+    .lb-modal { width:100%; max-width:760px; max-height:calc(100vh - 40px); overflow:auto; background:#fff; border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.25); border:1px solid #e2e8f0; }
+    .lb-modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid #f1f5f9; position:sticky; top:0; background:#fff; z-index:2; border-radius:18px 18px 0 0; }
+    .lb-modal-head h3 { margin:0; font-size:17px; font-weight:800; color:#0f172a; }
+    .lb-modal-head p { margin:3px 0 0; font-size:11px; color:#64748b; }
+    .lb-modal-close { width:34px; height:34px; border:none; background:#f8fafc; color:#64748b; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .lb-modal-close:hover { background:#fee2e2; color:#b91c1c; }
+    .lb-modal-body { padding:20px; }
+    .lb-form-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+    .lb-field { display:flex; flex-direction:column; }
+    .lb-field.full { grid-column:1 / -1; }
+    .lb-field label { display:block; margin-bottom:6px; font-size:11.5px; font-weight:700; color:#475569; }
+    .lb-field label .req { color:#dc2626; }
+    .lb-modal-foot { display:flex; justify-content:flex-end; gap:10px; padding:16px 20px; border-top:1px solid #f1f5f9; background:#fcfcfd; border-radius:0 0 18px 18px; }
+    @media (max-width: 760px) { .lb-form-grid { grid-template-columns:1fr; } .lb-main{padding:18px 14px 40px;} }
+  </style>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/global-background.css" />
+</head>
+<body class="text-slate-800 antialiased selection:bg-maroon-800 selection:text-white">
+  <% if (role === 'admin') { %>
+    <%- include('partials/sidebar-admin', { activePage: 'label', adminUser: typeof adminUser !== 'undefined' ? adminUser : (user && user.namaLengkap ? user.namaLengkap : 'Admin') }) %>
+  <% } else { %>
+    <%- include('partials/sidebar-user', { activePage: 'label', user: typeof user !== 'undefined' ? user : {} }) %>
+  <% } %>
+
+  <main class="pr-main lb-main">
+    <header class="system-banner no-print">
+      <div class="banner-title-wrap">
+        <button type="button" class="banner-toggle-btn" onclick="toggleSidebar()" aria-label="Buka menu navigasi" title="Buka Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="banner-text">
+          <span>System Pengadaan &bull; <%= role === 'admin' ? 'Admin' : 'User' %></span>
+          <h1>Label Pengiriman &mdash; Daftar Label</h1>
+        </div>
+      </div>
+      <div class="banner-actions">
+        <button type="button" onclick="openLabelModal()" class="btn-banner-primary cursor-pointer" title="Buat label baru">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Buat Label Baru</span>
+          <span class="sm:hidden">Label Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="space-y-5">
+      <div class="lb-panel">
+        <div class="lb-panel-head">
+          <div>
+            <h2>Daftar Label Pengiriman</h2>
+            <p>Buat, edit, dan cetak label pengiriman/paket.</p>
+          </div>
+        </div>
+        <div class="lb-toolbar">
+          <div class="lb-toolbar-left">
+            <div class="lb-search">
+              <i data-lucide="search" class="sicon"></i>
+              <input type="text" id="search-input" class="lb-input" placeholder="Cari penerima, project, alamat, pengirim..." oninput="filterTable()">
+            </div>
+          </div>
+          <button type="button" class="lb-btn lb-btn-primary" onclick="openLabelModal()"><i data-lucide="plus" style="width:16px;height:16px"></i>Buat Label</button>
+        </div>
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>No. Label / Tanggal</th>
+                <th>Penerima</th>
+                <th>Alamat / No. Telp</th>
+                <th>Project / Deskripsi</th>
+                <th>Pengirim</th>
+                <th style="text-align:center;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="label-table-body">
+              <% if (!items || items.length === 0) { %>
+                <tr><td colspan="6" class="lb-empty">Belum ada data label. Klik <b>Buat Label Baru</b> untuk menambahkan.</td></tr>
+              <% } else { %>
+                <% items.forEach(function(it){ 
+                     const tgl = it.tanggal ? new Date(it.tanggal).toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric', timeZone:'UTC' }) : '-';
+                     const payload = encodeURIComponent(JSON.stringify({
+                       id: String(it._id || ''),
+                       noLabel: it.noLabel || '',
+                       tanggal: it.tanggal ? new Date(it.tanggal).toISOString().slice(0,10) : '',
+                       penerima: it.penerima || '',
+                       noTelepon: it.noTelepon || '',
+                       alamat: it.alamat || '',
+                       namaProject: it.namaProject || '',
+                       deskripsi: it.deskripsi || '',
+                       pengirim: it.pengirim || ''
+                     }));
+                %>
+                  <tr class="label-row" data-search="<%= [it.noLabel,it.penerima,it.noTelepon,it.alamat,it.namaProject,it.deskripsi,it.pengirim].map(v => (v||'')).join(' ').toLowerCase().replace(/"/g,'&quot;') %>">
+                    <td>
+                      <div style="font-weight:800;color:#2f2f2f;"><%= it.noLabel || '-' %></div>
+                      <div style="font-size:12px;color:#777;margin-top:4px;"><%= tgl %></div>
+                    </td>
+                    <td><div style="font-weight:700;color:#333;"><%= it.penerima || '-' %></div></td>
+                    <td>
+                      <div style="font-size:12px;color:#555;max-width:260px;line-height:1.6;white-space:pre-line;"><%= it.alamat || '-' %></div>
+                      <% if (it.noTelepon) { %><div style="font-size:12px;color:#7a1b1b;margin-top:4px;font-weight:600;">Telp: <%= it.noTelepon %></div><% } %>
+                    </td>
+                    <td>
+                      <div style="font-weight:700;color:#333;"><%= it.namaProject || '-' %></div>
+                      <% if (it.deskripsi) { %><div style="font-size:12px;color:#777;margin-top:4px;max-width:260px;line-height:1.5;white-space:pre-line;"><%= it.deskripsi %></div><% } %>
+                    </td>
+                    <td><div style="font-weight:600;color:#333;"><%= it.pengirim || '-' %></div></td>
+                    <td>
+                      <div class="lb-aksi-wrap">
+                        <button type="button" class="lb-action-btn" title="Edit" onclick="openLabelModal(decodeURIComponent('<%= payload %>'))"><i data-lucide="pencil"></i></button>
+                        <a class="lb-action-btn lb-cetak" title="Cetak Label" href="/label/print/<%= it._id %>" target="_blank" rel="noopener"><i data-lucide="printer"></i></a>
+                        <button type="button" class="lb-action-btn lb-hapus" title="Hapus" onclick="hapusLabel('<%= it._id %>', '<%= (it.penerima || '').replace(/'/g, "\\'") %>')"><i data-lucide="trash-2"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Form Label -->
+  <div class="lb-modal-overlay" id="labelModal" aria-hidden="true">
+    <div class="lb-modal" role="dialog" aria-modal="true" aria-labelledby="labelModalTitle">
+      <div class="lb-modal-head">
+        <div>
+          <h3 id="labelModalTitle">Buat Label Baru</h3>
+          <p>Isi data label pengiriman, lalu simpan.</p>
+        </div>
+        <button type="button" class="lb-modal-close" onclick="closeLabelModal()" aria-label="Tutup"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+      <form id="labelForm" method="POST" action="<%= baseUrl %>/add">
+        <input type="hidden" name="id" id="label-id">
+        <div class="lb-modal-body">
+          <div class="lb-form-grid">
+            <div class="lb-field">
+              <label>No. Label</label>
+              <input type="text" name="noLabel" id="label-noLabel" class="lb-input" placeholder="Otomatis jika dikosongkan">
+            </div>
+            <div class="lb-field">
+              <label>Tanggal</label>
+              <input type="date" name="tanggal" id="label-tanggal" class="lb-input">
+            </div>
+            <div class="lb-field">
+              <label>Penerima <span class="req">*</span></label>
+              <input type="text" name="penerima" id="label-penerima" class="lb-input" placeholder="Nama penerima" required>
+            </div>
+            <div class="lb-field">
+              <label>Nomor Telepon</label>
+              <input type="text" name="noTelepon" id="label-noTelepon" class="lb-input" placeholder="Contoh: 0812xxxx">
+            </div>
+            <div class="lb-field full">
+              <label>Alamat</label>
+              <textarea name="alamat" id="label-alamat" class="lb-input" placeholder="Alamat lengkap penerima"></textarea>
+            </div>
+            <div class="lb-field">
+              <label>Nama Project</label>
+              <input type="text" name="namaProject" id="label-namaProject" class="lb-input" placeholder="Nama project">
+            </div>
+            <div class="lb-field">
+              <label>Pengirim</label>
+              <input type="text" name="pengirim" id="label-pengirim" class="lb-input" placeholder="Nama pengirim">
+            </div>
+            <div class="lb-field full">
+              <label>Deskripsi</label>
+              <textarea name="deskripsi" id="label-deskripsi" class="lb-input" placeholder="Deskripsi isi / keterangan"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="lb-modal-foot">
+          <button type="button" class="lb-btn lb-btn-neutral" onclick="closeLabelModal()">Batal</button>
+          <button type="submit" class="lb-btn lb-btn-primary"><i data-lucide="save" style="width:16px;height:16px"></i><span id="labelSubmitText">Simpan Label</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <form id="deleteForm" method="POST" style="display:none;"></form>
+
+  <script>
+    const BASE_URL = <%- JSON.stringify(baseUrl || (role === 'admin' ? '/label-admin' : '/label-user')) %>;
+    const QS = new URLSearchParams(location.search);
+
+    function toggleSidebar(){
+      const sb=document.getElementById('sidebar');
+      const ov=document.getElementById('sidebarOverlay');
+      if(sb) sb.classList.toggle('active');
+      if(ov) ov.classList.toggle('active');
+    }
+    function toggleDropdown(el){
+      const item = el.closest('.nav-item.dropdown');
+      if(item) item.classList.toggle('active');
+    }
+
+    function openLabelModal(payloadStr){
+      const modal = document.getElementById('labelModal');
+      const form = document.getElementById('labelForm');
+      const title = document.getElementById('labelModalTitle');
+      const submitText = document.getElementById('labelSubmitText');
+      let data = null;
+      if (payloadStr) {
+        try { data = JSON.parse(payloadStr); } catch (e) { data = null; }
+      }
+      const isEdit = !!(data && data.id);
+      form.action = isEdit ? (BASE_URL + '/edit/' + encodeURIComponent(data.id)) : (BASE_URL + '/add');
+      title.textContent = isEdit ? 'Edit Label' : 'Buat Label Baru';
+      submitText.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Label';
+      document.getElementById('label-id').value = isEdit ? data.id : '';
+      document.getElementById('label-noLabel').value = (data && data.noLabel) || '';
+      document.getElementById('label-tanggal').value = (data && data.tanggal) || new Date().toISOString().slice(0,10);
+      document.getElementById('label-penerima').value = (data && data.penerima) || '';
+      document.getElementById('label-noTelepon').value = (data && data.noTelepon) || '';
+      document.getElementById('label-alamat').value = (data && data.alamat) || '';
+      document.getElementById('label-namaProject').value = (data && data.namaProject) || '';
+      document.getElementById('label-pengirim').value = (data && data.pengirim) || '';
+      document.getElementById('label-deskripsi').value = (data && data.deskripsi) || '';
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeLabelModal(){
+      const modal = document.getElementById('labelModal');
+      modal.classList.remove('active');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('labelModal').addEventListener('click', function(e){
+      if (e.target === this) closeLabelModal();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeLabelModal();
+    });
+
+    function hapusLabel(id, nama){
+      Swal.fire({
+        icon:'warning', title:'Hapus label?', text:'Label untuk "' + (nama || 'penerima ini') + '" akan dihapus.',
+        showCancelButton:true, confirmButtonText:'Ya, hapus', cancelButtonText:'Batal', confirmButtonColor:'#b42318'
+      }).then(function(res){
+        if(!res.isConfirmed) return;
+        const f = document.getElementById('deleteForm');
+        f.action = BASE_URL + '/delete/' + encodeURIComponent(id);
+        f.submit();
+      });
+    }
+
+    function filterTable(){
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      document.querySelectorAll('.label-row').forEach(function(row){
+        const hay = (row.getAttribute('data-search') || '').toLowerCase();
+        row.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+      });
+    }
+
+    (function init(){
+      if (QS.get('simpan') === '1') Swal.fire({icon:'success',title:'Berhasil',text:'Label berhasil disimpan.',timer:1700,showConfirmButton:false});
+      else if (QS.get('hapus') === '1') Swal.fire({icon:'success',title:'Terhapus',text:'Label berhasil dihapus.',timer:1500,showConfirmButton:false});
+      else if (QS.get('gagal') === '1') Swal.fire({icon:'error',title:'Gagal',text:'Data label tidak lengkap atau terjadi kesalahan.',confirmButtonColor:'#7a1b1b'});
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

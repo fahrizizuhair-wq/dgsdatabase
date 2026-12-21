@@ -223,6 +223,7 @@ const StokOpname = require('./models/StokOpname');
 const DataBahanKain = require('./models/DataBahanKain');
 const User = require('./models/User');
 const SuratJalan = require('./models/SuratJalan');
+const LabelPengiriman = require('./models/LabelPengiriman');
 const Lpj = require('./models/Lpj');
 const MateriApproval = require('./models/MateriApproval');
 const PaymentRequest = require('./models/PaymentRequest');
@@ -278,6 +279,7 @@ const ADMIN_PREFIX_PATHS = [
   '/stok-opname',
   '/laporan',
   '/surat-jalan-admin',
+  '/label-admin',
   '/materi-approval-admin',
   '/payment-request-admin',
   '/lpj-admin',
@@ -2447,6 +2449,7 @@ const routeContext = {
   get DataBahanKain() { return DataBahanKain; },
   get User() { return User; },
   get SuratJalan() { return SuratJalan; },
+  get LabelPengiriman() { return LabelPengiriman; },
   get Lpj() { return Lpj; },
   get MateriApproval() { return MateriApproval; },
   get PaymentRequest() { return PaymentRequest; },
