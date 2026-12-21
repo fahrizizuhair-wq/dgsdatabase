@@ -9,7 +9,7 @@ function normalizeLabelBody(body) {
   return {
     noLabel: String(src.noLabel || '').trim(),
     tanggal: src.tanggal ? new Date(src.tanggal) : new Date(),
-    namaPT: src.namaPT === 'PT. PRASASTI NUSALESTARI' ? 'PT. PRASASTI NUSALESTARI' : 'PT. DIAN GIRI SAPUTRA',
+    namaPT: ['PT. DIAN GIRI SAPUTRA', 'PT. PRASASTI NUSALESTARI', 'PT. PUSPITA JAYAGIRI', 'PT. INSAN GIRIMAHARTA'].includes(src.namaPT) ? src.namaPT : 'PT. DIAN GIRI SAPUTRA',
     penerima: String(src.penerima || '').trim(),
     noTelepon: String(src.noTelepon || '').trim(),
     alamat: String(src.alamat || '').trim(),

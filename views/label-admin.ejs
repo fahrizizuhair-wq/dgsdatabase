@@ -201,6 +201,8 @@
               <select name="namaPT" id="label-namaPT" class="lb-input" required>
                 <option value="PT. DIAN GIRI SAPUTRA">PT. DIAN GIRI SAPUTRA</option>
                 <option value="PT. PRASASTI NUSALESTARI">PT. PRASASTI NUSALESTARI</option>
+                <option value="PT. PUSPITA JAYAGIRI">PT. PUSPITA JAYAGIRI</option>
+                <option value="PT. INSAN GIRIMAHARTA">PT. INSAN GIRIMAHARTA</option>
               </select>
             </div>
             <div class="lb-field">
@@ -285,13 +287,13 @@
       if (window.lucide) lucide.createIcons();
     }
     function sisipkanTemplatePengirim(){
-      const prasasti = document.getElementById('label-namaPT').value === 'PT. PRASASTI NUSALESTARI';
-      document.getElementById('label-pengirim').value = prasasti ? 'PT PRASASTI NUSALESTARI' : [
+      const namaPT = document.getElementById('label-namaPT').value;
+      document.getElementById('label-pengirim').value = namaPT === 'PT. DIAN GIRI SAPUTRA' ? [
         'PT DIAN GIRI SAPUTRA',
         'Jl. Tentara Pelajar No.21 Patal Senayan',
         'Kota Jakarta Selatan, DKI Jakarta 12210',
         '(Deka - 0819 0562 7300)'
-      ].join('\n');
+      ].join('\n') : namaPT.replace('PT.', 'PT');
     }
     function closeLabelModal(){
       const modal = document.getElementById('labelModal');
