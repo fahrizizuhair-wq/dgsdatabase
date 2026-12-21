@@ -21,7 +21,8 @@
     .desc { padding: 2mm 5mm 4mm 12mm; border-bottom: 1.5px solid #000; }
     .desc-text { margin-top: 3mm; white-space: pre-line; }
     .from { padding: 2mm 2mm 3mm 40mm; text-align: right; }
-    .addr { margin-top: 2mm; }
+    .sender { white-space: pre-line; }
+    .desc:last-child { border-bottom: none; }
     @page { size: A4 landscape; margin: 8mm; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -57,12 +58,12 @@
       <div class="desc-text"><%= item.deskripsi || '-' %></div>
     </div>
 
+    <% if (item.pengirim && item.pengirim.trim()) { %>
     <div class="from">
       <div class="title">Pengirim:</div>
-      <div>PT DIAN GIRI SAPUTRA</div>
-      <div class="addr">Jl. Tentara Pelajar No.21 Patal Senayan<br>Kota Jakarta Selatan, DKI Jakarta 12210</div>
-      <% if (item.pengirim) { %><div>(<%= item.pengirim %>)</div><% } %>
+      <div class="sender"><%= item.pengirim.trim() %></div>
     </div>
+    <% } %>
   </div>
 
   <script>

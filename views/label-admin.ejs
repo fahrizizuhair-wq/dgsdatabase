@@ -213,7 +213,10 @@
             </div>
             <div class="lb-field">
               <label>Pengirim</label>
-              <input type="text" name="pengirim" id="label-pengirim" class="lb-input" placeholder="Nama pengirim">
+              <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+                <button type="button" onclick="sisipkanTemplatePengirim()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#475569;font-weight:700;font-size:12px;cursor:pointer;"><i data-lucide="cpu" style="width:15px;height:15px;"></i> Sisipkan Template</button>
+              </div>
+              <textarea name="pengirim" id="label-pengirim" class="lb-input" rows="4" placeholder="Nama / alamat pengirim"></textarea>
             </div>
             <div class="lb-field full">
               <label>Deskripsi</label>
@@ -271,6 +274,14 @@
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
       if (window.lucide) lucide.createIcons();
+    }
+    function sisipkanTemplatePengirim(){
+      document.getElementById('label-pengirim').value = [
+        'PT DIAN GIRI SAPUTRA',
+        'Jl. Tentara Pelajar No.21 Patal Senayan',
+        'Kota Jakarta Selatan, DKI Jakarta 12210',
+        '(Deka - 0819 0562 7300)'
+      ].join('\n');
     }
     function closeLabelModal(){
       const modal = document.getElementById('labelModal');
