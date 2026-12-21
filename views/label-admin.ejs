@@ -138,7 +138,8 @@
                        alamat: it.alamat || '',
                        namaProject: it.namaProject || '',
                        deskripsi: it.deskripsi || '',
-                       pengirim: it.pengirim || ''
+                       pengirim: it.pengirim || '',
+                       namaPT: it.namaPT || ''
                      }));
                 %>
                   <tr class="label-row" data-search="<%= [it.noLabel,it.penerima,it.noTelepon,it.alamat,it.namaProject,it.deskripsi,it.pengirim].map(v => (v||'')).join(' ').toLowerCase().replace(/"/g,'&quot;') %>">
@@ -194,6 +195,13 @@
             <div class="lb-field">
               <label>Tanggal</label>
               <input type="date" name="tanggal" id="label-tanggal" class="lb-input">
+            </div>
+            <div class="lb-field full">
+              <label>Nama PT <span class="req">*</span></label>
+              <select name="namaPT" id="label-namaPT" class="lb-input" required>
+                <option value="PT. DIAN GIRI SAPUTRA">PT. DIAN GIRI SAPUTRA</option>
+                <option value="PT. PRASASTI NUSALESTARI">PT. PRASASTI NUSALESTARI</option>
+              </select>
             </div>
             <div class="lb-field">
               <label>Penerima <span class="req">*</span></label>
@@ -265,6 +273,7 @@
       document.getElementById('label-id').value = isEdit ? data.id : '';
       document.getElementById('label-noLabel').value = (data && data.noLabel) || '';
       document.getElementById('label-tanggal').value = (data && data.tanggal) || new Date().toISOString().slice(0,10);
+      document.getElementById('label-namaPT').value = (data && data.namaPT) || 'PT. DIAN GIRI SAPUTRA';
       document.getElementById('label-penerima').value = (data && data.penerima) || '';
       document.getElementById('label-noTelepon').value = (data && data.noTelepon) || '';
       document.getElementById('label-alamat').value = (data && data.alamat) || '';
@@ -276,7 +285,8 @@
       if (window.lucide) lucide.createIcons();
     }
     function sisipkanTemplatePengirim(){
-      document.getElementById('label-pengirim').value = [
+      const prasasti = document.getElementById('label-namaPT').value === 'PT. PRASASTI NUSALESTARI';
+      document.getElementById('label-pengirim').value = prasasti ? 'PT PRASASTI NUSALESTARI' : [
         'PT DIAN GIRI SAPUTRA',
         'Jl. Tentara Pelajar No.21 Patal Senayan',
         'Kota Jakarta Selatan, DKI Jakarta 12210',

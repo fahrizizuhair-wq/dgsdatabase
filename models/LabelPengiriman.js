@@ -3,6 +3,7 @@
 const labelPengirimanSchema = new mongoose.Schema({
   noLabel: { type: String, default: '' },
   tanggal: { type: Date, default: Date.now },
+  namaPT: { type: String, default: 'PT. DIAN GIRI SAPUTRA' },
   penerima: { type: String, required: true },
   noTelepon: { type: String, default: '' },
   alamat: { type: String, default: '' },
