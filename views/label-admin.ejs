@@ -129,7 +129,7 @@
               <% } else { %>
                 <% items.forEach(function(it){ 
                      const tgl = it.tanggal ? new Date(it.tanggal).toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric', timeZone:'UTC' }) : '-';
-                     const payload = encodeURIComponent(JSON.stringify({
+                     const payload = JSON.stringify({
                        id: String(it._id || ''),
                        noLabel: it.noLabel || '',
                        tanggal: it.tanggal ? new Date(it.tanggal).toISOString().slice(0,10) : '',
@@ -140,7 +140,7 @@
                        deskripsi: it.deskripsi || '',
                        pengirim: it.pengirim || '',
                        namaPT: it.namaPT || ''
-                     }));
+                     });
                 %>
                   <tr class="label-row" data-search="<%= [it.noLabel,it.penerima,it.noTelepon,it.alamat,it.namaProject,it.deskripsi,it.pengirim].map(v => (v||'')).join(' ').toLowerCase().replace(/"/g,'&quot;') %>">
                     <td>
@@ -159,9 +159,9 @@
                     <td><div style="font-weight:600;color:#333;"><%= it.pengirim || '-' %></div></td>
                     <td>
                       <div class="lb-aksi-wrap">
-                        <button type="button" class="lb-action-btn" title="Edit" onclick="openLabelModal(decodeURIComponent('<%= payload %>'))"><i data-lucide="pencil"></i></button>
+                        <button type="button" class="lb-action-btn" title="Edit" data-payload="<%= payload %>" onclick="openLabelModal(this.dataset.payload)"><i data-lucide="pencil"></i></button>
                         <a class="lb-action-btn lb-cetak" title="Cetak Label" href="/label/print/<%= it._id %>" target="_blank" rel="noopener"><i data-lucide="printer"></i></a>
-                        <button type="button" class="lb-action-btn lb-hapus" title="Hapus" onclick="hapusLabel('<%= it._id %>', '<%= (it.penerima || '').replace(/'/g, "\\'") %>')"><i data-lucide="trash-2"></i></button>
+                        <button type="button" class="lb-action-btn lb-hapus" title="Hapus" data-id="<%= it._id %>" data-nama="<%= String(it.penerima || '').split(/\r?\n/)[0] %>" onclick="hapusLabel(this.dataset.id, this.dataset.nama)"><i data-lucide="trash-2"></i></button>
                       </div>
                     </td>
                   </tr>
