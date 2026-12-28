@@ -40,7 +40,6 @@
       ? new Date(suratJalan.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
       : '-';
     const daftarItem = Array.isArray(suratJalan.items) ? suratJalan.items : [];
-    const kodeBarangList = Array.isArray(suratJalan.kodeBarangList) ? suratJalan.kodeBarangList : [];
 
     const bungkus = (typeof wrapText === 'function')
       ? wrapText
@@ -273,7 +272,6 @@
         width: 294.1pt;
         height: 52.3pt;
       }
-
       .letterhead-fit { object-fit: contain; object-position: left center; }
 
       .chk {
@@ -289,13 +287,12 @@
         height: 100%;
       }
 
-      .title-underline {
-        position: absolute;
-        left: 426.43pt;
-        top: 108.1pt;
-        width: 35.99pt;
-        height: 0;
-        border-top: 0.425pt solid #000;
+      .judul-surat {
+        left: 447pt;
+        transform: translateX(-50%);
+        text-decoration: underline;
+        text-decoration-thickness: 0.425pt;
+        text-underline-offset: 1pt;
       }
 
       .tbl-border {
@@ -452,7 +449,9 @@
           kopSuratAlt = 'Kop Surat PT Puspita Jaya Giri';
         }
         %>
-        <img class="letterhead letterhead-fit" src="<%= kopSurat %>" alt="<%= kopSuratAlt %>" />        <!-- CHECKBOX JENIS PENGIRIMAN -->
+        <img class="letterhead letterhead-fit" src="<%= kopSurat %>" alt="<%= kopSuratAlt %>" />
+
+        <!-- CHECKBOX JENIS PENGIRIMAN -->
         <div class="chk" style="left: 424.35pt; top: 73.75pt">
           <% if (isDokumen) { %>
           <svg viewBox="0 0 10 10" aria-hidden="true">
@@ -486,8 +485,7 @@
         <div class="txt" style="left: 489.75pt; top: <%= T(83.74) %>pt">Barang</div>
 
         <!-- JUDUL DINAMIS (SURAT JALAN / TANDA TERIMA) -->
-        <div class="txt b" style="left: 426.43pt; top: <%= T(102.49) %>pt"><%= jenisSuratTampil %></div>
-        <div class="title-underline"></div>
+        <div class="txt b judul-surat" style="top: <%= T(102.49) %>pt"><%= jenisSuratTampil %></div>
 
         <!-- INFO KIRI: PENERIMA -->
         <div class="txt b" style="left: 71.51pt; top: <%= T(121.24) %>pt">Kepada Yth,</div>
@@ -526,12 +524,12 @@
 
         <!-- INFO KANAN -->
         <div class="txt b" style="left: 323.95pt; top: <%= T(121.24) %>pt">Tanggal</div>
-        <div class="txt b" style="left: 368.53pt; top: <%= T(121.24) %>pt">:</div>
-        <div class="txt small" style="left: 376.44pt; top: <%= T5(121.78) %>pt"><%= tanggalTampil %></div>
+        <div class="txt b" style="left: 374pt; top: <%= T(121.24) %>pt">:</div>
+        <div class="txt small" style="left: 382pt; top: <%= T5(121.78) %>pt"><%= tanggalTampil %></div>
 
         <div class="txt b" style="left: 323.95pt; top: <%= T(141.23) %>pt">No. Surat Jalan</div>
-        <div class="txt b" style="left: 368.53pt; top: <%= T(141.23) %>pt">:</div>
-        <div class="txt" style="left: 376.44pt; top: <%= T(141.23) %>pt"><%= suratJalan.noSuratJalan %></div>
+        <div class="txt b" style="left: 374pt; top: <%= T(141.23) %>pt">:</div>
+        <div class="txt" style="left: 382pt; top: <%= T(141.23) %>pt"><%= suratJalan.noSuratJalan %></div>
 
         <!-- KODE -->
         <div class="txt small" style="left: 504.73pt; top: <%= T5(218.42 + alamatExtraOffset) %>pt"
@@ -579,29 +577,8 @@
         <% }); %>
         <% }); %>
 
-        <!-- KETERANGAN KODE BARANG -->
-        <% if (kodeBarangList && kodeBarangList.length > 0) { %>
-        <div
-          style="
-            position: absolute;
-            left: 71.51pt;
-            top: <%= (232.21 + alamatExtraOffset + calculatedTableHeight + 12).toFixed(3) %>pt;
-            font-size: 7.5pt;
-            line-height: 11pt;
-          "
-        >
-          <div style="font-weight: 700; margin-bottom: 2pt">Keterangan Kode Barang:</div>
-          <% kodeBarangList.forEach(function (kb) { %>
-          <div
-            ><span style="font-weight: 700"><%= kb.namaBarang %></span> : <span><%= kb.kodeBarang %></span></div
-          >
-          <% }) %>
-        </div>
-        <% } %>
-
         <!-- TANDA TANGAN -->
-        <% const sigTop = Math.max(620, 232.21 + alamatExtraOffset + calculatedTableHeight + (kodeBarangList.length > 0
-        ? (35 + (kodeBarangList.length * 11)) : 20)); %>
+        <% const sigTop = Math.max(620, 232.21 + alamatExtraOffset + calculatedTableHeight + 20); %>
         <div class="sig-title" style="left: 99pt; top: <%= T(sigTop) %>pt">Yang Menyerahkan,</div>
         <div class="sig-line" style="left: 99pt; top: <%= T(sigTop + 45) %>pt">
           <span class="sig-name"
