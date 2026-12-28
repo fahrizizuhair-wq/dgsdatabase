@@ -798,34 +798,10 @@
         });
       }
 
-      function toggleSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay') || document.getElementById('overlay');
-        if (sidebar) sidebar.classList.toggle('active');
-        if (overlay) overlay.classList.toggle('active');
-      }
-
       // FUNGSI UNTUK MEMBUKA/MENUTUP DROPDOWN STOK & BARANG
       function toggleDropdown(element) {
         const parent = element.closest('.dropdown');
-        parent.classList.toggle('active');
-      }
-
-      function openModal() {
-        document.getElementById('vendorModal').style.display = 'flex';
-      }
-
-      function closeModal() {
-        document.getElementById('vendorModal').style.display = 'none';
-      }
-
-      function filterVendor() {
-        const input = document.getElementById('searchInput').value.toLowerCase();
-        const rows = document.querySelectorAll('#vendorTable tbody tr');
-        rows.forEach((row) => {
-          const text = row.innerText.toLowerCase();
-          row.style.display = text.includes(input) ? '' : 'none';
-        });
+        if (parent) parent.classList.toggle('active');
       }
     </script>
   </body>

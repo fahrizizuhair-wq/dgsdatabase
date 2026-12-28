@@ -1179,8 +1179,8 @@
     }
 
     function toggleDropdown(element) {
-      const parentLi = element.closest('.dropdown');
-      if (parentLi) parentLi.classList.toggle('open');
+      const parentLi = element.closest('.nav-item.dropdown');
+      if (parentLi) parentLi.classList.toggle('active');
     }
 
     function confirmHapusMateriAdmin(event, form) {

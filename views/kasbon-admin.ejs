@@ -655,6 +655,14 @@
       const mm=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][d.getMonth()];
       return {noReg:`${rand}/DGS/${mm}/${d.getFullYear()}`, orderNo:`${seq}/${d.getFullYear()}`};
     }
+    function generateNewNumbers(){
+      if(!current) current = { id:'', noReg:'', orderNo:'', tanggal:todayIndo(), kota:'Jakarta', judulPekerjaan:'', statusProyek:'', deskripsiUtama:'', totalRAB:0, termins: defaultTermins(0), bank:'', atasNama:'', noRek:'', noteTransfer:'', kodeAdr:'ADR', approvals:{ penerima:{approved:false,date:'',signer:''}, kasir:{approved:false,date:'',signer:''}, direktur:{approved:false,date:'',signer:''}, dirut:{approved:false,date:'',signer:''} } };
+      const nums=genNumbers();
+      current.noReg=nums.noReg; current.orderNo=nums.orderNo;
+      const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.value = val ?? ''; };
+      set('inp-noReg', current.noReg); set('inp-orderNo', current.orderNo);
+      syncFormToState();
+    }
     function switchView(name){
       const bt=document.getElementById('banner-title');
       if(bt) bt.textContent = ({dashboard:'Kasbon \u2014 Daftar Pengajuan', form:'Kasbon \u2014 Form Pengajuan', preview:'Kasbon \u2014 Pratinjau Cetak'})[name] || 'Kasbon';

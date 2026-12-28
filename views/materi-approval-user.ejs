@@ -2015,16 +2015,8 @@
 
       function confirmHapusMateri(event, form) {
         event.preventDefault();
-        Swal.fire({
-          icon: 'warning',
-          title: 'Hapus pengajuan?',
-          text: 'Data pengajuan yang dihapus tidak bisa dikembalikan.',
-          showCancelButton: true,
-          confirmButtonText: 'Ya, hapus',
-          cancelButtonText: 'Batal',
-          confirmButtonColor: '#dc2626',
-          reverseButtons: true
-        }).then((res) => { if (res.isConfirmed) form.submit(); });
+        const ok = window.confirm('Hapus pengajuan ini? Data yang dihapus tidak bisa dikembalikan.');
+        if (ok) form.submit();
         return false;
       }
 
@@ -2034,7 +2026,7 @@
           bukaModalEditMateri(materi);
         } catch (err) {
           console.error('Gagal membuka edit:', err);
-          Swal.fire({ icon: 'error', title: 'Gagal', text: 'Data pengajuan tidak bisa dibaca.' });
+          alert('Data pengajuan tidak bisa dibaca.');
         }
       }
 
