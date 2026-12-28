@@ -1175,7 +1175,7 @@
               align-items: center;
             "
           >
-            <label style="font-size: 13px; font-weight: 600; color: #334155">Keterangan Kode Barang</label>
+            <label style="font-size: 13px; font-weight: 600; color: #334155">Keterangan Kode Barang (Opsional)</label>
             <button type="button" class="btn-action" style="padding: 5px 10px; font-size: 12px" onclick="addKodeRow()">+ Tambah Kode Barang</button>
           </div>
 
@@ -1213,7 +1213,6 @@
                 placeholder="Nama barang"
                 rows="2"
                 style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px"
-                required
               ></textarea>
               <textarea
                 data-field="kodeBarang"
@@ -1221,7 +1220,6 @@
                 placeholder="Kode Barang"
                 rows="2"
                 style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px"
-                required
               ></textarea>
               <button
                 type="button"
@@ -1375,8 +1373,8 @@
         row.style.cssText =
           'display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 8px; align-items: stretch; margin-bottom: 8px;';
         row.innerHTML = `
-          <textarea data-field="namaBarang" name="kodeBarangList[${index}][namaBarang]" placeholder="Nama barang" rows="2" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" required></textarea>
-          <textarea data-field="kodeBarang" name="kodeBarangList[${index}][kodeBarang]" placeholder="Kode Barang" rows="2" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" required></textarea>
+          <textarea data-field="namaBarang" name="kodeBarangList[${index}][namaBarang]" placeholder="Nama barang" rows="2" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
+          <textarea data-field="kodeBarang" name="kodeBarangList[${index}][kodeBarang]" placeholder="Kode Barang" rows="2" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
           <button type="button" class="btn-remove-item" onclick="removeKodeRow(this)" style="background:#fee2e2; color:#dc2626; border:none; width:36px; height:100%; min-height:40px; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-trash"></i></button>
         `;
         row.querySelector('[data-field="namaBarang"]').value = data.namaBarang || '';

@@ -40,7 +40,10 @@
       ? new Date(suratJalan.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
       : '-';
     const daftarItem = Array.isArray(suratJalan.items) ? suratJalan.items : [];
-    const kodeBarangList = Array.isArray(suratJalan.kodeBarangList) ? suratJalan.kodeBarangList : [];
+    // Kode barang opsional: baris kosong atau hanya "-" tidak ikut dicetak
+    const adaIsi = (v) => !/^-*$/.test(String(v || '').trim());
+    const kodeBarangList = (Array.isArray(suratJalan.kodeBarangList) ? suratJalan.kodeBarangList : [])
+      .filter((kb) => adaIsi(kb.namaBarang) || adaIsi(kb.kodeBarang));
 
     const bungkus = (typeof wrapText === 'function')
       ? wrapText
