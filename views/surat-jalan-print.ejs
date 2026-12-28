@@ -288,13 +288,12 @@
         height: 100%;
       }
 
-      .title-underline {
-        position: absolute;
-        left: 426.43pt;
-        top: 108.1pt;
-        width: 35.99pt;
-        height: 0;
-        border-top: 0.425pt solid #000;
+      .judul-surat {
+        left: 447pt;
+        transform: translateX(-50%);
+        text-decoration: underline;
+        text-decoration-thickness: 0.425pt;
+        text-underline-offset: 1pt;
       }
 
       .tbl-border {
@@ -487,8 +486,7 @@
         <div class="txt" style="left: 489.75pt; top: <%= T(83.74) %>pt">Barang</div>
 
         <!-- JUDUL DINAMIS (SURAT JALAN / TANDA TERIMA) -->
-        <div class="txt b" style="left: 426.43pt; top: <%= T(102.49) %>pt"><%= jenisSuratTampil %></div>
-        <div class="title-underline"></div>
+        <div class="txt b judul-surat" style="top: <%= T(102.49) %>pt"><%= jenisSuratTampil %></div>
 
         <!-- INFO KIRI: PENERIMA -->
         <div class="txt b" style="left: 71.51pt; top: <%= T(121.24) %>pt">Kepada Yth,</div>
