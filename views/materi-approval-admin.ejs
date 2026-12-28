@@ -708,6 +708,17 @@
     .card-grid.card-grid-approval .stat-card{height:100%;margin:0;}
     @media (max-width: 1100px){.card-grid.card-grid-approval{grid-template-columns:repeat(2,minmax(0,1fr));}}
     @media (max-width: 700px){.card-grid.card-grid-approval{grid-template-columns:1fr;}}
+
+    /* Aksi icon-only materi approval */
+    .aksi-materi-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-aksi-materi { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #dbe3ee; background: #fff; color: #64748b; cursor: pointer; transition: all .18s ease; padding: 0; }
+    .btn-aksi-materi:hover { transform: translateY(-1px); }
+    .btn-aksi-evaluasi { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+    .btn-aksi-evaluasi:hover { background: #dbeafe; }
+    .btn-aksi-edit { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+    .btn-aksi-edit:hover { background: #fef3c7; }
+    .btn-aksi-hapus { color: #dc2626; border-color: #fecaca; background: #fff1f2; }
+    .btn-aksi-hapus:hover { background: #fee2e2; }
   </style>
 
   <link rel="stylesheet" href="/css/stat-cards.css" />
@@ -905,7 +916,7 @@
               <!-- nominal disembunyikan -->
               <th>Urgensi</th>
               <th>Status Approval</th>
-              <th>Aksi Evaluasi</th>
+              <th style="text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -1003,13 +1014,19 @@
                   </span>
                 </td>
                 <td data-label="Aksi">
-                  <button type="button" class="btn-review" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleKlikReview(this)">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    Review & Otorisasi
-                  </button>
+                  <div class="aksi-materi-wrap">
+                    <button type="button" class="btn-aksi-materi btn-aksi-evaluasi" title="Evaluasi" aria-label="Evaluasi" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleKlikReview(this)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                    <button type="button" class="btn-aksi-materi btn-aksi-edit" title="Edit" aria-label="Edit" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleEditMateriAdmin(this)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                    </button>
+                    <form action="/materi-approval-admin/delete/<%= materi._id %>" method="POST" style="display:inline;" onsubmit="return confirmHapusMateriAdmin(event, this);">
+                      <button type="submit" class="btn-aksi-materi btn-aksi-hapus" title="Hapus" aria-label="Hapus">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                      </button>
+                    </form>
+                  </div>
                 </td>
               </tr>
               <% }); %>
@@ -1032,7 +1049,47 @@
     </section>
   </main>
 
-  
+  <div class="modal" id="modalEditMateriAdmin" onclick="if (event.target === this) tutupModalEditMateriAdmin();">
+    <div class="modal-content" style="max-width:760px;">
+      <div class="modal-rev-header">
+        <div class="modal-rev-header-left">
+          <h3 id="editMateriAdminTitle">Edit Pengajuan</h3>
+          <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Perbarui data utama pengajuan materi approval.</p>
+        </div>
+        <button type="button" class="modal-rev-close-btn" onclick="tutupModalEditMateriAdmin()">x</button>
+      </div>
+      <form id="formEditMateriAdmin" method="POST" enctype="multipart/form-data">
+        <div class="modal-rev-body" style="display:block;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div><label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Nama Pekerjaan / Unit Kerja</label><input id="editAdmUnitKerja" name="unitKerja" required style="width:100%;padding:10px 12px;border:1px solid #dbe3ee;border-radius:8px;font-size:13px;" /></div>
+            <div><label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Yang Mengajukan</label><input id="editAdmPemohon" name="pemohon" style="width:100%;padding:10px 12px;border:1px solid #dbe3ee;border-radius:8px;font-size:13px;" /></div>
+            <div><label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Kategori Dokumen</label>
+              <select id="editAdmKategori" name="kategori" style="width:100%;padding:10px 12px;border:1px solid #dbe3ee;border-radius:8px;font-size:13px;">
+                <option value="Purchase Requisition (PR)">Purchase Requisition (PR)</option>
+                <option value="Purchase Order (PO)">Purchase Order (PO)</option>
+                <option value="Laporan Pertanggungjawaban (LPJ)">Laporan Pertanggungjawaban (LPJ)</option>
+              </select>
+            </div>
+            <div><label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Nama Vendor</label><input id="editAdmVendor" name="vendor" required style="width:100%;padding:10px 12px;border:1px solid #dbe3ee;border-radius:8px;font-size:13px;" /></div>
+            <div><label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Urgensi</label>
+              <select id="editAdmUrgensi" name="urgensi" style="width:100%;padding:10px 12px;border:1px solid #dbe3ee;border-radius:8px;font-size:13px;">
+                <option value="Normal">Normal</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+            <div style="grid-column:1/-1;"><label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Deskripsi / Catatan</label><textarea id="editAdmDeskripsi" name="deskripsi" rows="3" style="width:100%;padding:10px 12px;border:1px solid #dbe3ee;border-radius:8px;font-size:13px;resize:vertical;"></textarea></div>
+          </div>
+          <small style="display:block;margin-top:10px;color:#64748b;font-size:11px;">Item/foto yang sudah ada tetap dipertahankan saat edit dari sini.</small>
+        </div>
+        <div style="padding:14px 22px;border-top:1px solid #eef2f7;display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" onclick="tutupModalEditMateriAdmin()" style="padding:9px 16px;border-radius:8px;border:1px solid #dbe3ee;background:#fff;color:#334155;font-weight:700;cursor:pointer;">Batal</button>
+          <button type="submit" style="padding:9px 16px;border-radius:8px;border:1px solid #7a1b1b;background:#7a1b1b;color:#fff;font-weight:700;cursor:pointer;">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal" id="modalReview" onclick="if (event.target === this) tutupModalReview();">
     <div class="modal-content">
       <input type="hidden" id="reviewId" />
@@ -1124,6 +1181,44 @@
     function toggleDropdown(element) {
       const parentLi = element.closest('.dropdown');
       if (parentLi) parentLi.classList.toggle('open');
+    }
+
+    function confirmHapusMateriAdmin(event, form) {
+      event.preventDefault();
+      const ok = window.confirm('Hapus data pengajuan ini? Data yang dihapus tidak bisa dikembalikan.');
+      if (ok) form.submit();
+      return false;
+    }
+
+    function handleEditMateriAdmin(button) {
+      try {
+        const materi = JSON.parse(decodeURIComponent(button.dataset.materi || '%7B%7D'));
+        bukaModalEditMateriAdmin(materi);
+      } catch (err) {
+        console.error('Gagal membuka edit:', err);
+        alert('Data pengajuan tidak bisa dibaca.');
+      }
+    }
+
+    function bukaModalEditMateriAdmin(materi) {
+      const form = document.getElementById('formEditMateriAdmin');
+      if (!form) return;
+      form.action = '/materi-approval-admin/edit/' + encodeURIComponent(materi._id || '');
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val == null ? '' : val; };
+      setVal('editAdmUnitKerja', materi.unitKerja || '');
+      setVal('editAdmPemohon', materi.pemohon || '');
+      setVal('editAdmKategori', materi.kategori || 'Purchase Requisition (PR)');
+      setVal('editAdmVendor', materi.vendor || '');
+      setVal('editAdmUrgensi', materi.urgensi || 'Normal');
+      setVal('editAdmDeskripsi', materi.deskripsi || '');
+      const title = document.getElementById('editMateriAdminTitle');
+      if (title) title.textContent = 'Edit Pengajuan' + (materi.nomorPengajuan ? ' — ' + materi.nomorPengajuan : '');
+      document.getElementById('modalEditMateriAdmin').classList.add('open');
+    }
+
+    function tutupModalEditMateriAdmin() {
+      const modal = document.getElementById('modalEditMateriAdmin');
+      if (modal) modal.classList.remove('open');
     }
 
     function handleKlikReview(button) {

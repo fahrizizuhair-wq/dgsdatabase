@@ -118,74 +118,70 @@ app.get('/materi-approval-user', isUserAuthenticated, async (req, res) => {
   }
 });
 
+function parseMateriItems(items) {
+  let itemList = [];
+  if (Array.isArray(items)) {
+    itemList = items.filter((it) => it && (it.diskripsi || it.nama || it.namaBarang));
+  } else if (items && typeof items === 'object') {
+    itemList = Object.values(items).filter((it) => it && (it.diskripsi || it.nama || it.namaBarang));
+  }
+  return itemList.map((it, idx) => {
+    const diskripsi = String(it.diskripsi || it.nama || it.namaBarang || '').trim();
+    const jumlah = Number(String(it.jumlah || it.qty || '1').replace(/[^\d.-]/g, '')) || 1;
+    const satuan = String(it.satuan || 'Pcs').trim();
+    const hargaSatuan = Number(String(it.hargaSatuan || it.harga || '0').replace(/[^\d.-]/g, '')) || 0;
+    const subtotal = Number(String(it.subtotal || jumlah * hargaSatuan).replace(/[^\d.-]/g, '')) || jumlah * hargaSatuan;
+    return { no: idx + 1, diskripsi, jumlah, satuan, hargaSatuan, subtotal };
+  });
+}
+
+function materiPayloadFromBody(req, body, existing) {
+  const { unitKerja, pemohon, kategori, vendor, urgensi, namaMaterial, deskripsi, totalNominal, items } = body;
+  const parsedItems = parseMateriItems(items);
+  const calculatedTotal = parsedItems.reduce((acc, curr) => acc + (Number(curr.subtotal) || 0), 0);
+  const finalTotalNominal = calculatedTotal > 0 ? calculatedTotal : Math.max(0, Number(totalNominal) || 0);
+  const derivedNamaMaterial = parsedItems.length > 0 ? parsedItems.map((it) => it.diskripsi).join(', ') : String(namaMaterial || '').trim();
+  const urgensiValid = ['Rendah', 'Normal', 'Sedang', 'Tinggi', 'High', 'Kritis', 'Critical'];
+  const namaPenginput = getNamaPenginput(req);
+  return {
+    parsedItems,
+    derivedNamaMaterial,
+    data: {
+      unitKerja: String(unitKerja || '').trim(),
+      pemohon: String(pemohon || namaPenginput).trim(),
+      kategori: String(kategori || '').trim(),
+      vendor: String(vendor || '').trim(),
+      urgensi: urgensiValid.includes(urgensi) ? urgensi : (existing && existing.urgensi) || 'Normal',
+      namaMaterial: derivedNamaMaterial,
+      deskripsi: String(deskripsi || '').trim(),
+      totalNominal: finalTotalNominal,
+      items: parsedItems,
+    },
+  };
+}
+
 app.post('/materi-approval-user/add', isUserAuthenticated, upload.array('fotoMaterial', 10), async (req, res) => {
   try {
     await syncReqFilesToGridFS(req);
 
-    const { unitKerja, pemohon, kategori, vendor, urgensi, namaMaterial, deskripsi, totalNominal, items } = req.body;
-
-    // Parsing items daftar barang
-    let itemList = [];
-    if (Array.isArray(items)) {
-      itemList = items.filter((it) => it && (it.diskripsi || it.nama || it.namaBarang));
-    } else if (items && typeof items === 'object') {
-      itemList = Object.values(items).filter((it) => it && (it.diskripsi || it.nama || it.namaBarang));
-    }
-
-    const parsedItems = itemList.map((it, idx) => {
-      const diskripsi = String(it.diskripsi || it.nama || it.namaBarang || '').trim();
-      const jumlah = Number(String(it.jumlah || it.qty || '1').replace(/[^\d.-]/g, '')) || 1;
-      const satuan = String(it.satuan || 'Pcs').trim();
-      const hargaSatuan = Number(String(it.hargaSatuan || it.harga || '0').replace(/[^\d.-]/g, '')) || 0;
-      const subtotal =
-        Number(String(it.subtotal || jumlah * hargaSatuan).replace(/[^\d.-]/g, '')) || jumlah * hargaSatuan;
-      return {
-        no: idx + 1,
-        diskripsi,
-        jumlah,
-        satuan,
-        hargaSatuan,
-        subtotal,
-      };
-    });
-
-    const calculatedTotal = parsedItems.reduce((acc, curr) => acc + (Number(curr.subtotal) || 0), 0);
-    const finalTotalNominal = calculatedTotal > 0 ? calculatedTotal : Math.max(0, Number(totalNominal) || 0);
-
-    const derivedNamaMaterial =
-      parsedItems.length > 0 ? parsedItems.map((it) => it.diskripsi).join(', ') : String(namaMaterial || '').trim();
-
-    if (!unitKerja || !kategori || !vendor || (!derivedNamaMaterial && parsedItems.length === 0)) {
+    const { parsedItems, derivedNamaMaterial, data } = materiPayloadFromBody(req, req.body);
+    if (!data.unitKerja || !data.kategori || !data.vendor || (!derivedNamaMaterial && parsedItems.length === 0)) {
       return res.redirect('/materi-approval-user?error=1');
     }
 
     const namaPenginput = getNamaPenginput(req);
-    const urgensiValid = ['Rendah', 'Normal', 'Sedang', 'Tinggi', 'High', 'Kritis', 'Critical'];
     const tanggalPengajuan = new Date();
-
     const draft = new MateriApproval({
-      nomorPengajuan: nomorPengajuanBaru(kategori, tanggalPengajuan),
+      ...data,
+      nomorPengajuan: nomorPengajuanBaru(data.kategori, tanggalPengajuan),
       tanggalPengajuan,
-      unitKerja: String(unitKerja).trim(),
-      pemohon: String(pemohon || namaPenginput).trim(),
-      kategori: String(kategori).trim(),
-      vendor: String(vendor).trim(),
-      urgensi: urgensiValid.includes(urgensi) ? urgensi : 'Normal',
-      namaMaterial: derivedNamaMaterial,
-      deskripsi: String(deskripsi || '').trim(),
-      totalNominal: finalTotalNominal,
       statusApproval: 'Menunggu',
       diinputOleh: namaPenginput,
-      items: parsedItems,
     });
 
     const fotoFiles = Array.isArray(req.files) ? req.files : (req.file ? [req.file] : []);
     if (fotoFiles.length > 0) {
-      draft.foto = fotoFiles.map((f) => ({
-        url: '/uploads/' + f.filename,
-        name: namaBerkasAsli(f.originalname),
-      }));
-      // backward compat
+      draft.foto = fotoFiles.map((f) => ({ url: '/uploads/' + f.filename, name: namaBerkasAsli(f.originalname) }));
       draft.fileUrl = draft.foto[0].url;
       draft.fileName = draft.foto[0].name;
     }
@@ -195,6 +191,99 @@ app.post('/materi-approval-user/add', isUserAuthenticated, upload.array('fotoMat
   } catch (err) {
     console.error('Gagal menyimpan draft pengajuan:', err);
     res.status(500).send('Gagal menyimpan draft pengajuan: ' + err.message);
+  }
+});
+
+app.post('/materi-approval-user/edit/:id', isUserAuthenticated, upload.array('fotoMaterial', 10), async (req, res) => {
+  try {
+    await syncReqFilesToGridFS(req);
+    const existing = await MateriApproval.findById(req.params.id);
+    if (!existing) return res.status(404).send('Data pengajuan tidak ditemukan.');
+
+    const { parsedItems, derivedNamaMaterial, data } = materiPayloadFromBody(req, req.body, existing);
+    if (!data.unitKerja || !data.kategori || !data.vendor) {
+      return res.redirect('/materi-approval-user?error=1');
+    }
+    // Jika form edit tidak mengirim item (mis. edit cepat admin), pertahankan item lama.
+    if (parsedItems.length === 0 && Array.isArray(existing.items) && existing.items.length > 0) {
+      data.items = existing.items;
+      data.namaMaterial = existing.namaMaterial || data.namaMaterial;
+      data.totalNominal = Number(existing.totalNominal) || data.totalNominal;
+    } else if (parsedItems.length === 0 && existing.namaMaterial) {
+      data.items = existing.items || [];
+      data.namaMaterial = existing.namaMaterial;
+      data.totalNominal = Number(existing.totalNominal) || data.totalNominal;
+    } else if (!derivedNamaMaterial && parsedItems.length === 0) {
+      return res.redirect('/materi-approval-user?error=1');
+    }
+
+    Object.assign(existing, data);
+    const fotoFiles = Array.isArray(req.files) ? req.files : (req.file ? [req.file] : []);
+    if (fotoFiles.length > 0) {
+      existing.foto = fotoFiles.map((f) => ({ url: '/uploads/' + f.filename, name: namaBerkasAsli(f.originalname) }));
+      existing.fileUrl = existing.foto[0].url;
+      existing.fileName = existing.foto[0].name;
+    }
+    await existing.save();
+    res.redirect('/materi-approval-user?diubah=1');
+  } catch (err) {
+    console.error('Gagal mengubah pengajuan:', err);
+    res.status(500).send('Gagal mengubah pengajuan: ' + err.message);
+  }
+});
+
+app.post('/materi-approval-user/delete/:id', isUserAuthenticated, async (req, res) => {
+  try {
+    await MateriApproval.findByIdAndDelete(req.params.id);
+    res.redirect('/materi-approval-user?dihapus=1');
+  } catch (err) {
+    console.error('Gagal menghapus pengajuan:', err);
+    res.status(500).send('Gagal menghapus pengajuan: ' + err.message);
+  }
+});
+
+app.post('/materi-approval-admin/edit/:id', isAdminAuthenticated, upload.array('fotoMaterial', 10), async (req, res) => {
+  try {
+    await syncReqFilesToGridFS(req);
+    const existing = await MateriApproval.findById(req.params.id);
+    if (!existing) return res.status(404).send('Data pengajuan tidak ditemukan.');
+    const { parsedItems, derivedNamaMaterial, data } = materiPayloadFromBody(req, req.body, existing);
+    if (!data.unitKerja || !data.kategori || !data.vendor) {
+      return res.redirect('/materi-approval-admin?error=1');
+    }
+    if (parsedItems.length === 0 && Array.isArray(existing.items) && existing.items.length > 0) {
+      data.items = existing.items;
+      data.namaMaterial = existing.namaMaterial || data.namaMaterial;
+      data.totalNominal = Number(existing.totalNominal) || data.totalNominal;
+    } else if (parsedItems.length === 0 && existing.namaMaterial) {
+      data.items = existing.items || [];
+      data.namaMaterial = existing.namaMaterial;
+      data.totalNominal = Number(existing.totalNominal) || data.totalNominal;
+    } else if (!derivedNamaMaterial && parsedItems.length === 0) {
+      return res.redirect('/materi-approval-admin?error=1');
+    }
+    Object.assign(existing, data);
+    const fotoFiles = Array.isArray(req.files) ? req.files : (req.file ? [req.file] : []);
+    if (fotoFiles.length > 0) {
+      existing.foto = fotoFiles.map((f) => ({ url: '/uploads/' + f.filename, name: namaBerkasAsli(f.originalname) }));
+      existing.fileUrl = existing.foto[0].url;
+      existing.fileName = existing.foto[0].name;
+    }
+    await existing.save();
+    res.redirect('/materi-approval-admin?diubah=1');
+  } catch (err) {
+    console.error('Gagal mengubah pengajuan:', err);
+    res.status(500).send('Gagal mengubah pengajuan: ' + err.message);
+  }
+});
+
+app.post('/materi-approval-admin/delete/:id', isAdminAuthenticated, async (req, res) => {
+  try {
+    await MateriApproval.findByIdAndDelete(req.params.id);
+    res.redirect('/materi-approval-admin?dihapus=1');
+  } catch (err) {
+    console.error('Gagal menghapus pengajuan:', err);
+    res.status(500).send('Gagal menghapus pengajuan: ' + err.message);
   }
 });
   }
