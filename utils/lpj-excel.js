@@ -1,6 +1,5 @@
 const path = require('path');
 const ExcelJS = require('exceljs');
-const { wrapText } = require('./textWrap');
 
 const TEMPLATE_PATH = path.join(__dirname, '..', 'templates', 'lpj-template.xlsx');
 const TEMPLATE_SHEET = 'LPJ Produksi';
@@ -60,17 +59,118 @@ function writeMerged(ws, row1, col1, row2, col2, value, opts = {}) {
   ws.getCell(row1, col1).value = value;
 }
 
-function setHeight(ws, row, entries) {
-  let lines = 1;
-  entries.forEach((entry) => {
-    if (!entry || entry.text == null) return;
-    const text = String(entry.text);
-    const size = entry.size || 12;
-    const width = COLUMN_WIDTHS[(entry.col || 1) - 1] || 10;
-    const wrapped = wrapText(text, size >= 14 ? 'bold' : 'regular', size, width * 7 - 4);
-    lines = Math.max(lines, wrapped.length || 1);
+// ============================================================
+//  AUTO-FIT: lebar kolom & tinggi baris mengikuti isi tulisan
+// ============================================================
+// Batas lebar kolom A-G. Minimum = lebar template (agar posisi logo tetap rapi),
+// maksimum = batas melebar; lebih dari itu teks turun ke bawah dan baris meninggi.
+const MAX_WIDTHS = [10, 34, 60, 16, 24, 24, 60];
+
+// Perkiraan lebar teks dalam pixel (Calibri). ExcelJS tidak bisa mengukur teks asli.
+function lebarTeks(text, font = {}) {
+  let px = 0;
+  for (const ch of text) {
+    if (/[ilIj.,:;'|! ()\[\]]/.test(ch)) px += 4.5;
+    else if (/[mwMW@%]/.test(ch)) px += 13;
+    else if (/[A-Z]/.test(ch)) px += 10;
+    else px += 8.2;
+  }
+  return px * ((font.size || 12) / 12) * (font.bold ? 1.06 : 1);
+}
+
+// Teks sebagaimana akan tampil di Excel
+function teksTampil(cell) {
+  let value = cell.value;
+  if (value && typeof value === 'object' && !(value instanceof Date)) value = value.result;
+  if (value === null || value === undefined) return '';
+  if (value instanceof Date) return '00 Agu 0000';
+  if (typeof value === 'number') {
+    const angka = Math.round(value).toLocaleString('id-ID');
+    return String(cell.numFmt || '').includes('Rp') ? `Rp  ${angka}  ` : angka;
+  }
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
+  return String(value);
+}
+
+// Meniru word wrap Excel: hitung jumlah baris teks pada lebar tertentu
+function hitungBaris(text, font, lebarPx) {
+  let total = 0;
+  text.split(/\r?\n/).forEach((paragraf) => {
+    let baris = 1;
+    let terpakai = 0;
+    paragraf.split(/(\s+)/).forEach((kata) => {
+      const w = lebarTeks(kata, font);
+      if (terpakai + w <= lebarPx) {
+        terpakai += w;
+      } else if (!kata.trim()) {
+        terpakai = lebarPx; // spasi di ujung baris
+      } else {
+        if (terpakai > 0) baris += 1;
+        // kata yang lebih panjang dari kolom akan terpotong ke baris berikutnya
+        baris += Math.ceil(w / lebarPx) - 1;
+        terpakai = w % lebarPx || lebarPx;
+      }
+    });
+    total += baris;
   });
-  ws.getRow(row).height = Math.max(17.25, lines * 15 + 2.25);
+  return total;
+}
+
+function autoFit(ws) {
+  // Kumpulkan sel (termasuk rentang merge-nya)
+  const area = new Map();
+  ws.eachRow({ includeEmpty: true }, (row, r) => {
+    row.eachCell({ includeEmpty: true }, (cell, c) => {
+      const master = cell.isMerged ? cell.master : cell;
+      const item = area.get(master.address) || { cell: master, r1: r, r2: r, c1: c, c2: c };
+      item.r2 = Math.max(item.r2, r);
+      item.c2 = Math.max(item.c2, c);
+      area.set(master.address, item);
+    });
+  });
+  const daftar = [...area.values()];
+
+  // 1. Lebar kolom (dari sel yang tidak digabung ke samping)
+  COLUMN_WIDTHS.forEach((minimum, index) => {
+    let lebar = minimum;
+    daftar.forEach(({ cell, c1, c2 }) => {
+      if (c1 !== index + 1 || c2 !== c1) return;
+      const terpanjang = Math.max(...teksTampil(cell).split(/\r?\n/).map((t) => lebarTeks(t, cell.font)));
+      let perlu = Math.ceil((terpanjang + 14) / 7);
+      // Angka & tanggal tidak boleh terpotong (####), jadi tidak dibatasi maksimum
+      const nilai = cell.value && cell.value.result !== undefined ? cell.value.result : cell.value;
+      const angka = typeof nilai === 'number' || nilai instanceof Date;
+      if (!angka) perlu = Math.min(perlu, MAX_WIDTHS[index]);
+      lebar = Math.max(lebar, perlu);
+    });
+    ws.getColumn(index + 1).width = lebar;
+  });
+
+  // 2. Tinggi baris (sel gabungan memakai total lebar kolomnya)
+  const tinggi = new Map();
+  for (let r = 1; r <= ws.rowCount; r += 1) tinggi.set(r, r >= 2 && r <= 4 ? 30 : 19.5); // baris 2-4: ruang untuk logo
+
+  // Sel satu baris diproses dulu, baru sel gabungan vertikal (mis. judul)
+  daftar.sort((a, b) => a.r2 - a.r1 - (b.r2 - b.r1));
+  daftar.forEach(({ cell, r1, r2, c1, c2 }) => {
+    const text = teksTampil(cell);
+    if (!text) return;
+    let lebarPx = -10; // padding dalam sel
+    for (let c = c1; c <= c2; c += 1) lebarPx += ws.getColumn(c).width * 7 + 5;
+    const size = (cell.font && cell.font.size) || 12;
+    const perlu = hitungBaris(text, cell.font, lebarPx) * size * 1.35 + 4;
+
+    let tersedia = 0;
+    for (let r = r1; r <= r2; r += 1) tersedia += tinggi.get(r);
+    if (perlu > tersedia) {
+      const tambahan = (perlu - tersedia) / (r2 - r1 + 1);
+      for (let r = r1; r <= r2; r += 1) tinggi.set(r, tinggi.get(r) + tambahan);
+    }
+  });
+
+  tinggi.forEach((height, r) => {
+    ws.getRow(r).height = Math.min(409, height); // 409 = batas maksimum Excel
+  });
 }
 
 function toDate(value) {
@@ -277,17 +377,12 @@ async function buildLpjWorkbook(lpj) {
   const judul = `Laporan Pertanggungjawaban (LPJ)\n${namaKegiatan}`;
 
   // ---------- JUDUL ----------
-  ws.getRow(1).height = 19.5;
   writeMerged(ws, 2, 1, 4, 7, judul, {
     font: FONT_TITLE,
     fill: FILL_NONE,
     border: BORDER_NONE,
     align: ALIGN_CENTER,
   });
-  [2, 3, 4].forEach((row) => {
-    ws.getRow(row).height = 30;
-  });
-  ws.getRow(5).height = 19.5;
 
   let row = 6;
 
@@ -297,11 +392,9 @@ async function buildLpjWorkbook(lpj) {
   writeCell(ws, row, 3, 'Uraian', { font: FONT_BOLD, align: ALIGN_CENTER });
   writeMerged(ws, row, 4, row, 6, '', { font: FONT_BOLD, align: ALIGN_CENTER });
   writeCell(ws, row, 7, 'Pencairan', { font: FONT_BOLD, align: ALIGN_CENTER, numFmt: RUPIAH_HEADER });
-  ws.getRow(row).height = 17.25;
   row += 1;
 
   writeMerged(ws, row, 1, row, 7, 'Penerimaan Dana', { font: FONT_BOLD, align: ALIGN_CENTER });
-  ws.getRow(row).height = 17.25;
   row += 1;
 
   const barisPencairanPertama = row;
@@ -311,7 +404,6 @@ async function buildLpjWorkbook(lpj) {
     writeCell(ws, row, 3, 'Belum ada pencairan dana', {});
     writeMerged(ws, row, 4, row, 6, String(lpj.kategori || ''), { align: ALIGN_CENTER });
     writeCell(ws, row, 7, 0, { align: ALIGN_RIGHT, numFmt: RUPIAH });
-    setHeight(ws, row, [{ col: 3, text: 'Belum ada pencairan dana' }]);
     row += 1;
   } else {
     data.pencairan.forEach((item, index) => {
@@ -320,7 +412,6 @@ async function buildLpjWorkbook(lpj) {
       writeCell(ws, row, 3, item.keterangan || `Pencairan ${formatTanggal(item.tanggal)}`, {});
       writeMerged(ws, row, 4, row, 6, String(lpj.kategori || ''), { align: ALIGN_CENTER });
       writeCell(ws, row, 7, item.nominal, { align: ALIGN_RIGHT, numFmt: RUPIAH });
-      setHeight(ws, row, [{ col: 3, text: item.keterangan || `Pencairan ${formatTanggal(item.tanggal)}` }]);
       row += 1;
     });
   }
@@ -339,12 +430,10 @@ async function buildLpjWorkbook(lpj) {
     { font: FONT_BOLD, align: ALIGN_RIGHT, numFmt: RUPIAH },
   );
   const barisTotalKasbon = row;
-  ws.getRow(row).height = 17.25;
   row += 1;
 
   // ---------- TABEL PENGELUARAN DANA ----------
   writeMerged(ws, row, 1, row, 7, 'Pengeluaran Dana', { font: FONT_BOLD, align: ALIGN_CENTER });
-  ws.getRow(row).height = 17.25;
   row += 1;
 
   const barisHeaderPengeluaran = row;
@@ -385,8 +474,6 @@ async function buildLpjWorkbook(lpj) {
     font: FONT_BOLD,
     align: ALIGN_CENTER,
   });
-  ws.getRow(barisHeaderPengeluaran).height = 17.25;
-  ws.getRow(barisHeaderPengeluaran2).height = 17.25;
   row += 2;
 
   // Grup biaya: BIAYA PRODUKSI lalu BIAYA OPERASIONAL.
@@ -404,7 +491,6 @@ async function buildLpjWorkbook(lpj) {
     const selTotalGrup = ws.getCell(row, 6);
     styleCell(selTotalGrup, { font: FONT_BOLD, fill: FILL_GROUP, align: ALIGN_CENTER, numFmt: RUPIAH });
     writeCell(ws, row, 7, '', { fill: FILL_GROUP });
-    ws.getRow(row).height = 17.25;
     row += 1;
 
     const barisAwalItem = row;
@@ -418,13 +504,11 @@ async function buildLpjWorkbook(lpj) {
       writeCell(ws, row, 5, 0, { align: ALIGN_RIGHT, numFmt: RUPIAH });
       writeCell(ws, row, 6, 0, { align: ALIGN_RIGHT, numFmt: RUPIAH });
       writeCell(ws, row, 7, '', {});
-      setHeight(ws, row, [{ col: 3, text: teksKosong }]);
       row += 1;
     }
     item.rows.forEach((baris, index) => {
       if (baris.placeholder) {
         for (let col = 1; col <= 7; col += 1) writeCell(ws, row, col, '', { align: ALIGN_CENTER });
-        ws.getRow(row).height = 17.25;
         row += 1;
         return;
       }
@@ -436,10 +520,6 @@ async function buildLpjWorkbook(lpj) {
       writeCell(ws, row, 5, baris.hargaSatuan, { align: ALIGN_RIGHT, numFmt: RUPIAH });
       writeCell(ws, row, 6, baris.nominal, { align: ALIGN_RIGHT, numFmt: RUPIAH });
       writeCell(ws, row, 7, baris.keterangan, {});
-      setHeight(ws, row, [
-        { col: 3, text: baris.namaItem },
-        { col: 7, text: baris.keterangan },
-      ]);
       row += 1;
     });
 
@@ -497,11 +577,10 @@ async function buildLpjWorkbook(lpj) {
   };
   writeCell(ws, row, 7, '', {});
   const barisTotalKeseluruhan = row;
-  ws.getRow(row).height = 17.25;
   row += 1;
 
   // Balance
-  writeMerged(ws, row, 1, row, 5, 'Balance', { font: FONT_BOLD, align: ALIGN_RIGHT });
+  writeMerged(ws, row, 1, row, 5, 'Balance', { font: FONT_BOLD, align: { ...ALIGN_RIGHT, indent: 1 } });
   const selBalance = ws.getCell(row, 6);
   styleCell(selBalance, { font: FONT_BOLD, align: ALIGN_RIGHT, numFmt: RUPIAH });
   ws.mergeCells(row, 6, row, 7);
@@ -510,7 +589,6 @@ async function buildLpjWorkbook(lpj) {
     formula: `G${barisTotalKasbon}-F${barisTotalKeseluruhan}`,
     result: data.totalPencairan - data.totalPengeluaran,
   };
-  ws.getRow(row).height = 17.25;
   row += 2;
 
   // ---------- SUMMARY LPJ ----------
@@ -519,7 +597,6 @@ async function buildLpjWorkbook(lpj) {
     border: BORDER_NONE,
     align: ALIGN_LEFT,
   });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
   writeCell(ws, row, 1, 'No.', { font: FONT_BOLD, align: ALIGN_CENTER });
@@ -527,7 +604,6 @@ async function buildLpjWorkbook(lpj) {
   writeCell(ws, row, 5, 'Pengeluaran', { font: FONT_BOLD, align: ALIGN_CENTER, numFmt: RUPIAH_HEADER });
   writeCell(ws, row, 6, 'Pencairan', { font: FONT_BOLD, align: ALIGN_CENTER, numFmt: RUPIAH_HEADER });
   writeCell(ws, row, 7, '', { border: BORDER_NONE });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
   const uraianSummary = String(lpj.keterangan || '').trim() || namaKegiatan;
@@ -536,7 +612,6 @@ async function buildLpjWorkbook(lpj) {
   writeCell(ws, row, 5, '', {});
   writeCell(ws, row, 6, data.totalPencairan, { align: ALIGN_RIGHT, numFmt: RUPIAH });
   writeCell(ws, row, 7, '', { border: BORDER_NONE });
-  setHeight(ws, row, [{ col: 2, text: uraianSummary }]);
   row += 1;
 
   writeCell(ws, row, 1, 2, { align: ALIGN_CENTER });
@@ -544,10 +619,9 @@ async function buildLpjWorkbook(lpj) {
   writeCell(ws, row, 5, data.totalPengeluaran, { align: ALIGN_RIGHT, numFmt: RUPIAH });
   writeCell(ws, row, 6, '', {});
   writeCell(ws, row, 7, '', { border: BORDER_NONE });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
-  writeMerged(ws, row, 1, row, 4, 'Total Lebih Bayar', { font: FONT_BOLD, fill: FILL_YELLOW, align: ALIGN_RIGHT });
+  writeMerged(ws, row, 1, row, 4, 'Total Lebih Bayar', { font: FONT_BOLD, fill: FILL_YELLOW, align: { ...ALIGN_RIGHT, indent: 1 } });
   writeMerged(ws, row, 5, row, 6, data.totalPencairan - data.totalPengeluaran, {
     font: FONT_BOLD,
     fill: FILL_YELLOW,
@@ -555,7 +629,6 @@ async function buildLpjWorkbook(lpj) {
     numFmt: RUPIAH,
   });
   writeCell(ws, row, 7, '', { border: BORDER_NONE });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
   // ---------- PENCAIRAN DANA PER TAHAP (masuk bagian Summary LPJ) ----------
@@ -564,7 +637,6 @@ async function buildLpjWorkbook(lpj) {
     border: BORDER_NONE,
     align: ALIGN_LEFT,
   });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
   writeCell(ws, row, 1, 'No.', { font: FONT_BOLD, align: ALIGN_CENTER });
@@ -572,7 +644,6 @@ async function buildLpjWorkbook(lpj) {
   writeCell(ws, row, 3, 'Tanggal', { font: FONT_BOLD, align: ALIGN_CENTER });
   writeMerged(ws, row, 4, row, 6, 'Uraian', { font: FONT_BOLD, align: ALIGN_CENTER });
   writeCell(ws, row, 7, 'Pencairan', { font: FONT_BOLD, align: ALIGN_CENTER, numFmt: RUPIAH_HEADER });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
   const daftarTahapPencairan = data.pencairan.length
@@ -585,13 +656,11 @@ async function buildLpjWorkbook(lpj) {
     const uraian = item.keterangan || 'Pencairan tahap ' + (index + 1);
     writeMerged(ws, row, 4, row, 6, uraian, {});
     writeCell(ws, row, 7, item.nominal, { align: ALIGN_RIGHT, numFmt: RUPIAH });
-    setHeight(ws, row, [{ col: 4, text: uraian }]);
     row += 1;
   });
 
   writeMerged(ws, row, 1, row, 6, 'Total Pencairan', { font: FONT_BOLD, align: ALIGN_CENTER });
   writeCell(ws, row, 7, data.totalPencairan, { font: FONT_BOLD, align: ALIGN_RIGHT, numFmt: RUPIAH });
-  ws.getRow(row).height = 19.5;
   row += 2;
 
   // ---------- SUPPORTING DOCUMENTS ----------
@@ -600,7 +669,6 @@ async function buildLpjWorkbook(lpj) {
     border: BORDER_NONE,
     align: ALIGN_LEFT,
   });
-  ws.getRow(row).height = 19.5;
   row += 1;
 
   const dokumen = [
@@ -612,7 +680,6 @@ async function buildLpjWorkbook(lpj) {
   dokumen.forEach((item) => {
     writeMerged(ws, row, 5, row, 6, item.label, { border: BORDER_BOX, align: ALIGN_LEFT });
     writeCell(ws, row, 7, item.ada, { align: ALIGN_CENTER, border: BORDER_BOX });
-    ws.getRow(row).height = 19.5;
     row += 1;
   });
 
@@ -620,14 +687,12 @@ async function buildLpjWorkbook(lpj) {
   if (data.rekapBarang.length > 0) {
     row += 1;
     writeMerged(ws, row, 1, row, 4, 'Rekap Barang', { font: FONT_SECTION, border: BORDER_NONE, align: ALIGN_LEFT });
-    ws.getRow(row).height = 19.5;
     row += 1;
 
     writeCell(ws, row, 1, 'No.', { font: FONT_BOLD, fill: FILL_CREAM, align: ALIGN_CENTER });
     writeCell(ws, row, 2, 'Nama Barang', { font: FONT_BOLD, fill: FILL_CREAM, align: ALIGN_CENTER });
     writeCell(ws, row, 3, 'Qty', { font: FONT_BOLD, fill: FILL_CREAM, align: ALIGN_CENTER });
     writeMerged(ws, row, 4, row, 7, 'Total Nominal', { font: FONT_BOLD, fill: FILL_CREAM, align: ALIGN_CENTER });
-    ws.getRow(row).height = 19.5;
     row += 1;
 
     const barisRekapAwal = row;
@@ -636,7 +701,6 @@ async function buildLpjWorkbook(lpj) {
       writeCell(ws, row, 2, item.namaItem, {});
       writeCell(ws, row, 3, item.qty, { align: ALIGN_CENTER, numFmt: QTY_FMT });
       writeMerged(ws, row, 4, row, 7, item.nominal, { align: ALIGN_RIGHT, numFmt: RUPIAH });
-      setHeight(ws, row, [{ col: 2, text: item.namaItem }]);
       row += 1;
     });
 
@@ -659,7 +723,6 @@ async function buildLpjWorkbook(lpj) {
       },
       { font: FONT_BOLD, fill: FILL_CREAM, align: ALIGN_RIGHT, numFmt: RUPIAH },
     );
-    ws.getRow(row).height = 19.5;
     row += 1;
   }
 
@@ -686,11 +749,8 @@ async function buildLpjWorkbook(lpj) {
   // Area cetak mengikuti panjang tabel
   ws.pageSetup.printArea = `A1:G${Math.max(row - 1, 1)}`;
 
-  // Pastikan tinggi minimum untuk semua baris yang terpakai
-  for (let index = 1; index <= row; index += 1) {
-    const current = ws.getRow(index);
-    if (!current.height) current.height = 17.25;
-  }
+  // Sesuaikan lebar kolom dan tinggi baris dengan isi tulisan
+  autoFit(ws);
 
   return workbook;
 }
