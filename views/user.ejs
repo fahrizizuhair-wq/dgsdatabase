@@ -1369,13 +1369,14 @@
             <th>Kontak</th>
             <th>Rating</th>
             <th>Status</th>
+            <th>Diinput Oleh</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="vendorTableBody">
           <% if (vendors.length === 0) { %>
           <tr>
-            <td colspan="8" style="text-align: center; color: #777; padding: 30px;">Belum ada data vendor.</td>
+            <td colspan="9" style="text-align: center; color: #777; padding: 30px;">Belum ada data vendor.</td>
           </tr>
           <% } else { %>
           <% vendors.forEach(v => { %>
@@ -1391,6 +1392,7 @@
                 <%= v.status %>
               </span>
             </td>
+            <td><%= v.diinputOleh || '-' %></td>
             <td>
               <% if (role !== 'guest') { %>
               <a href="/user/vendor/<%= v._id %>" class="btn-detail">Detail</a>
@@ -1428,6 +1430,10 @@
           <div class="form-group">
             <label>Nama Vendor</label>
             <input type="text" name="namaVendor" placeholder="Masukan Nama" required>
+          </div>
+          <div class="form-group">
+            <label>Diinput Oleh</label>
+            <input type="text" value="<%= typeof namaPenginput !== 'undefined' ? namaPenginput : '-' %>" readonly style="background: #f3f4f6; color: #6b7280; cursor: not-allowed;">
           </div>
           <div class="form-group">
             <label>Wilayah</label>

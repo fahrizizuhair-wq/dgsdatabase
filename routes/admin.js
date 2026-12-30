@@ -101,6 +101,7 @@ app.get('/admin', isAuthenticated, async (req, res) => {
       kategori,
       status,
       wilayah,
+      namaPenginput: getNamaPenginput(req),
     });
   } catch (err) {
     console.error('Gagal memuat data admin:', err);

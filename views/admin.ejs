@@ -1341,13 +1341,14 @@
                 <th>Kontak</th>
                 <th>Rating</th>
                 <th>Status</th>
+                <th>Diinput Oleh</th>
                 <th style="text-align: center;">Aksi</th>
               </tr>
             </thead>
             <tbody id="vendorTableBody">
               <% if (!vendors || vendors.length === 0) { %>
               <tr>
-                <td colspan="8" style="text-align: center; padding: 20px; color: #888;">Belum ada data vendor.</td>
+                <td colspan="9" style="text-align: center; padding: 20px; color: #888;">Belum ada data vendor.</td>
               </tr>
               <% } else { %>
               <% vendors.forEach((vendor) => { %>
@@ -1363,8 +1364,9 @@
                     <%= vendor.status %>
                   </span>
                 </td>
+                <td><%= vendor.diinputOleh || '-' %></td>
                 <td style="text-align: center;">
-                  <button type="button" class="btn-edit" data-id="<%= vendor._id %>" data-idvendor="<%= vendor.idVendor %>" data-namavendor="<%= vendor.namaVendor %>" data-wilayah="<%= vendor.wilayah || '' %>" data-kategori="<%= vendor.kategori %>" data-kontak="<%= vendor.kontak %>" data-rating="<%= vendor.rating %>" data-status="<%= vendor.status %>" data-deskripsi="<%= vendor.deskripsi || '' %>" onclick="openEditModalFromBtn(event, this)">Edit</button>
+                  <button type="button" class="btn-edit" data-id="<%= vendor._id %>" data-idvendor="<%= vendor.idVendor %>" data-namavendor="<%= vendor.namaVendor %>" data-wilayah="<%= vendor.wilayah || '' %>" data-kategori="<%= vendor.kategori %>" data-kontak="<%= vendor.kontak %>" data-rating="<%= vendor.rating %>" data-status="<%= vendor.status %>" data-deskripsi="<%= vendor.deskripsi || '' %>" data-diinputoleh="<%= vendor.diinputOleh || '' %>" onclick="openEditModalFromBtn(event, this)">Edit</button>
                   <form action="/admin/vendor/delete/<%= vendor._id %>" method="POST" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus vendor <%= vendor.namaVendor %>?');">
                     <button type="submit" class="btn-delete" onclick="event.stopPropagation();">Hapus</button>
                   </form>
@@ -1396,6 +1398,7 @@
           <input type="text" name="idVendor" value="<%= typeof nextIdVendor !== 'undefined' ? nextIdVendor : 'VND-003' %>" required>
         </div>
         <div class="form-group"><label>Nama Vendor</label><input type="text" name="namaVendor" placeholder="Masukan Nama" required></div>
+        <div class="form-group"><label>Diinput Oleh</label><input type="text" value="<%= typeof namaPenginput !== 'undefined' ? namaPenginput : '-' %>" readonly style="background:#f3f4f6;color:#6b7280;cursor:not-allowed;"></div>
         <div class="form-group">
           <label>Wilayah</label>
           <select name="wilayah">
@@ -1460,6 +1463,7 @@
       <form id="editForm" method="POST" enctype="multipart/form-data">
         <div class="form-group"><label>ID Vendor</label><input type="text" id="editIdVendor" name="idVendor" required></div>
         <div class="form-group"><label>Nama Vendor</label><input type="text" id="editNamaVendor" name="namaVendor" required></div>
+        <div class="form-group"><label>Diinput Oleh</label><input type="text" id="editDiinputOleh" readonly style="background:#f3f4f6;color:#6b7280;cursor:not-allowed;" placeholder="-"></div>
         <div class="form-group">
           <label>Wilayah</label>
           <select id="editWilayah" name="wilayah">
@@ -1534,6 +1538,7 @@
       const rating = btn.getAttribute('data-rating');
       const status = btn.getAttribute('data-status');
       const deskripsi = btn.getAttribute('data-deskripsi');
+      const diinputOleh = btn.getAttribute('data-diinputoleh') || '';
 
       document.getElementById('editForm').action = '/admin/vendor/edit/' + id;
       document.getElementById('editIdVendor').value = idVendor;
@@ -1544,6 +1549,8 @@
       document.getElementById('editRating').value = rating || 5;
       document.getElementById('editStatus').value = status;
       document.getElementById('editDeskripsi').value = deskripsi || '';
+      const editDiinput = document.getElementById('editDiinputOleh');
+      if (editDiinput) editDiinput.value = diinputOleh || '-';
       document.getElementById('editVendorModal').style.display = 'flex';
     }
 

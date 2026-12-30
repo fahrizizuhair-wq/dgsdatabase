@@ -54,6 +54,7 @@ app.get('/user', async (req, res) => {
       status,
       wilayah,
       role: peranDariSesi(req),
+      namaPenginput: getNamaPenginput(req),
     });
   } catch (err) {
     console.error('Gagal memuat data user:', err);
@@ -77,6 +78,7 @@ app.post('/user/vendor/add', upload.array('foto', 10), async (req, res) => {
       status: status || 'Review',
       deskripsi: deskripsi || '',
       foto: fotoFiles,
+      diinputOleh: getNamaPenginput(req),
     });
 
     await newVendor.save();

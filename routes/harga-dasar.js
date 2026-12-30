@@ -116,11 +116,41 @@ app.post('/harga-dasar/add', uploadMultiple, async (req, res) => {
       gambar: fotoBarang,
     });
 
-    await newItem.save();
+    try {
+      await newItem.save();
+    } catch (saveErr) {
+      if (saveErr && saveErr.code === 11000) {
+        const kp = saveErr.keyPattern ? Object.keys(saveErr.keyPattern) : [];
+        const isGlobalIdOnly = kp.length === 1 && kp[0] === 'idBarang';
+        if (isGlobalIdOnly) {
+          try {
+            const indexes = await HargaDasar.collection.indexes();
+            for (const idx of indexes) {
+              const keys = Object.keys(idx.key || {});
+              if (keys.length === 1 && keys[0] === 'idBarang' && idx.unique) {
+                await HargaDasar.collection.dropIndex(idx.name);
+              }
+            }
+          } catch (_) {}
+          await newItem.save();
+        } else {
+          const tujuan = normalizedProjectId ? `/harga-dasar/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar?gagal=duplikat_id';
+          return res.redirect(tujuan);
+        }
+      } else {
+        throw saveErr;
+      }
+    }
     const tujuan = normalizedProjectId ? `/harga-dasar/project/${normalizedProjectId}?simpan=1` : '/harga-dasar?simpan=1';
     res.redirect(tujuan);
   } catch (err) {
     console.error('Error tambah harga dasar:', err);
+    if (err && err.code === 11000) {
+      const pid = req.body && req.body.projectId;
+      const ok = pid && mongoose.Types.ObjectId.isValid(String(pid));
+      const tujuan = ok ? `/harga-dasar/project/${pid}?gagal=duplikat_id` : '/harga-dasar?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
     res.status(500).send('Gagal menambah harga dasar: ' + err.message);
   }
 });
@@ -165,11 +195,40 @@ app.post('/harga-dasar/edit/:id', uploadMultiple, async (req, res) => {
       updateData.gambar = req.files.map((f) => f.filename);
     }
 
-    const updated = await HargaDasar.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    let updated;
+    try {
+      updated = await HargaDasar.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    } catch (saveErr) {
+      if (saveErr && saveErr.code === 11000) {
+        const kp = saveErr.keyPattern ? Object.keys(saveErr.keyPattern) : [];
+        const isGlobalIdOnly = kp.length === 1 && kp[0] === 'idBarang';
+        if (isGlobalIdOnly) {
+          try {
+            const indexes = await HargaDasar.collection.indexes();
+            for (const idx of indexes) {
+              const keys = Object.keys(idx.key || {});
+              if (keys.length === 1 && keys[0] === 'idBarang' && idx.unique) {
+                await HargaDasar.collection.dropIndex(idx.name);
+              }
+            }
+          } catch (_) {}
+          updated = await HargaDasar.findByIdAndUpdate(req.params.id, updateData, { new: true });
+        } else {
+          const tujuan = normalizedProjectId ? `/harga-dasar/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar?gagal=duplikat_id';
+          return res.redirect(tujuan);
+        }
+      } else {
+        throw saveErr;
+      }
+    }
     const tujuan = updated && updated.projectId ? `/harga-dasar/project/${updated.projectId}?edit=1` : '/harga-dasar?edit=1';
     res.redirect(tujuan);
   } catch (err) {
     console.error(err);
+    if (err && err.code === 11000) {
+      const tujuan = req.body ? '/harga-dasar?gagal=duplikat_id' : '/harga-dasar?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
     res.status(500).send('Gagal memperbarui data.');
   }
 });
@@ -282,11 +341,41 @@ app.post('/harga-dasar-user/add', uploadMultiple, async (req, res) => {
       gambar: fotoBarang,
     });
 
-    await newItem.save();
+    try {
+      await newItem.save();
+    } catch (saveErr) {
+      if (saveErr && saveErr.code === 11000) {
+        const kp = saveErr.keyPattern ? Object.keys(saveErr.keyPattern) : [];
+        const isGlobalIdOnly = kp.length === 1 && kp[0] === 'idBarang';
+        if (isGlobalIdOnly) {
+          try {
+            const indexes = await HargaDasar.collection.indexes();
+            for (const idx of indexes) {
+              const keys = Object.keys(idx.key || {});
+              if (keys.length === 1 && keys[0] === 'idBarang' && idx.unique) {
+                await HargaDasar.collection.dropIndex(idx.name);
+              }
+            }
+          } catch (_) {}
+          await newItem.save();
+        } else {
+          const tujuan = normalizedProjectId ? `/harga-dasar-user/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar-user?gagal=duplikat_id';
+          return res.redirect(tujuan);
+        }
+      } else {
+        throw saveErr;
+      }
+    }
     const tujuan = normalizedProjectId ? `/harga-dasar-user/project/${normalizedProjectId}?simpan=1` : '/harga-dasar-user?simpan=1';
     res.redirect(tujuan);
   } catch (err) {
     console.error('Error tambah harga dasar user:', err);
+    if (err && err.code === 11000) {
+      const pid = req.body && req.body.projectId;
+      const ok = pid && mongoose.Types.ObjectId.isValid(String(pid));
+      const tujuan = ok ? `/harga-dasar-user/project/${pid}?gagal=duplikat_id` : '/harga-dasar-user?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
     res.status(500).send('Gagal menambah harga dasar: ' + err.message);
   }
 });
@@ -331,11 +420,41 @@ app.post('/harga-dasar-user/edit/:id', uploadMultiple, async (req, res) => {
       updateData.gambar = req.files.map((f) => f.filename);
     }
 
-    const updated = await HargaDasar.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    let updated;
+    try {
+      updated = await HargaDasar.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    } catch (saveErr) {
+      if (saveErr && saveErr.code === 11000) {
+        const kp = saveErr.keyPattern ? Object.keys(saveErr.keyPattern) : [];
+        const isGlobalIdOnly = kp.length === 1 && kp[0] === 'idBarang';
+        if (isGlobalIdOnly) {
+          try {
+            const indexes = await HargaDasar.collection.indexes();
+            for (const idx of indexes) {
+              const keys = Object.keys(idx.key || {});
+              if (keys.length === 1 && keys[0] === 'idBarang' && idx.unique) {
+                await HargaDasar.collection.dropIndex(idx.name);
+              }
+            }
+          } catch (_) {}
+          updated = await HargaDasar.findByIdAndUpdate(req.params.id, updateData, { new: true });
+        } else {
+          const tujuan = normalizedProjectId ? `/harga-dasar-user/project/${normalizedProjectId}?gagal=duplikat_id` : '/harga-dasar-user?gagal=duplikat_id';
+          return res.redirect(tujuan);
+        }
+      } else {
+        throw saveErr;
+      }
+    }
     const tujuan = updated && updated.projectId ? `/harga-dasar-user/project/${updated.projectId}?edit=1` : '/harga-dasar-user?edit=1';
     res.redirect(tujuan);
   } catch (err) {
     console.error(err);
+    if (err && err.code === 11000) {
+      const pid = current && current.projectId;
+      const tujuan = pid ? `/harga-dasar-user/project/${pid}?gagal=duplikat_id` : '/harga-dasar-user?gagal=duplikat_id';
+      return res.redirect(tujuan);
+    }
     res.status(500).send('Gagal memperbarui data.');
   }
 });
