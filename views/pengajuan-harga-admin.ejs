@@ -1038,7 +1038,7 @@
       var PH_DUPLIKAT = <%- JSON.stringify(Boolean(typeof duplikat !== 'undefined' && duplikat)) %>;
       var PH_EDIT = <%- JSON.stringify(Boolean(typeof edit !== 'undefined' && edit)) %>;
       var PH_HAPUS = <%- JSON.stringify(Boolean(typeof hapus !== 'undefined' && hapus)) %>;
-      var PH_GAGAL = <%- JSON.stringify(Boolean(typeof gagal !== 'undefined' && gagal)) %>;
+      var PH_GAGAL = <%- JSON.stringify(typeof gagal !== 'undefined' && gagal ? String(gagal) : '') %>;
       var PH_STATUS_UBAH = <%- JSON.stringify(Boolean(typeof statusUbah !== 'undefined' && statusUbah)) %>;
       var PH_DETAIL_ID = null;
 
@@ -1720,7 +1720,13 @@
         if (PH_EDIT) tampilToast('Pengajuan harga berhasil diubah.');
         if (PH_HAPUS) tampilToast('Pengajuan harga berhasil dihapus.');
         if (PH_STATUS_UBAH) tampilToast('Status pengajuan harga berhasil diperbarui.');
-        if (PH_GAGAL) tampilToast('Gagal menyimpan data. Periksa kembali input Anda.', 'gagal');
+        if (PH_GAGAL) {
+          var pesanGagal = 'Gagal menyimpan data. Periksa kembali input Anda.';
+          if (PH_GAGAL === 'file_terlalu_besar') pesanGagal = 'Ukuran foto terlalu besar. Maksimal 15 MB per foto. Kompres/resize foto lalu coba lagi.';
+          else if (PH_GAGAL === 'terlalu_banyak_file') pesanGagal = 'Jumlah foto melebihi batas (maksimal 5 foto).';
+          else if (PH_GAGAL === 'upload') pesanGagal = 'Gagal upload foto. Pastikan file berupa gambar (JPG/PNG/WebP).';
+          tampilToast(pesanGagal, 'gagal');
+        }
       });
 
       document.addEventListener('keydown', function (e) {

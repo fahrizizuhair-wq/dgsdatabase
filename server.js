@@ -674,10 +674,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 const uploadMultiple = upload.array('foto'); // DIPERBAIKI: Koma menggantung dihapus
 
-// Upload khusus foto produk Pengajuan Harga (wajib gambar, maksimal 5 file)
+// Upload khusus foto produk Pengajuan Harga (wajib gambar, maksimal 5 file, maks 15MB/file)
 const uploadFotoPengajuan = multer({
   storage,
-  limits: { files: 5, fileSize: 5 * 1024 * 1024 },
+  limits: { files: 5, fileSize: 15 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (/^image\//i.test(file.mimetype || '')) return cb(null, true);
     return cb(new Error('Foto produk harus berupa file gambar (JPG, PNG, WebP).'));
@@ -1137,10 +1137,13 @@ function jalankanUploadFotoPengajuan(req, res, next) {
       const peran = peranPengajuanHarga(req);
       const baseUrl = dasarUrlPengajuanHarga(req, peran);
       const idProject = req.body && req.body.projectId;
+      const kodeGagal = err.code === 'LIMIT_FILE_SIZE'
+        ? 'file_terlalu_besar'
+        : (err.code === 'LIMIT_FILE_COUNT' ? 'terlalu_banyak_file' : 'upload');
       const tujuanGagal =
         idProject && mongoose.Types.ObjectId.isValid(String(idProject))
-          ? `${urlProjectPengajuanHarga(req, idProject, peran)}?gagal=1`
-          : `${baseUrl}?gagal=1`;
+          ? `${urlProjectPengajuanHarga(req, idProject, peran)}?gagal=${kodeGagal}`
+          : `${baseUrl}?gagal=${kodeGagal}`;
 
       console.error('Error upload foto pengajuan harga:', err.code || err.name, err.message);
       return res.redirect(tujuanGagal);
@@ -1208,7 +1211,7 @@ async function renderPengajuanHarga(req, res, role, idProject) {
       edit: req.query.edit === '1',
       hapus: req.query.hapus === '1',
       statusUbah: req.query.status === '1',
-      gagal: req.query.gagal === '1',
+      gagal: req.query.gagal ? String(req.query.gagal) : '',
     });
   } catch (err) {
     console.error('Gagal memuat pengajuan harga:', err);
