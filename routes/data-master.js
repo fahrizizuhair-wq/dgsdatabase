@@ -78,6 +78,54 @@ app.get('/export-vendor-excel', async (req, res) => {
   }
 });
 
+app.get('/export-vendor-kain-excel', async (req, res) => {
+  try {
+    const dataVendor = await DataBahanKain.find({}).sort({ idVendor: 1, _id: 1 }).lean();
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Data Vendor Kain');
+
+    worksheet.columns = [
+      { header: 'No', key: 'no', width: 8 },
+      { header: 'ID Vendor', key: 'idVendor', width: 15 },
+      { header: 'Nama Vendor', key: 'namaVendor', width: 28 },
+      { header: 'Wilayah', key: 'wilayah', width: 18 },
+      { header: 'Kategori Supply', key: 'kategoriSupply', width: 20 },
+      { header: 'Kontak', key: 'kontak', width: 18 },
+      { header: 'Rating', key: 'rating', width: 10 },
+      { header: 'Status', key: 'status', width: 12 },
+      { header: 'Deskripsi', key: 'deskripsi', width: 35 },
+      { header: 'Diinput Oleh', key: 'diinputOleh', width: 20 },
+    ];
+
+    dataVendor.forEach((vendor, index) => {
+      worksheet.addRow({
+        no: index + 1,
+        idVendor: vendor.idVendor || vendor.vendorId || '-',
+        namaVendor: vendor.namaVendor || '-',
+        wilayah: vendor.wilayah || '-',
+        kategoriSupply: vendor.kategoriSupply || '-',
+        kontak: vendor.kontak || '-',
+        rating: vendor.rating != null ? vendor.rating : '-',
+        status: vendor.status || '-',
+        deskripsi: vendor.deskripsi || '-',
+        diinputOleh: vendor.diinputOleh || '-',
+      });
+    });
+
+    const headerRow = worksheet.getRow(1);
+    headerRow.font = { bold: true, size: 12 };
+    headerRow.height = 24;
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename=Data_Vendor_Kain.xlsx');
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (error) {
+    console.error('Error ekspor vendor kain:', error);
+    res.status(500).send('Terjadi kesalahan saat mengunduh data vendor kain.');
+  }
+});
+
 app.get('/export-harga-dasar-excel', async (req, res) => {
   try {
     const filter = {};

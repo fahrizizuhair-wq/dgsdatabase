@@ -664,7 +664,12 @@
             placeholder="Cari vendor..."
             onkeyup="filterVendor()"
           />
-          <button type="button" class="btn-add" onclick="openAddModal()">+ Tambah Vendor</button>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <a href="/export-vendor-kain-excel" class="btn-add" style="background:#166534; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+              <i class="fa-solid fa-file-excel"></i> <span>Export Excel</span>
+            </a>
+            <button type="button" class="btn-add" onclick="openAddModal()">+ Tambah Vendor</button>
+          </div>
         </div>
 
         <div class="table-responsive-container">
