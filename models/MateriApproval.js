@@ -18,10 +18,11 @@ const materiApprovalSchema = new mongoose.Schema(
     },
     statusApproval: {
       type: String,
-      enum: ['Draft', 'Menunggu', 'Menunggu Persetujuan', 'Sedang Ditinjau', 'Disetujui', 'Ditolak'],
+      enum: ['Draft', 'Menunggu', 'Menunggu Persetujuan', 'Sedang Ditinjau', 'Disetujui', 'Ditolak', 'Direvisi'],
       default: 'Menunggu',
     },
     catatan: { type: String, default: '' },
+    catatanRevisi: { type: String, default: '' },
     diinputOleh: { type: String, default: '' },
     fileUrl: { type: String, default: '' },
     fileName: { type: String, default: '' },

@@ -16,6 +16,7 @@ app.get('/materi-approval-admin', async (req, res) => {
       if (!teks) return true;
       if (['disetujui', 'approved', 'selesai'].includes(teks)) return false;
       if (['ditolak', 'rejected'].includes(teks)) return false;
+      if (['direvisi', 'revisi', 'perlu revisi'].includes(teks)) return true;
       return true;
     };
     const isDisetujui = (s) => {
@@ -48,22 +49,40 @@ app.get('/materi-approval-admin', async (req, res) => {
   }
 });
 
-app.post('/materi-approval-admin/update-status/:id', async (req, res) => {
+app.post('/materi-approval-admin/update-status/:id', isAdminAuthenticated, async (req, res) => {
   try {
     const { id } = req.params;
-    const { statusApproval } = req.body;
+    const statusApproval = String((req.body && req.body.statusApproval) || '').trim();
+    const catatanRevisi = String((req.body && req.body.catatanRevisi) || '').trim();
 
-    if (!['Disetujui', 'Ditolak', 'Menunggu Persetujuan'].includes(statusApproval)) {
+    if (!['Disetujui', 'Ditolak', 'Direvisi', 'Menunggu Persetujuan'].includes(statusApproval)) {
       return res.status(400).json({ success: false, message: 'Status tidak valid.' });
     }
 
-    const updated = await MateriApproval.findByIdAndUpdate(id, { statusApproval }, { new: true });
+    if (statusApproval === 'Direvisi' && !catatanRevisi) {
+      return res.status(400).json({ success: false, message: 'Catatan hal yang perlu direvisi wajib diisi.' });
+    }
+
+    const update = { statusApproval };
+    if (statusApproval === 'Direvisi') {
+      update.catatanRevisi = catatanRevisi;
+    } else {
+      update.catatanRevisi = '';
+    }
+
+    const updated = await MateriApproval.findByIdAndUpdate(id, update, { new: true });
 
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Data pengajuan tidak ditemukan.' });
     }
 
-    res.json({ success: true, message: 'Status berhasil diperbarui.', data: updated });
+    res.json({
+      success: true,
+      message: statusApproval === 'Direvisi'
+        ? 'Catatan revisi berhasil dikirim ke pemohon.'
+        : 'Status berhasil diperbarui.',
+      data: updated,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: 'Gagal memperbarui status di server.' });
@@ -80,6 +99,7 @@ app.get('/materi-approval-user', isUserAuthenticated, async (req, res) => {
       if (!teks) return true;
       if (['disetujui', 'approved', 'selesai'].includes(teks)) return false;
       if (['ditolak', 'rejected'].includes(teks)) return false;
+      if (['direvisi', 'revisi', 'perlu revisi'].includes(teks)) return true;
       return true;
     };
     const isDisetujui = (s) => {

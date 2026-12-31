@@ -425,6 +425,7 @@
     .status-menunggu { background: #fef3c7; color: #a16207; }
     .status-disetujui { background: #dcfce7; color: #15803d; }
     .status-ditolak { background: #fee2e2; color: #b91c1c; }
+    .status-revisi { background: #ffedd5; color: #c2410c; }
 
     /* TOMBOL REVIEW & OTORISASI */
     .btn-review {
@@ -956,7 +957,10 @@
                      'Disetujui': 'status-disetujui',
                      'Approved': 'status-disetujui',
                      'Ditolak': 'status-ditolak',
-                     'Rejected': 'status-ditolak'
+                     'Rejected': 'status-ditolak',
+                     'Direvisi': 'status-revisi',
+                     'Revisi': 'status-revisi',
+                     'Perlu Revisi': 'status-revisi'
                    }[materi.statusApproval] || 'status-menunggu';
 
                    const teksCari = [
@@ -1003,6 +1007,10 @@
                     <% } else if (['ditolak', 'rejected'].includes(statusMateri)) { %>
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
                         <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                      </svg>
+                    <% } else if (['direvisi', 'revisi', 'perlu revisi'].includes(statusMateri)) { %>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
+                        <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                       </svg>
                     <% } else { %>
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
@@ -1160,12 +1168,40 @@
         </div>
       </div>
 
+      <div id="valCatatanRevisiWrap" style="display:none;margin-top:16px;padding:14px 16px;border-radius:12px;border:1.5px solid #fed7aa;background:#fff7ed;">
+        <div style="font-size:12px;font-weight:800;color:#c2410c;margin-bottom:6px;">Catatan Revisi Sebelumnya (untuk pemohon)</div>
+        <div id="valCatatanRevisiAdmin" style="font-size:13px;color:#7c2d12;line-height:1.6;white-space:pre-wrap;"></div>
+      </div>
+
       <div class="modal-rev-footer">
         <div class="modal-rev-author-info">Verifikasi dilakukan oleh: <strong>Admin</strong></div>
         <div class="modal-rev-actions">
-          <button type="button" class="btn-rev-reject" onclick="ubahStatus('Ditolak')">Tolak Pengajuan</button>
+          <button type="button" class="btn-rev-reject" onclick="bukaModalRevisi()">Revisi Pengajuan</button>
           <button type="button" class="btn-rev-approve" onclick="ubahStatus('Disetujui')">Setujui Pengadaan</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Catatan Revisi -->
+  <div class="modal" id="modalRevisi" onclick="if (event.target === this) tutupModalRevisi();" style="z-index: 1300;">
+    <div class="modal-content" style="max-width: 540px; padding: 26px 28px;">
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;">
+        <div style="width:40px;height:40px;border-radius:10px;background:#ffedd5;color:#c2410c;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div>
+          <h3 style="margin:0;font-size:17px;font-weight:800;color:#0f172a;">Revisi Pengajuan</h3>
+          <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Tuliskan hal-hal yang perlu direvisi. Catatan ini akan tampil pada detail pengajuan di halaman user.</p>
+        </div>
+        <button type="button" onclick="tutupModalRevisi()" aria-label="Tutup" style="margin-left:auto;border:none;background:#f8fafc;color:#475569;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:700;">X</button>
+      </div>
+      <label for="inputCatatanRevisi" style="display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:8px;">Catatan Hal yang Perlu Direvisi <span style="color:#dc2626;">*</span></label>
+      <textarea id="inputCatatanRevisi" rows="5" placeholder="Contoh: Mohon melengkapi spesifikasi material dan memperbarui foto barang..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;color:#0f172a;resize:vertical;outline:none;"></textarea>
+      <div id="errorCatatanRevisi" style="display:none;margin-top:8px;font-size:12px;font-weight:600;color:#b91c1c;">Catatan revisi wajib diisi sebelum dikirim.</div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #f1f5f9;">
+        <button type="button" onclick="tutupModalRevisi()" style="padding:9px 16px;border-radius:8px;border:1px solid #dbe3ee;background:#fff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Batal</button>
+        <button type="button" id="btnKirimRevisi" onclick="kirimRevisi()" style="padding:9px 18px;border-radius:8px;border:1.5px solid #c2410c;background:#c2410c;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;">Kirim Revisi</button>
       </div>
     </div>
   </div>
@@ -1294,6 +1330,14 @@
       const deskripsi = (materi.deskripsi || materi.catatan || '').trim();
       document.getElementById('valCatatanPemohon').textContent = deskripsi ? `"${deskripsi}"` : 'Tidak ada deskripsi tambahan.';
 
+      const catatanRev = String(materi.catatanRevisi || '').trim();
+      const revWrap = document.getElementById('valCatatanRevisiWrap');
+      const revTeks = document.getElementById('valCatatanRevisiAdmin');
+      if (revWrap && revTeks) {
+        revTeks.textContent = catatanRev || '';
+        revWrap.style.display = catatanRev ? 'block' : 'none';
+      }
+
       // Foto (mendukung banyak foto, fallback ke fileUrl/fileName lama)
       let fotos = [];
       if (Array.isArray(materi.foto) && materi.foto.length > 0) {
@@ -1353,6 +1397,62 @@
       document.getElementById('modalReview').classList.remove('open');
     }
 
+    function bukaModalRevisi() {
+      const id = document.getElementById('reviewId') ? document.getElementById('reviewId').value : '';
+      if (!id) {
+        alert('Pilih pengajuan terlebih dahulu.');
+        return;
+      }
+      const input = document.getElementById('inputCatatanRevisi');
+      const err = document.getElementById('errorCatatanRevisi');
+      if (input) input.value = '';
+      if (err) err.style.display = 'none';
+      document.getElementById('modalRevisi').classList.add('open');
+      if (input) input.focus();
+    }
+
+    function tutupModalRevisi() {
+      document.getElementById('modalRevisi').classList.remove('open');
+    }
+
+    async function kirimRevisi() {
+      const id = document.getElementById('reviewId').value;
+      if (!id) return;
+      const input = document.getElementById('inputCatatanRevisi');
+      const err = document.getElementById('errorCatatanRevisi');
+      const catatanRevisi = String(input ? input.value : '').trim();
+      if (!catatanRevisi) {
+        if (err) err.style.display = 'block';
+        if (input) input.focus();
+        return;
+      }
+      if (err) err.style.display = 'none';
+      const btn = document.getElementById('btnKirimRevisi');
+      if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+
+      try {
+        const response = await fetch(`/materi-approval-admin/update-status/${id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ statusApproval: 'Direvisi', catatanRevisi })
+        });
+        const result = await response.json();
+        if (response.ok && result.success) {
+          tutupModalRevisi();
+          tutupModalReview();
+          alert('Catatan revisi berhasil dikirim ke pemohon.');
+          location.reload();
+        } else {
+          alert(result.message || 'Gagal mengirim catatan revisi.');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Gagal mengirim catatan revisi. Periksa koneksi server.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Kirim Revisi'; }
+      }
+    }
+
     async function ubahStatus(statusBaru) {
       const id = document.getElementById('reviewId').value;
       if (!id) return;
@@ -1386,6 +1486,7 @@
       const teks = String(status || '').trim().toLowerCase();
       if (['disetujui', 'approved', 'selesai'].includes(teks)) return 'Disetujui';
       if (['ditolak', 'rejected'].includes(teks)) return 'Ditolak';
+      if (['direvisi', 'revisi', 'perlu revisi'].includes(teks)) return 'Menunggu';
       return 'Menunggu';
     }
 
@@ -1427,7 +1528,11 @@
     }
 
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') tutupModalReview();
+      if (event.key === 'Escape') {
+        const modalRevisi = document.getElementById('modalRevisi');
+        if (modalRevisi && modalRevisi.classList.contains('open')) tutupModalRevisi();
+        else tutupModalReview();
+      }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
