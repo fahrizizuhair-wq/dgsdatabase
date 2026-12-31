@@ -620,10 +620,6 @@
         background: #fee2e2;
         color: #b91c1c;
       }
-      .status-revisi {
-        background: #ffedd5;
-        color: #c2410c;
-      }
 
       .empty-state {
         text-align: center;
@@ -1101,17 +1097,6 @@
     .card-grid.card-grid-approval .stat-card{height:100%;margin:0;}
     @media (max-width: 1100px){.card-grid.card-grid-approval{grid-template-columns:repeat(2,minmax(0,1fr));}}
     @media (max-width: 700px){.card-grid.card-grid-approval{grid-template-columns:1fr;}}
-
-    /* Aksi icon-only materi approval */
-    .aksi-materi-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-aksi-materi { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #dbe3ee; background: #fff; color: #64748b; cursor: pointer; transition: all .18s ease; padding: 0; }
-    .btn-aksi-materi:hover { transform: translateY(-1px); }
-    .btn-aksi-evaluasi { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
-    .btn-aksi-evaluasi:hover { background: #dbeafe; }
-    .btn-aksi-edit { color: #b45309; border-color: #fde68a; background: #fffbeb; }
-    .btn-aksi-edit:hover { background: #fef3c7; }
-    .btn-aksi-hapus { color: #dc2626; border-color: #fecaca; background: #fff1f2; }
-    .btn-aksi-hapus:hover { background: #fee2e2; }
   </style>
     <link rel="stylesheet" href="/css/stat-cards.css" />
     <link rel="stylesheet" href="/css/sidebar.css" />
@@ -1606,8 +1591,7 @@
               kelasUrgensi = { 'Critical': 'urgensi-kritis', 'High': 'urgensi-tinggi', 'Normal': 'urgensi-normal'
               }[materi.urgensi] || 'urgensi-normal'; const kelasStatus = { 'Draft': 'status-menunggu', 'Menunggu':
               'status-menunggu', 'Menunggu Persetujuan': 'status-menunggu', 'Sedang Ditinjau': 'status-menunggu',
-              'Disetujui': 'status-disetujui', 'Ditolak': 'status-ditolak',
-              'Direvisi': 'status-revisi', 'Revisi': 'status-revisi', 'Perlu Revisi': 'status-revisi' }[materi.statusApproval] ||
+              'Disetujui': 'status-disetujui', 'Ditolak': 'status-ditolak' }[materi.statusApproval] ||
               'status-menunggu'; // Mengambil nama barang (mendukung input single namaMaterial atau multi-item items)
               let namaBarangTampil = materi.namaMaterial || '-'; if (materi.items && Array.isArray(materi.items) &&
               materi.items.length > 0) { namaBarangTampil = materi.items[0].diskripsi || materi.namaMaterial || '-'; }
@@ -1662,10 +1646,6 @@
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
                         <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
                       </svg>
-                    <% } else if (['direvisi', 'revisi', 'perlu revisi'].includes(statusMateri)) { %>
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
-                        <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-                      </svg>
                     <% } else { %>
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
                         <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
@@ -1674,24 +1654,11 @@
 
                     <span><%= materi.statusApproval || 'Menunggu' %></span>
                   </span>
-                  <% if (materi.catatanRevisi && String(materi.catatanRevisi).trim()) { %>
-                    <div style="margin-top:5px;font-size:10.5px;font-weight:700;color:#c2410c;">Ada catatan revisi &mdash; klik ikon mata</div>
-                  <% } %>
                 </td>
                 <td data-label="Aksi" style="text-align:center;">
-                  <div class="aksi-materi-wrap">
-                    <button type="button" class="btn-aksi-materi btn-aksi-evaluasi" title="Evaluasi" aria-label="Evaluasi" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleKlikReviewUser(this)">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                    <button type="button" class="btn-aksi-materi btn-aksi-edit" title="Edit" aria-label="Edit" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleEditMateri(this)">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
-                    </button>
-                    <form action="/materi-approval-user/delete/<%= materi._id %>" method="POST" style="display:inline;" onsubmit="return confirmHapusMateri(event, this);">
-                      <button type="submit" class="btn-aksi-materi btn-aksi-hapus" title="Hapus" aria-label="Hapus">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                      </button>
-                    </form>
-                  </div>
+                  <button type="button" class="btn-review-user" data-materi="<%= encodeURIComponent(JSON.stringify(materi)) %>" onclick="handleKlikReviewUser(this)" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid #dbe3ee;background:#fff;color:#7a1b1b;font-size:12px;font-weight:700;cursor:pointer;">
+                    Evaluasi
+                  </button>
                 </td>
               </tr>
               <% }); %>
@@ -1764,18 +1731,10 @@
           </div>
         </div>
 
-        <div id="uCatatanRevisiBox" style="display:none;margin-bottom:18px;padding:14px 16px;border:1.5px solid #fdba74;border-radius:12px;background:#fff7ed;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span style="font-size:13px;font-weight:800;color:#9a3412;">Catatan Revisi dari Admin</span>
-          </div>
-          <div id="uValCatatanRevisi" style="font-size:13px;color:#7c2d12;line-height:1.7;white-space:pre-wrap;"></div>
-        </div>
-
-        <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:#0f172a;">Spesifikasi Material / Barang</div>
+        <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:#0f172a;">Rincian Barang / Material</div>
         <div style="border:1px solid #eef2f7;border-radius:12px;overflow:hidden;margin-bottom:18px;">
           <table style="width:100%;border-collapse:collapse;">
-            <thead><tr><th style="text-align:left;padding:10px 14px;background:#fafafa;font-size:11px;color:#64748b;border-bottom:1px solid #eef2f7;">SPESIFIKASI</th></tr></thead>
+            <thead><tr><th style="text-align:left;padding:10px 14px;background:#fafafa;font-size:11px;color:#64748b;border-bottom:1px solid #eef2f7;">Nama Barang</th></tr></thead>
             <tbody id="uTbodySpek"></tbody>
           </table>
         </div>
@@ -1811,12 +1770,12 @@
       <div class="modal-content">
         <div class="modal-header">
           <div>
-            <h3 id="judulModalDraft">Buat Draft Pengajuan Baru</h3>
-            <p id="subjudulModalDraft">Lengkapi data pengajuan. Data akan tersimpan dengan status Menunggu Persetujuan.</p>
+            <h3>Buat Draft Pengajuan Baru</h3>
+            <p>Lengkapi data pengajuan. Data akan tersimpan dengan status Menunggu Persetujuan.</p>
           </div>
-          <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup">&times;</button>
+          <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
         </div>
-        <form id="formMateriDraft" action="/materi-approval-user/add" method="POST" enctype="multipart/form-data">
+        <form action="/materi-approval-user/add" method="POST" enctype="multipart/form-data">
           <div class="modal-body">
             <div class="form-grid">
               <div class="form-group">
@@ -1871,8 +1830,7 @@
               <div class="form-group full" style="margin-top: 6px">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px">
                   <label style="font-size: 13px; font-weight: 700; color: #1e293b"
-                    >Daftar Barang <span class="required">*</span></label
-                  >
+                    >Daftar Barang <span class="required">*</span></label>
                   <button type="button" class="btn-add-item" onclick="addItemRow()">
                     <i class="fa-solid fa-plus"></i> + Tambah Barang
                   </button>
@@ -1972,7 +1930,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
-            <button type="submit" class="btn-submit" id="btnSubmitDraft">
+            <button type="submit" class="btn-submit">
               <svg
                 width="15"
                 height="15"
@@ -1986,7 +1944,7 @@
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
               </svg>
-              <span id="btnSubmitDraftText">Kirim Pengajuan</span>
+              Kirim Pengajuan
             </button>
           </div>
         </form>
@@ -2004,26 +1962,7 @@
         el.closest('.nav-item.dropdown').classList.toggle('active');
       }
 
-      function resetMateriForm() {
-        const form = document.getElementById('formMateriDraft');
-        if (!form) return;
-        form.reset();
-        form.action = '/materi-approval-user/add';
-        const title = document.getElementById('judulModalDraft');
-        const sub = document.getElementById('subjudulModalDraft');
-        const submit = document.getElementById('btnSubmitDraftText');
-        if (title) title.textContent = 'Buat Draft Pengajuan Baru';
-        if (sub) sub.textContent = 'Lengkapi data pengajuan. Data akan tersimpan dengan status Menunggu Persetujuan.';
-        if (submit) submit.textContent = 'Kirim Pengajuan';
-        const container = document.getElementById('itemContainer');
-        if (container) {
-          container.innerHTML = '';
-          addItemRow();
-        }
-      }
-
       function openModal() {
-        resetMateriForm();
         const modal = document.getElementById('modalDraft');
         if (modal) modal.classList.add('open');
       }
@@ -2031,61 +1970,6 @@
       function closeModal() {
         const modal = document.getElementById('modalDraft');
         if (modal) modal.classList.remove('open');
-      }
-
-      function confirmHapusMateri(event, form) {
-        event.preventDefault();
-        const ok = window.confirm('Hapus pengajuan ini? Data yang dihapus tidak bisa dikembalikan.');
-        if (ok) form.submit();
-        return false;
-      }
-
-      function handleEditMateri(button) {
-        try {
-          const materi = JSON.parse(decodeURIComponent(button.dataset.materi || '%7B%7D'));
-          bukaModalEditMateri(materi);
-        } catch (err) {
-          console.error('Gagal membuka edit:', err);
-          alert('Data pengajuan tidak bisa dibaca.');
-        }
-      }
-
-      function bukaModalEditMateri(materi) {
-        resetMateriForm();
-        const form = document.getElementById('formMateriDraft');
-        if (!form) return;
-        form.action = '/materi-approval-user/edit/' + encodeURIComponent(materi._id || '');
-        const title = document.getElementById('judulModalDraft');
-        const sub = document.getElementById('subjudulModalDraft');
-        const submit = document.getElementById('btnSubmitDraftText');
-        if (title) title.textContent = 'Edit Pengajuan';
-        if (sub) sub.textContent = 'Perbarui data pengajuan. Kosongkan foto jika tidak ingin mengganti foto.';
-        if (submit) submit.textContent = 'Simpan Perubahan';
-
-        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val == null ? '' : val; };
-        setVal('inputUnitKerja', materi.unitKerja || '');
-        setVal('inputPemohon', materi.pemohon || '');
-        setVal('inputKategori', materi.kategori || 'Purchase Requisition (PR)');
-        setVal('inputVendor', materi.vendor || '');
-        setVal('inputUrgensi', materi.urgensi || 'Normal');
-        setVal('inputDeskripsi', materi.deskripsi || '');
-
-        const container = document.getElementById('itemContainer');
-        const items = Array.isArray(materi.items) && materi.items.length ? materi.items : [{ diskripsi: materi.namaMaterial || '' }];
-        if (container) {
-          container.innerHTML = '';
-          items.forEach((it) => {
-            addItemRow();
-            const rows = container.getElementsByClassName('item-row');
-            const row = rows[rows.length - 1];
-            const ta = row ? row.querySelector('[data-field="diskripsi"]') : null;
-            if (ta) ta.value = (it && (it.diskripsi || it.nama || it.namaBarang)) || '';
-          });
-          reindexRows();
-        }
-
-        const modal = document.getElementById('modalDraft');
-        if (modal) modal.classList.add('open');
       }
 
       // Fungsi untuk Baris Barang Dinamis (Urutan kolom disesuaikan dengan baris pertama)
@@ -2168,7 +2052,6 @@
           .toLowerCase();
         if (['disetujui', 'approved', 'selesai'].includes(teks)) return 'Disetujui';
         if (['ditolak', 'rejected'].includes(teks)) return 'Ditolak';
-        if (['direvisi', 'revisi', 'perlu revisi'].includes(teks)) return 'Menunggu';
         return 'Menunggu';
       }
 
@@ -2287,14 +2170,6 @@
 
       const deskripsi = (materi.deskripsi || materi.catatan || '').trim();
       document.getElementById('uValCatatan').textContent = deskripsi ? `"${deskripsi}"` : 'Tidak ada deskripsi tambahan.';
-
-      const catatanRev = String(materi.catatanRevisi || '').trim();
-      const revBox = document.getElementById('uCatatanRevisiBox');
-      const revTeks = document.getElementById('uValCatatanRevisi');
-      if (revBox && revTeks) {
-        revTeks.textContent = catatanRev || '';
-        revBox.style.display = catatanRev ? 'block' : 'none';
-      }
 
       let fotos = [];
       if (Array.isArray(materi.foto) && materi.foto.length > 0) {
