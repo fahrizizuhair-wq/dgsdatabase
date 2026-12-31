@@ -86,6 +86,13 @@
   var namaPemohonCetak =
     (pengajuan && (pengajuan.pemohon || pengajuan.diinputOleh)) ||
     (dcCetak.info && dcCetak.info.namaLpj) || 'Admin';
+  var parafCetak = function (key) {
+    var p = (pengajuan && pengajuan.paraf && pengajuan.paraf[key]) || {};
+    return { approved: !!p.approved, date: String(p.date || ''), signer: String(p.signer || '') };
+  };
+  var parafDiajukanCetak = parafCetak('diajukanOleh');
+  var parafApprovedCetak = parafCetak('approvedBy');
+  var parafMengetahuiCetak = parafCetak('mengetahui');
 
   function ketAktualPR(it) {
     var qty = (Number(it.qty) || 1) + ' pcs';
@@ -368,14 +375,14 @@
         <td>Mengetahui,</td>
       </tr>
       <tr>
-        <td class="ruang"><%= tanggalPR(pengajuan && (pengajuan.tanggalPengajuan || pengajuan.createdAt)) %></td>
-        <td class="ruang">&nbsp;</td>
-        <td class="ruang">&nbsp;</td>
+        <td class="ruang"><%= tanggalPR(pengajuan && (pengajuan.tanggalPengajuan || pengajuan.createdAt)) %><% if (parafDiajukanCetak.approved) { %> &#10003; <%= parafDiajukanCetak.date %><% } %></td>
+        <td class="ruang"><% if (parafApprovedCetak.approved) { %>&#10003; <%= parafApprovedCetak.date %><% } else { %>&nbsp;<% } %></td>
+        <td class="ruang"><% if (parafMengetahuiCetak.approved) { %>&#10003; <%= parafMengetahuiCetak.date %><% } else { %>&nbsp;<% } %></td>
       </tr>
       <tr>
-        <td class="nama"><span style="text-decoration: underline"><%= teksPR(namaPemohonCetak) %></span></td>
-        <td class="nama"><span style="text-decoration: underline"><%= teksPR(pengajuan && pengajuan.approvedByNama, '-') %></span></td>
-        <td class="nama"><span style="text-decoration: underline"><%= teksPR(pengajuan && pengajuan.mengetahuiNama, '-') %></span></td>
+        <td class="nama"><span style="text-decoration: underline"><%= teksPR(parafDiajukanCetak.signer || namaPemohonCetak) %></span></td>
+        <td class="nama"><span style="text-decoration: underline"><%= teksPR(parafApprovedCetak.signer || (pengajuan && pengajuan.approvedByNama), '-') %></span></td>
+        <td class="nama"><span style="text-decoration: underline"><%= teksPR(parafMengetahuiCetak.signer || (pengajuan && pengajuan.mengetahuiNama), '-') %></span></td>
       </tr>
       <tr>
         <td>Admin</td>

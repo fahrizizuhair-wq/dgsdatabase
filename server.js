@@ -2012,7 +2012,7 @@ function parsePenerimaPR(body) {
   return hasil.filter((p) => p.vendorName || p.bank || p.accountNo || p.items.length > 0);
 }
 
-async function dataPaymentRequestDariBody(req, existing) {
+async function dataPaymentRequestDariBody(req, existing, opts = {}) {
   const body = req.body || {};
   const penerima = parsePenerimaPR(body);
   const itemLama = jadiArrayPR(body.items).map(parseItemPR).filter((it) => it.desc || it.price > 0);
@@ -2068,6 +2068,48 @@ async function dataPaymentRequestDariBody(req, existing) {
   const vendor = penerima.map((p) => p.vendorName).filter(Boolean).join(', ') || String(body.vendor || '').trim();
   const totalNominal = penerima.reduce((acc, p) => acc + (Number(p.subtotal) || 0), 0);
 
+  const parseParaf = (src, fallback) => {
+    const f = fallback && typeof fallback === 'object' ? fallback : {};
+    const s = src && typeof src === 'object' ? src : {};
+    const approvedRaw = s.approved;
+    const approved = approvedRaw === true || approvedRaw === 'true' || approvedRaw === '1' || approvedRaw === 'on';
+    const signer = String(s.signer || '').trim();
+    const date = String(s.date || '').trim();
+    return {
+      approved,
+      date: approved ? (date || tanggalIndoPR(new Date())) : '',
+      signer: approved ? signer : '',
+    };
+  };
+
+  const parafLama = (existing && existing.paraf && typeof existing.paraf.toObject === 'function')
+    ? existing.paraf.toObject()
+    : ((existing && existing.paraf) || {});
+  let parafMasuk = body.paraf;
+  if (typeof parafMasuk === 'string') {
+    try { parafMasuk = JSON.parse(parafMasuk); } catch (_) { parafMasuk = {}; }
+  }
+  parafMasuk = parafMasuk && typeof parafMasuk === 'object' ? parafMasuk : {};
+  // Sumber kebenaran peran: sesi login, bukan field dari form.
+  const roleParaf = peranDariSesi(req);
+  const paraf = {
+    diajukanOleh: parseParaf(parafLama.diajukanOleh, {}),
+    approvedBy: parseParaf(parafLama.approvedBy, {}),
+    mengetahui: parseParaf(parafLama.mengetahui, {}),
+  };
+  if (roleParaf === 'admin') {
+    if (Object.prototype.hasOwnProperty.call(parafMasuk, 'approvedBy')) {
+      paraf.approvedBy = parseParaf(parafMasuk.approvedBy, paraf.approvedBy);
+    }
+    if (Object.prototype.hasOwnProperty.call(parafMasuk, 'mengetahui')) {
+      paraf.mengetahui = parseParaf(parafMasuk.mengetahui, paraf.mengetahui);
+    }
+  } else if (roleParaf === 'user') {
+    if (Object.prototype.hasOwnProperty.call(parafMasuk, 'diajukanOleh')) {
+      paraf.diajukanOleh = parseParaf(parafMasuk.diajukanOleh, paraf.diajukanOleh);
+    }
+  }
+
   const lpjIdMentah = String(body.lpjId || '').trim();
   let lpj = null;
   if (lpjIdMentah && mongoose.Types.ObjectId.isValid(lpjIdMentah)) {
@@ -2112,10 +2154,20 @@ async function dataPaymentRequestDariBody(req, existing) {
       totalNominal,
       statusApproval: existing ? existing.statusApproval || 'Menunggu' : 'Menunggu',
       diinputOleh: getNamaPenginput(req),
-      approvedByNama: String(body.approvedByNama || '').trim(),
-      approvedByJabatan: String(body.approvedByJabatan || '').trim(),
-      mengetahuiNama: String(body.mengetahuiNama || '').trim(),
-      mengetahuiJabatan: String(body.mengetahuiJabatan || '').trim(),
+      // Nama/jabatan penandatangan admin hanya bisa diisi oleh sesi admin.
+      approvedByNama: roleParaf === 'admin'
+        ? String(body.approvedByNama || '').trim()
+        : String((existing && existing.approvedByNama) || '').trim(),
+      approvedByJabatan: roleParaf === 'admin'
+        ? String(body.approvedByJabatan || '').trim()
+        : String((existing && existing.approvedByJabatan) || '').trim(),
+      mengetahuiNama: roleParaf === 'admin'
+        ? String(body.mengetahuiNama || '').trim()
+        : String((existing && existing.mengetahuiNama) || '').trim(),
+      mengetahuiJabatan: roleParaf === 'admin'
+        ? String(body.mengetahuiJabatan || '').trim()
+        : String((existing && existing.mengetahuiJabatan) || '').trim(),
+      paraf,
       items: itemsLegacy,
     },
     valid: Boolean(pekerjaanAkhir && penerima.length > 0),

@@ -79,6 +79,76 @@ app.post('/payment-request-admin/update-status/:id', async (req, res) => {
   }
 });
 
+// Paraf digital Payment Request, mengikuti model paraf kasbon:
+//   { approved, date, signer }
+// Hak akses Strict mengikuti sesi login:
+//   - admin: approvedBy & mengetahui
+//   - user : diajukanOleh saja
+app.post('/payment-request/paraf/:id', isUserAuthenticated, async (req, res) => {
+  try {
+    const peran = peranDariSesi(req);
+    const langkah = String((req.body && req.body.step) || '').trim();
+    const langkahDiizinkan = peran === 'admin'
+      ? ['approvedBy', 'mengetahui']
+      : peran === 'user'
+        ? ['diajukanOleh']
+        : [];
+
+    if (!langkahDiizinkan.includes(langkah)) {
+      return res.status(403).json({ success: false, message: 'Anda tidak memiliki akses untuk paraf ini.' });
+    }
+
+    const existing = await PaymentRequest.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data payment request tidak ditemukan.' });
+    }
+
+    const parafLama = (existing.paraf && typeof existing.paraf.toObject === 'function')
+      ? existing.paraf.toObject()
+      : ((existing.paraf) || {});
+    const nilaiLama = parafLama[langkah] || {};
+    const approvedRaw = req.body && req.body.approved;
+    const disetujui = approvedRaw === undefined
+      ? !nilaiLama.approved
+      : (approvedRaw === true || approvedRaw === 'true' || approvedRaw === '1' || approvedRaw === 'on');
+
+    const akun = getNamaPenginput(req) || (peran === 'admin' ? 'Admin' : 'User');
+    const fieldNama = langkah === 'approvedBy' ? 'approvedByNama' : 'mengetahuiNama';
+    const signer = disetujui
+      ? (peran === 'admin'
+          ? (String((existing[fieldNama] || '').trim()) || akun)
+          : akun)
+      : '';
+
+    const update = {
+      ['paraf.' + langkah]: {
+        approved: disetujui,
+        date: disetujui ? tanggalIndoPR(new Date()) : '',
+        signer,
+      },
+    };
+    if (peran === 'admin' && fieldNama && !String((existing[fieldNama] || '').trim())) {
+      update[fieldNama] = signer;
+    }
+
+    const updated = await PaymentRequest.findByIdAndUpdate(
+      req.params.id,
+      { $set: update },
+      { new: true },
+    );
+
+    return res.json({
+      success: true,
+      message: disetujui ? 'Paraf berhasil disimpan.' : 'Paraf berhasil dibatalkan.',
+      data: updated ? updated.toObject() : null,
+      paraf: updated ? updated.paraf : null,
+    });
+  } catch (err) {
+    console.error('Gagal menyimpan paraf payment request:', err);
+    res.status(500).json({ success: false, message: 'Gagal menyimpan paraf: ' + err.message });
+  }
+});
+
 app.get('/payment-request-user', isUserAuthenticated, async (req, res) => {
   try {
     const dataPaymentRequest = await PaymentRequest.find().sort({ tanggalPengajuan: -1, createdAt: -1 }).lean();

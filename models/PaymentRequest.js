@@ -1,5 +1,14 @@
 const mongoose = require('mongoose');
 
+const parafSchema = new mongoose.Schema(
+  {
+    approved: { type: Boolean, default: false },
+    date: { type: String, default: '' },
+    signer: { type: String, default: '' },
+  },
+  { _id: false },
+);
+
 const paymentRequestSchema = new mongoose.Schema(
   {
     nomorPengajuan: { type: String, default: '', trim: true },
@@ -87,6 +96,13 @@ const paymentRequestSchema = new mongoose.Schema(
     approvedByJabatan: { type: String, default: '', trim: true },
     mengetahuiNama: { type: String, default: '', trim: true },
     mengetahuiJabatan: { type: String, default: '', trim: true },
+
+    // Paraf digital (admin: approvedBy & mengetahui; user: diajukanOleh)
+    paraf: {
+      diajukanOleh: { type: parafSchema, default: () => ({}) },
+      approvedBy: { type: parafSchema, default: () => ({}) },
+      mengetahui: { type: parafSchema, default: () => ({}) },
+    },
 
     // Field lama tetap dipertahankan supaya data/route lama tidak rusak.
     catatan: { type: String, default: '' },

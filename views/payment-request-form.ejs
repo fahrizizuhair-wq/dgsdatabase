@@ -191,23 +191,13 @@
               <input type="file" name="fileLaporan" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.doc,.docx" />
             </label>
           </div>
-          <div class="field-grid" style="margin-top:14px;">
-            <label class="field">
-              <span>Approved by (Nama)</span>
-              <input type="text" name="approvedByNama" placeholder="Nama penyetuju" />
-            </label>
-            <label class="field">
-              <span>Jabatan Approved by</span>
-              <input type="text" name="approvedByJabatan" placeholder="Contoh: Kordinator Tim Pengadaan" />
-            </label>
-            <label class="field">
-              <span>Mengetahui (Nama)</span>
-              <input type="text" name="mengetahuiNama" placeholder="Nama yang mengetahui" />
-            </label>
-            <label class="field">
-              <span>Jabatan Mengetahui</span>
-              <input type="text" name="mengetahuiJabatan" placeholder="Contoh: Direktur" />
-            </label>
+          <div class="pr-paraf-panel" style="margin-top:14px;">
+            <div style="padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid #f1f5f9;">
+              <h3>Paraf Pengajuan</h3>
+              <p class="pr-paraf-desc">Paraf pada mode user hanya untuk bagian Diajukan Oleh. Approved by &amp; Mengetahui diisi oleh admin.</p>
+            </div>
+            <div id="pr-paraf-steps"></div>
+            <input type="hidden" name="paraf" id="inp-paraf" value='{"diajukanOleh":{"approved":false,"date":"","signer":""}}' />
           </div>
           <div class="confirm-row">
             <span>Jakarta, <%= hariIni %></span>
@@ -339,8 +329,42 @@
         if (grand) grand.textContent = rupiah(total);
       }
 
+      var PR_NAMA_PEMOHON = <%- JSON.stringify((user && (user.namaLengkap || user.username)) || 'User') %>;
+      var PR_PARAF = { diajukanOleh: { approved: false, date: '', signer: '' } };
+
+      function renderPRParaf() {
+        var wrap = document.getElementById('pr-paraf-steps');
+        var field = document.getElementById('inp-paraf');
+        if (!wrap) return;
+        var a = PR_PARAF.diajukanOleh;
+        var ok = !!a.approved;
+        var sub = 'Pengajuan dari mode User' + (a.signer ? (' - ' + String(a.signer).replace(/[&<>"']/g, '')) : '');
+        var meta = ok ? ('Diparaf: ' + String(a.date || '-')) : 'Belum diparaf';
+        wrap.innerHTML = '<div class="pr-paraf-item ' + (ok ? 'ok' : '') + '">' +
+          '<div class="pr-paraf-left">' +
+            '<div class="pr-paraf-icon">' + (ok ? '✓' : '•') + '</div>' +
+            '<div>' +
+              '<div class="pr-paraf-title">Diajukan Oleh</div>' +
+              '<div class="pr-paraf-sub">' + sub + '</div>' +
+              '<div class="pr-paraf-meta">' + meta + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="pr-paraf-btn ' + (ok ? 'batal' : '') + '" onclick="togglePRParaf()">' + (ok ? 'Batalkan' : 'Paraf') + '</button>' +
+        '</div>';
+        if (field) field.value = JSON.stringify(PR_PARAF);
+      }
+
+      function togglePRParaf() {
+        var a = PR_PARAF.diajukanOleh;
+        a.approved = !a.approved;
+        a.date = a.approved ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        a.signer = a.approved ? PR_NAMA_PEMOHON : '';
+        renderPRParaf();
+      }
+
       document.addEventListener('DOMContentLoaded', function () {
         tambahVendor();
+        renderPRParaf();
         document.getElementById('btnTambahVendor').addEventListener('click', tambahVendor);
       });
     </script>

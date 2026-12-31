@@ -52,6 +52,13 @@
       var idDokumenDetail = prDetail && prDetail._id
         ? String(prDetail._id)
         : String((prDetail && (prDetail.id || prDetail.nomorPengajuan)) || '');
+      var parafDetail = (key) => {
+        var p = (prDetail && prDetail.paraf && prDetail.paraf[key]) || {};
+        return { approved: !!p.approved, date: String(p.date || ''), signer: String(p.signer || '') };
+      };
+      var parafDiajukan = parafDetail('diajukanOleh');
+      var parafApproved = parafDetail('approvedBy');
+      var parafMengetahui = parafDetail('mengetahui');
       var daftarUrlDetail = peranDetail === 'admin' ? '/payment-request-admin' : '/payment-request-user';
       var editUrlDetail = daftarUrlDetail + '?edit=' + encodeURIComponent(idDokumenDetail);
 
@@ -127,6 +134,17 @@
         </div>
       </div>
 
+      <div class="pr-paraf-panel no-print mb-4">
+        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+          <div>
+            <h3>Persetujuan &amp; Paraf</h3>
+            <p class="pr-paraf-desc"><%= peranDetail === 'admin' ? 'Paraf digital admin untuk Approved by & Mengetahui (Diajukan Oleh berasal dari user).' : 'Paraf pada mode user hanya untuk bagian Diajukan Oleh.' %></p>
+          </div>
+          <i data-lucide="pen-line" class="w-4 h-4 text-maroon-800 shrink-0"></i>
+        </div>
+        <div id="pr-paraf-steps"></div>
+      </div>
+
       <div id="official-pr-sheet" class="bg-white rounded-2xl border border-slate-300 shadow-sm p-6 sm:p-10 text-slate-900 space-y-5">
         <div class="text-center">
           <h2 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-slate-900">Payment Request</h2>
@@ -195,23 +213,41 @@
 
         <div class="grid grid-cols-3 gap-4 pt-8 text-center text-xs avoid-break">
           <div>
+            <div id="doc-paraf-diajukanOleh" class="pr-paraf-ttd">
+              <% if (parafDiajukan.approved) { %>
+                <div class="ttd-mark">&#10003;</div>
+                <div class="ttd-tanggal"><%= parafDiajukan.date %></div>
+              <% } %>
+            </div>
             <p class="font-semibold text-slate-700 mb-16">Diajukan Oleh,</p>
             <div class="w-24 mx-auto border-t border-slate-800 mx-3 pt-1">
-              <p class="font-bold text-slate-900">Admin</p>
+              <p id="doc-ttd-diajukanOleh" class="font-bold text-slate-900"><%= parafDiajukan.signer || (prDetail && prDetail.pemohon) || 'User' %></p>
               <p class="text-[10px] text-slate-500">Pemohon Dana</p>
             </div>
           </div>
           <div>
+            <div id="doc-paraf-approvedBy" class="pr-paraf-ttd">
+              <% if (parafApproved.approved) { %>
+                <div class="ttd-mark">&#10003;</div>
+                <div class="ttd-tanggal"><%= parafApproved.date %></div>
+              <% } %>
+            </div>
             <p class="font-semibold text-slate-700 mb-16">Approved by,</p>
             <div class="w-24 mx-auto border-t border-slate-800 mx-3 pt-1">
-              <p class="font-bold text-slate-900"><%= (prDetail && prDetail.approvedByNama) ? prDetail.approvedByNama : '-' %></p>
+              <p id="doc-ttd-approvedBy" class="font-bold text-slate-900"><%= parafApproved.signer || (prDetail && prDetail.approvedByNama) || '-' %></p>
               <p class="text-[10px] text-slate-500"><%= (prDetail && prDetail.approvedByJabatan) ? prDetail.approvedByJabatan : '' %></p>
             </div>
           </div>
           <div>
+            <div id="doc-paraf-mengetahui" class="pr-paraf-ttd">
+              <% if (parafMengetahui.approved) { %>
+                <div class="ttd-mark">&#10003;</div>
+                <div class="ttd-tanggal"><%= parafMengetahui.date %></div>
+              <% } %>
+            </div>
             <p class="font-semibold text-slate-700 mb-16">Mengetahui,</p>
             <div class="w-24 mx-auto border-t border-slate-800 mx-3 pt-1">
-              <p class="font-bold text-slate-900"><%= (prDetail && prDetail.mengetahuiNama) ? prDetail.mengetahuiNama : '-' %></p>
+              <p id="doc-ttd-mengetahui" class="font-bold text-slate-900"><%= parafMengetahui.signer || (prDetail && prDetail.mengetahuiNama) || '-' %></p>
               <p class="text-[10px] text-slate-500"><%= (prDetail && prDetail.mengetahuiJabatan) ? prDetail.mengetahuiJabatan : '' %></p>
             </div>
           </div>
@@ -234,6 +270,102 @@
       ];
 
       var prSaatIni = null;
+      var PR_PERAN = <%- JSON.stringify(peranDetail) %>;
+      var PR_PARAF_STEPS = PR_PERAN === 'admin'
+        ? [
+            { key: 'diajukanOleh', label: 'Diajukan Oleh', role: 'Pengajuan dari mode User', readonly: true },
+            { key: 'approvedBy', label: 'Approved by', role: 'Persetujuan Admin', readonly: false },
+            { key: 'mengetahui', label: 'Mengetahui', role: 'Otorisasi Admin', readonly: false },
+          ]
+        : [
+            { key: 'diajukanOleh', label: 'Diajukan Oleh', role: 'Pengajuan dari mode User', readonly: false },
+            { key: 'approvedBy', label: 'Approved by', role: 'Persetujuan Admin', readonly: true },
+            { key: 'mengetahui', label: 'Mengetahui', role: 'Otorisasi Admin', readonly: true },
+          ];
+
+      function normParafPR(a) {
+        var obj = a && typeof a === 'object' ? a : {};
+        return {
+          approved: !!obj.approved,
+          date: String(obj.date || ''),
+          signer: String(obj.signer || ''),
+        };
+      }
+
+      function renderPRParaf() {
+        var wrap = document.getElementById('pr-paraf-steps');
+        if (!wrap) return;
+        wrap.innerHTML = PR_PARAF_STEPS.map(function (step) {
+          var a = normParafPR(prSaatIni && prSaatIni.paraf && prSaatIni.paraf[step.key]);
+          var ok = a.approved;
+          var sub = step.role + (a.signer ? (' - ' + escapeHtml(a.signer)) : '');
+          var meta = ok ? ('Diparaf: ' + escapeHtml(a.date || '-')) : 'Belum diparaf';
+          var action = step.readonly
+            ? '<span class="pr-paraf-badge ' + (ok ? 'ok' : '') + '">' + (ok ? 'Sudah Diparaf' : 'Belum Diparaf') + '</span>'
+            : '<button type="button" class="pr-paraf-btn ' + (ok ? 'batal' : '') + '" onclick="togglePRParafStep(\'' + step.key + '\', this)">' + (ok ? 'Batalkan' : 'Paraf') + '</button>';
+          return '<div class="pr-paraf-item ' + (ok ? 'ok ' : '') + (step.readonly ? 'readonly' : '') + '">' +
+            '<div class="pr-paraf-left">' +
+              '<div class="pr-paraf-icon">' + (ok ? '✓' : '•') + '</div>' +
+              '<div>' +
+                '<div class="pr-paraf-title">' + step.label + '</div>' +
+                '<div class="pr-paraf-sub">' + sub + '</div>' +
+                '<div class="pr-paraf-meta">' + meta + '</div>' +
+              '</div>' +
+            '</div>' + action +
+          '</div>';
+        }).join('');
+      }
+
+      function updateParafTtd() {
+        PR_PARAF_STEPS.forEach(function (step) {
+          var el = document.getElementById('doc-paraf-' + step.key);
+          var namaEl = document.getElementById('doc-ttd-' + step.key);
+          var a = normParafPR(prSaatIni && prSaatIni.paraf && prSaatIni.paraf[step.key]);
+          if (el) {
+            el.innerHTML = a.approved
+              ? '<div class="ttd-mark">&#10003;</div><div class="ttd-tanggal">' + escapeHtml(a.date || '') + '</div>'
+              : '';
+          }
+          if (namaEl && a.signer) namaEl.textContent = a.signer;
+        });
+      }
+
+      async function togglePRParafStep(key, button) {
+        if (!prSaatIni) return;
+        var current = normParafPR(prSaatIni.paraf && prSaatIni.paraf[key]);
+        var valBaru = !current.approved;
+        if (button) button.disabled = true;
+        try {
+          var response = await fetch('/payment-request/paraf/' + encodeURIComponent(prSaatIni._id || prSaatIni.id), {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            },
+            body: new URLSearchParams({ step: key, approved: valBaru ? '1' : '0' }),
+          });
+          var hasil;
+          try { hasil = await response.json(); } catch (err) { hasil = null; }
+          if (!response.ok || !hasil || hasil.success === false) {
+            throw new Error((hasil && hasil.message) || 'Gagal menyimpan paraf.');
+          }
+          if (hasil.paraf) prSaatIni.paraf = hasil.paraf;
+          else if (hasil.data && hasil.data.paraf) prSaatIni.paraf = hasil.data.paraf;
+          else prSaatIni.paraf[key] = {
+            approved: valBaru,
+            date: valBaru ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
+            signer: valBaru ? (current.signer || PR_NAMA_PEMOHON) : '',
+          };
+          renderPRParaf();
+          updateParafTtd();
+          showToast(valBaru ? 'Paraf berhasil disimpan.' : 'Paraf berhasil dibatalkan.', 'success');
+        } catch (err) {
+          showToast('Gagal menyimpan paraf: ' + escapeHtml(err.message || 'terjadi kesalahan'), 'error');
+        } finally {
+          if (button) button.disabled = false;
+        }
+      }
 
       function toggleSidebar() {
         var sidebar = document.getElementById('sidebar');
@@ -375,6 +507,11 @@
           lokasi: String((doc && doc.lokasi) || '-'),
           detail: String((doc && (doc.detailPekerjaan || doc.deskripsi)) || '-'),
           status: statusKey(doc && doc.statusApproval),
+          paraf: {
+            diajukanOleh: normParafPR(doc && doc.paraf && doc.paraf.diajukanOleh),
+            approvedBy: normParafPR(doc && doc.paraf && doc.paraf.approvedBy),
+            mengetahui: normParafPR(doc && doc.paraf && doc.paraf.mengetahui),
+          },
           attachments: attachments,
           recipients: recipients,
         };
@@ -442,6 +579,8 @@
       function renderPRDetail() {
         var pr = prSaatIni;
         if (!pr) return;
+        renderPRParaf();
+        updateParafTtd();
 
         var statusSelect = document.getElementById('detail-status-select');
         if (statusSelect) statusSelect.value = pr.status;

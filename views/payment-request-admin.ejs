@@ -217,6 +217,17 @@
               </div>
             </div>
 
+            <div class="pr-paraf-panel">
+              <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                <div>
+                  <h3>Persetujuan &amp; Paraf</h3>
+                  <p class="pr-paraf-desc">Paraf digital admin untuk Approved by &amp; Mengetahui (status Diajukan Oleh berasal dari user).</p>
+                </div>
+                <i data-lucide="pen-line" class="w-4 h-4 text-maroon-800 shrink-0"></i>
+              </div>
+              <div id="pr-paraf-steps"></div>
+            </div>
+
             <div class="p-5 rounded-2xl bg-gradient-to-r from-maroon-800 to-maroon-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
               <div>
                 <span class="text-[11px] uppercase tracking-wider text-maroon-200 font-bold block">Total Pengajuan Keseluruhan</span>
@@ -250,6 +261,73 @@
       ];
 
       var prList = [];
+
+      // Paraf digital admin (approvedBy & mengetahui); diajukanOleh hanya status dari user.
+      var PR_PARAF_STEPS = [
+        { key: 'diajukanOleh', label: 'Diajukan Oleh', role: 'Pengajuan dari mode User', readonly: true },
+        { key: 'approvedBy', label: 'Approved by', role: 'Persetujuan Admin', readonly: false, nameField: 'inp-approvedByNama' },
+        { key: 'mengetahui', label: 'Mengetahui', role: 'Otorisasi Admin', readonly: false, nameField: 'inp-mengetahuiNama' },
+      ];
+      var PR_PARAF = {
+        diajukanOleh: { approved: false, date: '', signer: '' },
+        approvedBy: { approved: false, date: '', signer: '' },
+        mengetahui: { approved: false, date: '', signer: '' },
+      };
+
+      function todayIndoPR() {
+        return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function normParafPR(a) {
+        var obj = a && typeof a === 'object' ? a : {};
+        return {
+          approved: !!obj.approved,
+          date: String(obj.date || ''),
+          signer: String(obj.signer || ''),
+        };
+      }
+
+      function renderPRParaf() {
+        var wrap = document.getElementById('pr-paraf-steps');
+        if (!wrap) return;
+        wrap.innerHTML = PR_PARAF_STEPS.map(function (step) {
+          var a = normParafPR(PR_PARAF[step.key]);
+          var ok = a.approved;
+          var sub = step.role + (a.signer ? (' - ' + escapeHtml(a.signer)) : '');
+          var meta = ok ? ('Diparaf: ' + escapeHtml(a.date || '-')) : 'Belum diparaf';
+          var action = step.readonly
+            ? '<span class="pr-paraf-badge ' + (ok ? 'ok' : '') + '">' + (ok ? 'Sudah Diajukan' : 'Menunggu User') + '</span>'
+            : '<button type="button" class="pr-paraf-btn ' + (ok ? 'batal' : '') + '" onclick="togglePRParaf(\'' + step.key + '\')">' + (ok ? 'Batalkan' : 'Paraf') + '</button>';
+          return '<div class="pr-paraf-item ' + (ok ? 'ok ' : '') + (step.readonly ? 'readonly' : '') + '">' +
+            '<div class="pr-paraf-left">' +
+              '<div class="pr-paraf-icon">' + (ok ? '✓' : '•') + '</div>' +
+              '<div>' +
+                '<div class="pr-paraf-title">' + step.label + '</div>' +
+                '<div class="pr-paraf-sub">' + sub + '</div>' +
+                '<div class="pr-paraf-meta">' + meta + '</div>' +
+              '</div>' +
+            '</div>' + action +
+          '</div>';
+        }).join('');
+      }
+
+      function togglePRParaf(key) {
+        var step = PR_PARAF_STEPS.find(function (s) { return s.key === key && !s.readonly; });
+        if (!step) return;
+        var a = normParafPR(PR_PARAF[key]);
+        a.approved = !a.approved;
+        if (a.approved) {
+          a.date = todayIndoPR();
+          var nameEl = step.nameField ? document.getElementById(step.nameField) : null;
+          a.signer = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : PR_NAMA_PEMOHON;
+          if (nameEl && !nameEl.value.trim()) nameEl.value = a.signer;
+        } else {
+          a.date = '';
+          a.signer = '';
+        }
+        PR_PARAF[key] = a;
+        renderPRParaf();
+      }
 
       function toggleSidebar() {
         var sidebar = document.getElementById('sidebar');
@@ -443,6 +521,11 @@
           approvedByJabatan: String((doc && doc.approvedByJabatan) || ''),
           mengetahuiNama: String((doc && doc.mengetahuiNama) || ''),
           mengetahuiJabatan: String((doc && doc.mengetahuiJabatan) || ''),
+          paraf: {
+            diajukanOleh: normParafPR(doc && doc.paraf && doc.paraf.diajukanOleh),
+            approvedBy: normParafPR(doc && doc.paraf && doc.paraf.approvedBy),
+            mengetahui: normParafPR(doc && doc.paraf && doc.paraf.mengetahui),
+          },
           attachments: attachments,
           recipients: recipients,
         };
@@ -484,6 +567,17 @@
         if (nama === 'list') renderPRList();
         initIcons();
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+      }
+
+      function parafRingkasanAdmin(pr) {
+        var pf = pr.paraf || {};
+        var count = ['approvedBy', 'mengetahui'].filter(function (k) {
+          return !!(pf[k] && pf[k].approved);
+        }).length;
+        var ok = count === 2;
+        return '<span class="pr-paraf-badge ' + (ok ? 'ok' : '') + '">' +
+          (ok ? 'Paraf Lengkap (Approved &amp; Mengetahui)' : ('Paraf Admin: ' + count + '/2')) +
+          '</span>';
       }
 
       function renderPRList() {
@@ -535,6 +629,7 @@
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<span class="font-mono text-xs font-bold text-maroon-800 bg-maroon-50 border border-maroon-200/60 px-2.5 py-0.5 rounded-md">' + escapeHtml(pr.nomor) + '</span>' +
                   getStatusBadge(pr.status) +
+                  parafRingkasanAdmin(pr) +
                   '<span class="text-[11.5px] text-slate-500 font-medium">&bull; Est. Transfer: <strong class="text-slate-700">' + escapeHtml(pr.estTransfer) + '</strong></span>' +
                 '</div>' +
                 '<h3 class="font-bold text-sm sm:text-base text-slate-900 truncate mt-1">' + escapeHtml(pr.pekerjaan) + '</h3>' +
@@ -605,6 +700,12 @@
         if (badge) badge.textContent = 'Pengajuan Baru';
         var container = document.getElementById('form-recipients-container');
         if (container) container.innerHTML = '';
+        PR_PARAF = {
+          diajukanOleh: { approved: false, date: '', signer: '' },
+          approvedBy: { approved: false, date: '', signer: '' },
+          mengetahui: { approved: false, date: '', signer: '' },
+        };
+        renderPRParaf();
         addRecipientBlock();
         pilihLpjDiForm('', '');
         navigateTo('form');
@@ -629,6 +730,8 @@
         var _abj = document.getElementById('inp-approvedByJabatan'); if(_abj) _abj.value = pr.approvedByJabatan || '';
         var _mkn = document.getElementById('inp-mengetahuiNama'); if(_mkn) _mkn.value = pr.mengetahuiNama || '';
         var _mkj = document.getElementById('inp-mengetahuiJabatan'); if(_mkj) _mkj.value = pr.mengetahuiJabatan || '';
+        PR_PARAF = pr.paraf || PR_PARAF;
+        renderPRParaf();
         var container = document.getElementById('form-recipients-container');
         container.innerHTML = '';
         pr.recipients.forEach(function (rec) { addRecipientBlock(rec); });
@@ -799,6 +902,10 @@
         fd.append('approvedByJabatan', (document.getElementById('inp-approvedByJabatan')||{}).value ? document.getElementById('inp-approvedByJabatan').value.trim() : '');
         fd.append('mengetahuiNama', (document.getElementById('inp-mengetahuiNama')||{}).value ? document.getElementById('inp-mengetahuiNama').value.trim() : '');
         fd.append('mengetahuiJabatan', (document.getElementById('inp-mengetahuiJabatan')||{}).value ? document.getElementById('inp-mengetahuiJabatan').value.trim() : '');
+        fd.append('paraf', JSON.stringify({
+          approvedBy: normParafPR(PR_PARAF.approvedBy),
+          mengetahui: normParafPR(PR_PARAF.mengetahui),
+        }));
 
         var allRecipients = Array.prototype.map.call(document.querySelectorAll('.rec-block'), function (block, i) {
           var items = Array.prototype.map.call(block.querySelectorAll('.item-row'), function (row) {
@@ -913,6 +1020,7 @@
         } else {
           navigateTo('list');
         }
+        renderPRParaf();
         initIcons();
       });
     </script>

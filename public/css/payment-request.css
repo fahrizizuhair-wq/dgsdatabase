@@ -726,6 +726,99 @@ body::before {
   }
 }
 
+/* ============================================================
+   PARAF DIGITAL PAYMENT REQUEST (mengikuti gaya paraf kasbon)
+   ============================================================ */
+.pr-paraf-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  padding: 16px;
+}
+.pr-paraf-panel h3 {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0;
+}
+.pr-paraf-panel .pr-paraf-desc {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+.pr-paraf-item {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.pr-paraf-item:last-child { margin-bottom: 0; }
+.pr-paraf-item.ok { background: #ecfdf5; border-color: #a7f3d0; }
+.pr-paraf-item.readonly { background: #f8fafc; }
+.pr-paraf-left { display: flex; gap: 12px; align-items: flex-start; }
+.pr-paraf-icon {
+  width: 32px; height: 32px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: #e2e8f0; color: #64748b; flex-shrink: 0;
+  font-size: 14px; font-weight: 800;
+}
+.pr-paraf-item.ok .pr-paraf-icon { background: #16a34a; color: #fff; }
+.pr-paraf-title { font-size: 12px; font-weight: 800; color: #1e293b; }
+.pr-paraf-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+.pr-paraf-meta { font-size: 10px; margin-top: 4px; color: #92400e; font-weight: 700; }
+.pr-paraf-item.ok .pr-paraf-meta { color: #047857; }
+.pr-paraf-btn {
+  border: 1px solid #7a1b1b;
+  background: #7a1b1b;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pr-paraf-btn:hover { background: #5f1414; }
+.pr-paraf-btn.batal {
+  background: #fff;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.pr-paraf-btn.batal:hover { background: #f1f5f9; }
+.pr-paraf-badge {
+  font-size: 10px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid #e2e8f0; background: #f1f5f9; color: #64748b; white-space: nowrap;
+}
+.pr-paraf-badge.ok {
+  background: #ecfdf5; border-color: #a7f3d0; color: #047857;
+}
+.pr-paraf-ttd {
+  text-align: center;
+  color: #1f7a45;
+  margin-bottom: 8px;
+}
+.pr-paraf-ttd .ttd-mark {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 900;
+}
+.pr-paraf-ttd .ttd-nama {
+  font-size: 10px;
+  font-weight: 800;
+  margin-top: 2px;
+  color: #1e293b;
+}
+.pr-paraf-ttd .ttd-tanggal {
+  font-size: 9px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
 @media print {
   body {
     background: #ffffff !important;
